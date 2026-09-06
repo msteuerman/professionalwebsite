@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 export default function PhotographyPage() {
   return (
-    <Container className="py-20 md:py-28">
+    <Container className="py-20 md:py-28" data-reveal>
       <p className="font-sans text-sm text-muted">
         <Link href="/" className="underline decoration-rule underline-offset-4 hover:decoration-accent">
           Matthew Steuerman

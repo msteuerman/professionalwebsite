@@ -3,7 +3,7 @@ import { Container } from "@/components/Container";
 export function About() {
   return (
     <section id="about" className="scroll-mt-16 border-t border-rule">
-      <Container className="py-20 md:py-28">
+      <Container className="py-20 md:py-28" data-reveal>
         <p className="text-eyebrow font-sans uppercase text-muted">01</p>
         <h2 className="mt-4 font-serif text-h2">About</h2>
 

@@ -249,6 +249,36 @@ is Matthew's LinkedIn headshot, cropped 4:5 for the About section.)
   correct, mobile has no horizontal overflow with the longer About copy, lightbox and
   mobile-nav keyboard behavior unaffected.
 
+### Third pass (Sep 2026, design polish — "make it look even better")
+Matthew re-sent the original brief against the finished site; the answer was a restraint-
+preserving polish, not a rebuild. Everything below is opt-in motion or typography; the
+structure, palette, and copy are untouched.
+- ✅ **Scroll reveal** — `components/Reveal.tsx` (mounted once in `app/layout.tsx`)
+  observes every `[data-reveal]` element and adds `is-visible`. It is no-JS safe: the
+  hiding CSS only applies under `html.reveal-ready`, which the component stamps on
+  mount, so static HTML without JavaScript renders fully visible. Off entirely under
+  `prefers-reduced-motion`. Each section's inner `Container` carries `data-reveal`
+  (About, Experience, generic `Section`, and the Photography page). 12px drift, 600ms.
+  `Container` now passes through `data-*` props for this.
+- ✅ **Hero entrance** — pure CSS (`.hero-in` in `globals.css`): name, positioning
+  line, then scroll cue fade up in sequence (0 / 180 / 420ms). Also reduced-motion gated.
+- ✅ **Scroll cue is a link** to `#about` now (was an inert span); the accent rule
+  lengthens on hover.
+- ✅ **Contact closing** — the email address is set large in Fraunces
+  (`clamp(1.625rem, 0.9rem + 3vw, 3rem)`), underlined like every other link, followed by
+  LinkedIn · X. Still a plain `mailto:`, not a button — it just gives the page a last
+  line with some weight. Verified it fits at 375px without wrapping.
+- ✅ **Typography details** — `text-wrap: balance` on h1–h3, `text-wrap: pretty` on
+  paragraphs, `::selection` tinted with the accent. The tagline's middots are preceded by
+  ` ` in `data/site.ts` so a wrapped line never opens with a stray "·" (the
+  footer did this at 1440px once `pretty` wrapping kicked in).
+- Deliberately **not** done: parallax, cursor effects, dark mode, a hero video, filters
+  on the gallery, a "Now" section, testimonials. All would pull against the nav.al /
+  migna.no restraint the site is built on.
+- Screenshot-QA note: Puppeteer `fullPage` captures hide `[data-reveal]` content and
+  unloaded lazy images — force `is-visible` and wait for `img.complete` before
+  capturing, or screenshot a normal 900px viewport at scroll positions instead.
+
 ## Image pipeline
 Compress before committing. Target: max 2000px on the long edge, WebP, quality ~82.
 Use `sharp` in a small `scripts/optimize-photos.mjs` that reads `photos-raw/` and writes

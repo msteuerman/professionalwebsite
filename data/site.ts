@@ -2,15 +2,17 @@
 // Everywhere else (meta description, OG/Twitter, footer tagline) just wants
 // running text, so `positioning` below joins them with a middot.
 const positioningLine1 = "Senior at Washington & Lee University, Class of 2027";
+// The middots are preceded by a non-breaking space (\u00A0) so a wrapped line never
+// opens with a stray "·" (footer tagline, meta description).
 const positioningLine2 =
-  "Incoming Investment Banking Analyst at Deutsche Bank · Photographer";
+  "Incoming Investment Banking Analyst at Deutsche Bank\u00A0· Photographer";
 
 /** Central site content that isn't section-specific. */
 export const site = {
   name: "Matthew Steuerman",
   positioningLine1,
   positioningLine2,
-  positioning: `${positioningLine1} · ${positioningLine2}`,
+  positioning: `${positioningLine1}\u00A0· ${positioningLine2}`,
 
   email: "mjs25514@gmail.com",
 

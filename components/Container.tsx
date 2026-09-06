@@ -8,13 +8,14 @@ export function Container({
   as: Tag = "div",
   className = "",
   children,
+  ...rest
 }: {
   as?: "div" | "section" | "header" | "footer" | "main";
   className?: string;
   children: ReactNode;
-}) {
+} & Record<`data-${string}`, string | boolean | undefined>) {
   return (
-    <Tag className={`mx-auto w-full max-w-5xl px-6 md:px-10 ${className}`}>
+    <Tag className={`mx-auto w-full max-w-5xl px-6 md:px-10 ${className}`} {...rest}>
       {children}
     </Tag>
   );

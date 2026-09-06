@@ -28,15 +28,15 @@ export default function Home() {
         <p className="max-w-2xl font-sans text-base leading-relaxed text-muted">
           The fastest way to reach me is email.
         </p>
-        <ul className="mt-6 flex flex-wrap gap-x-8 gap-y-3 font-sans text-base">
-          <li>
-            <a
-              href={`mailto:${site.email}`}
-              className="text-foreground underline decoration-rule underline-offset-4 transition-colors hover:decoration-accent"
-            >
-              {site.email}
-            </a>
-          </li>
+        {/* The address is the closing line of the page: set large, in the serif,
+            underlined like every other link — a statement, not a button. */}
+        <a
+          href={`mailto:${site.email}`}
+          className="mt-6 inline-block max-w-full break-words font-serif text-[clamp(1.625rem,0.9rem+3vw,3rem)] leading-tight tracking-tight text-foreground underline decoration-rule decoration-[0.045em] underline-offset-[0.14em] transition-colors hover:decoration-accent"
+        >
+          {site.email}
+        </a>
+        <ul className="mt-8 flex flex-wrap gap-x-8 gap-y-3 font-sans text-base">
           <li>
             <a
               href={site.links.linkedin}

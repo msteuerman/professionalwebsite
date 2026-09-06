@@ -3,6 +3,7 @@ import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { Reveal } from "@/components/Reveal";
 import { site } from "@/data/site";
 
 // Serif for headings — editorial, high-contrast, optical sizing on.
@@ -65,6 +66,7 @@ export default function RootLayout({
           {children}
         </main>
         <SiteFooter />
+        <Reveal />
       </body>
     </html>
   );

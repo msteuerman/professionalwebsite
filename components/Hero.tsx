@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Container } from "@/components/Container";
 import { site } from "@/data/site";
 
@@ -34,16 +35,27 @@ export function Hero() {
       <div className="absolute inset-0 -z-10 bg-gradient-to-b from-background/90 via-background/55 to-background/5" />
 
       <Container className="pt-[14vh] pb-24 md:pt-[18vh]">
-        <h1 className="max-w-4xl font-serif text-display">{site.name}</h1>
-        <p className="mt-6 max-w-2xl font-sans text-lg leading-relaxed text-foreground/80">
+        {/* Staggered entrance (globals.css .hero-in) — name, then line, then cue. */}
+        <h1 className="hero-in max-w-4xl font-serif text-display">{site.name}</h1>
+        <p
+          className="hero-in mt-6 max-w-2xl font-sans text-lg leading-relaxed text-foreground/80"
+          style={{ "--hero-delay": "180ms" } as CSSProperties}
+        >
           {site.positioningLine1}
           <br />
           {site.positioningLine2}
         </p>
-        <div className="mt-12 flex items-center gap-3 font-sans text-xs uppercase tracking-[0.22em] text-foreground/60">
+        <a
+          href="#about"
+          className="hero-in group mt-12 inline-flex items-center gap-3 font-sans text-xs uppercase tracking-[0.22em] text-foreground/60 transition-colors hover:text-foreground"
+          style={{ "--hero-delay": "420ms" } as CSSProperties}
+        >
           <span>Scroll</span>
-          <span aria-hidden="true" className="h-px w-10 bg-accent" />
-        </div>
+          <span
+            aria-hidden="true"
+            className="h-px w-10 bg-accent transition-[width] duration-500 ease-out group-hover:w-16"
+          />
+        </a>
       </Container>
     </section>
   );
