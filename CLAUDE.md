@@ -282,7 +282,11 @@ structure, palette, and copy are untouched.
   mount, so static HTML without JavaScript renders fully visible. Off entirely under
   `prefers-reduced-motion`. Each section's inner `Container` carries `data-reveal`
   (About, Experience, generic `Section`, and the Photography page). 12px drift, 600ms.
-  `Container` now passes through `data-*` props for this.
+  `Container` now passes through `data-*` props for this. **Nov 2026 fix:** it scanned
+  only once on first load, and the root layout doesn't remount on client-side navigation,
+  so any page reached through a `<Link>` stayed at opacity 0 until a reload. It now uses a
+  MutationObserver for later-added (and React-reused) `[data-reveal]` nodes. QA client
+  navigation (click through), not just direct page loads.
 - ✅ **Hero entrance** — pure CSS (`.hero-in` in `globals.css`): name, positioning
   line, then scroll cue fade up in sequence (0 / 180 / 420ms). Also reduced-motion gated.
 - ✅ **Scroll cue is a link** to `#about` now (was an inert span); the accent rule
