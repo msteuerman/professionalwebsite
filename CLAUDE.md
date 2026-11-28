@@ -189,7 +189,10 @@ Sept 3 assignment made this website "the home of your portfolio."
   build from bug logs, test reports and Claude Code session records. Add new builds
   (e.g. company-project contributions) by appending to `builds`.
 - Hosted artifacts live in `public/demos/<slug>/` (not `/builds/...`, which would collide
-  with the page routes) and are excluded from ESLint/tsc. Screenshots in
+  with the page routes) and are excluded from ESLint/tsc. **Link them by folder URL**
+  (`/demos/quote-ledger/`), never `.../index.html` or `x.html`: Vercel serves public
+  `.html` only at clean URLs and 404s the `.html` path. A second page in a demo gets its
+  own folder (`charge-and-claim/tests/index.html`, scripts as `../game.js`). Screenshots in
   `public/img/builds/` (WebP, 1600px, <100 KB).
 - Folwell (health organizer) is a separate Next.js app, deployed on its own as a
   read-only demo (`FOLWELL_DEMO=1`, private repo msteuerman/folwell). Synthetic data only.

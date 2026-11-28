@@ -140,8 +140,8 @@ Tuesday status
     built:
       "A 4×4 territory game against the computer. Each turn you either Charge (+2 energy, up to 6) or Claim an empty square, which costs 1 energy plus 1 for each neighboring square your opponent owns. Each side gets 12 turns; you score a point per square and a point per adjacent pair. The rules engine hands the computer its list of legal moves and it picks one at random, so it can’t cheat, and a move log explains every move.",
     links: [
-      { label: "Play the game", href: "/demos/charge-and-claim/index.html", note: "runs in the browser, no install" },
-      { label: "Run the 37 tests", href: "/demos/charge-and-claim/tests.html" },
+      { label: "Play the game", href: "/demos/charge-and-claim/", note: "runs in the browser, no install" },
+      { label: "Run the 37 tests", href: "/demos/charge-and-claim/tests/" },
     ],
     image: {
       src: "/img/builds/charge-and-claim.webp",
@@ -185,7 +185,7 @@ Tuesday status
     stack: ["JavaScript", "Three.js", "STL export"],
     built:
       "A JavaScript build() function spins a 2D profile into the body of a mug and adds a half-torus handle. Eight sliders (height, diameter, wall, base, taper, handle opening, handle thickness and glaze) are declared in the code itself, so adding a line adds a slider. The page calculates capacity, clay volume and fired weight, runs manufacturing checks such as “walls under 3 mm chip easily,” and exports an STL file for 3D printing.",
-    links: [{ label: "Open the workbench", href: "/demos/mug-workbench/index.html", note: "edit the code and press Run" }],
+    links: [{ label: "Open the workbench", href: "/demos/mug-workbench/", note: "edit the code and press Run" }],
     image: {
       src: "/img/builds/mug-workbench.webp",
       alt: "Mug Workbench: parameter sliders and capacity stats on the left, a 3D ceramic mug in the middle, and the editable generator code on the right, with the check reading Manufacturable as drawn.",
@@ -232,7 +232,7 @@ return g;`,
     stack: ["HTML", "JavaScript", "Node tests"],
     built:
       "A single-file tool that compares supplier quotes on unit price, shipping, payment terms and delivery time, then ranks them by Cost, Speed or a 60/40 Balance. Early-payment discounts apply only if you choose to pay early, an optional “needed within” deadline filters the field, and the result is phrased as the best match for your priorities, not the best deal. The four suppliers are fictional and labeled as examples.",
-    links: [{ label: "Open Quote Ledger", href: "/demos/quote-ledger/index.html", note: "fictional sample quotes preloaded" }],
+    links: [{ label: "Open Quote Ledger", href: "/demos/quote-ledger/", note: "fictional sample quotes preloaded" }],
     image: {
       src: "/img/builds/quote-ledger.webp",
       alt: "Quote Ledger ranking four fictional suppliers by balance score, with the top result labeled Best match for your priorities and a note that totals use normal payment terms.",
@@ -315,7 +315,7 @@ return g;`,
     built:
       "A customer-support assistant for Brightside Coffee, a fictional online retailer, which I built for this assignment. Its instructions are assembled from four layers (role, company policy, decision rules and output format), and only the decision-rules file changes between the customer-satisfaction and profitability versions. Both run the same five complaints, one control case and four gray areas, and Python, not the model, prices each decision from a cost table. The versions disagreed on four of five complaints and cost $695 versus $90.",
     links: [
-      { label: "Results and every file", href: "/demos/brightside/index.html", note: "one self-contained page" },
+      { label: "Results and every file", href: "/demos/brightside/", note: "one self-contained page" },
     ],
     image: {
       src: "/img/builds/brightside.webp",
