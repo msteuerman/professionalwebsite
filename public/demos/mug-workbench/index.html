@@ -1,0 +1,1158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mug Workbench</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  :root {
+    --ground: #edeff2;
+    --surface: #ffffff;
+    --surface-2: #f5f6f8;
+    --ink: #171a1f;
+    --muted: #626b78;
+    --line: #d5dae1;
+    --accent: #2748d9;
+    --accent-ink: #ffffff;
+    --accent-soft: #e3e9ff;
+    --ok: #1f7a4d;
+    --warn: #a3620b;
+    --warn-soft: #fff3df;
+    --bad: #b8322f;
+    --bad-soft: #fde9e8;
+    --grid: #c9ced6;
+    --shadow: 0 1px 2px rgba(23, 26, 31, .06), 0 8px 24px -12px rgba(23, 26, 31, .18);
+    --font-display: "Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif;
+    --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #121417;
+      --surface: #1a1d22;
+      --surface-2: #22262c;
+      --ink: #e9ecf1;
+      --muted: #98a2b0;
+      --line: #2c3239;
+      --accent: #7c93ff;
+      --accent-ink: #0d1330;
+      --accent-soft: #1f2743;
+      --ok: #5ccf8f;
+      --warn: #e8b35a;
+      --warn-soft: #3a2d14;
+      --bad: #ff7b74;
+      --bad-soft: #3d1f1e;
+      --grid: #343a43;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px -12px rgba(0, 0, 0, .6);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #121417;
+    --surface: #1a1d22;
+    --surface-2: #22262c;
+    --ink: #e9ecf1;
+    --muted: #98a2b0;
+    --line: #2c3239;
+    --accent: #7c93ff;
+    --accent-ink: #0d1330;
+    --accent-soft: #1f2743;
+    --ok: #5ccf8f;
+    --warn: #e8b35a;
+    --warn-soft: #3a2d14;
+    --bad: #ff7b74;
+    --bad-soft: #3d1f1e;
+    --grid: #343a43;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px -12px rgba(0, 0, 0, .6);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding-inline: 16px;
+    padding-block: 24px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  @media (min-width: 720px) { .wrap { padding-inline: 24px; } }
+
+  /* Header */
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 6px;
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(28px, 4vw, 40px);
+    line-height: 1.05;
+    letter-spacing: -.01em;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .lede {
+    margin: 8px 0 0;
+    max-width: 62ch;
+    color: var(--muted);
+  }
+  .header-side {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Bench */
+  .bench {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  @media (min-width: 760px) {
+    .bench { grid-template-columns: 280px minmax(0, 1fr); }
+    .panel-code { grid-column: 1 / -1; }
+  }
+  @media (min-width: 1140px) {
+    .bench { grid-template-columns: 280px minmax(0, 1fr) minmax(360px, 30%); }
+    .panel-code { grid-column: auto; }
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 15px;
+    margin: 0;
+  }
+  .hint {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .panel-body { padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+
+  /* Parameters */
+  .param { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center; }
+  .param label { font-weight: 500; }
+  .param output {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .param input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); margin: 0; }
+  .param input[type="color"] {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 30px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface-2);
+    padding: 2px;
+  }
+  .param input[type="checkbox"] { accent-color: var(--accent); width: 18px; height: 18px; }
+
+  .stats {
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 12px;
+    font-size: 13px;
+  }
+  .stats dt { color: var(--muted); margin: 0; }
+  .stats dd { margin: 0; font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; }
+
+  .checks { display: flex; flex-direction: column; gap: 6px; }
+  .check {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    background: var(--surface-2);
+    border-left: 3px solid var(--ok);
+  }
+  .check.warn { background: var(--warn-soft); border-left-color: var(--warn); }
+  .check.error { background: var(--bad-soft); border-left-color: var(--bad); }
+  .check b { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding-top: 2px; }
+  .check.ok b { color: var(--ok); }
+  .check.warn b { color: var(--warn); }
+  .check.error b { color: var(--bad); }
+
+  /* Viewport */
+  .panel-view { overflow: hidden; }
+  .viewport {
+    position: relative;
+    height: 420px;
+    background:
+      radial-gradient(ellipse at 50% 60%, var(--surface) 0%, var(--surface-2) 70%);
+    touch-action: none;
+    cursor: grab;
+  }
+  .viewport:active { cursor: grabbing; }
+  .viewport canvas { display: block; width: 100%; height: 100%; }
+  @media (max-width: 759px) { .viewport { height: 340px; } }
+  .readout {
+    position: absolute;
+    left: 12px;
+    bottom: 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    pointer-events: none;
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .view-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--line);
+    align-items: center;
+  }
+  .spacer { flex: 1; }
+
+  /* Buttons */
+  button, .btn {
+    font: inherit;
+    font-weight: 500;
+    font-size: 13px;
+    color: var(--ink);
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 6px 12px;
+    cursor: pointer;
+    line-height: 1.3;
+  }
+  button:hover { border-color: var(--muted); }
+  button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+  button.primary:hover { filter: brightness(1.08); }
+  button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  kbd {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 0 4px;
+    margin-left: 6px;
+  }
+
+  /* Code */
+  .code {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--ink);
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 12px;
+    width: 100%;
+    min-height: 420px;
+    resize: vertical;
+    tab-size: 2;
+    white-space: pre;
+    overflow: auto;
+  }
+  .panel-code .panel-body { flex: 1; }
+  .code-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .error {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    white-space: pre-wrap;
+    background: var(--bad-soft);
+    color: var(--bad);
+    border-left: 3px solid var(--bad);
+    border-radius: 6px;
+    padding: 10px 12px;
+  }
+  .error .where { color: var(--muted); display: block; margin-top: 4px; }
+  .ran { font-family: var(--font-mono); font-size: 12px; color: var(--ok); }
+
+  /* Build log */
+  .log { display: grid; gap: 16px; }
+  .log-grid { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 900px) { .log-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .log-field { display: flex; flex-direction: column; gap: 6px; }
+  .log-field label { font-weight: 600; font-family: var(--font-display); font-size: 14px; }
+  .log-field .hint { max-width: 40ch; }
+  .log-field textarea {
+    font: inherit;
+    font-size: 13.5px;
+    color: var(--ink);
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 10px 12px;
+    min-height: 160px;
+    resize: vertical;
+    width: 100%;
+  }
+  .log-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 0 14px 14px; }
+  .log-out {
+    display: none;
+    margin: 0 14px 14px;
+  }
+  .log-out.show { display: block; }
+  .log-out textarea { min-height: 220px; font-family: var(--font-mono); font-size: 12px; }
+
+  .ideas {
+    margin: 0;
+    padding-left: 18px;
+    color: var(--muted);
+    font-size: 13px;
+    columns: 2;
+    column-gap: 24px;
+  }
+  @media (max-width: 600px) { .ideas { columns: 1; } }
+  .ideas li { break-inside: avoid; margin-bottom: 4px; }
+  .ideas code { font-family: var(--font-mono); font-size: 12px; color: var(--ink); }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink);
+    color: var(--ground);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    opacity: 0;
+    transition: opacity .2s, transform .2s;
+    pointer-events: none;
+    max-width: calc(100% - 32px);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">BUS 3221 · Class build · Sept 17, 2026</p>
+      <h1>Mug Workbench</h1>
+      <p class="lede">An editable, code-generated physical-product model. The mug on screen is built from the code on the right. Move a slider or change the code, and it rebuilds. Export the result as an STL for a 3D printer.</p>
+    </div>
+    <div class="header-side">
+      <button id="btn-export-stl" type="button">Export STL</button>
+      <button id="btn-export-build" type="button">Export build (JSON)</button>
+    </div>
+  </header>
+
+  <section class="bench" aria-label="Workbench">
+    <aside class="panel panel-params">
+      <div class="panel-head"><h2>Parameters</h2><span class="hint">declared in code</span></div>
+      <div class="panel-body">
+        <div id="params"></div>
+        <dl class="stats" id="stats"></dl>
+        <div class="checks" id="checks"></div>
+      </div>
+    </aside>
+
+    <div class="panel panel-view">
+      <div class="viewport" id="viewport">
+        <div class="readout" id="readout"></div>
+      </div>
+      <div class="view-tools">
+        <button id="btn-fit" type="button">Fit view</button>
+        <button id="btn-wire" type="button" aria-pressed="false">Wireframe</button>
+        <button id="btn-spin" type="button" aria-pressed="false">Turntable</button>
+        <span class="spacer"></span>
+        <span class="hint">Drag to orbit · scroll or pinch to zoom · units are mm</span>
+      </div>
+    </div>
+
+    <aside class="panel panel-code">
+      <div class="panel-head"><h2>Code</h2><span class="hint">JavaScript, runs in the page</span></div>
+      <div class="panel-body">
+        <textarea class="code" id="code" spellcheck="false" aria-label="Product generator code"></textarea>
+        <div class="code-tools">
+          <button class="primary" id="btn-run" type="button">Run code<kbd>Ctrl+Enter</kbd></button>
+          <button id="btn-reset" type="button">Reset to original</button>
+          <span class="spacer"></span>
+          <span class="ran" id="ran"></span>
+        </div>
+        <div class="error" id="error" hidden></div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="panel log" aria-label="Build log">
+    <div class="panel-head"><h2>Build log</h2><span class="hint">saved in this browser · export for your portfolio</span></div>
+    <div class="panel-body">
+      <div class="log-grid">
+        <div class="log-field">
+          <label for="log-artifact">The artifact</label>
+          <span class="hint">What did you set out to make? Which parameters or code did you change from the original?</span>
+          <textarea id="log-artifact" placeholder="Example: a travel mug, 120 mm tall, narrow base so it fits a car cup holder..."></textarea>
+        </div>
+        <div class="log-field">
+          <label for="log-broke">What broke</label>
+          <span class="hint">Errors, warnings, or a model that looked wrong. Paste the exact message. The code panel's error button does this for you.</span>
+          <textarea id="log-broke" placeholder="Example: setting taper to 15 with a 60 mm diameter turned the base inside out and the checks flagged the profile..."></textarea>
+        </div>
+        <div class="log-field">
+          <label for="log-revision">Your revision</label>
+          <span class="hint">What you changed to fix it, and what you would change next.</span>
+          <textarea id="log-revision" placeholder="Example: added a guard so the inner base radius can't drop below 5 mm, then reduced taper to 8..."></textarea>
+        </div>
+      </div>
+      <p class="hint" style="margin:0">Things to try breaking</p>
+      <ul class="ideas">
+        <li>Set <code>wall</code> to 8 and <code>diameter</code> to 60. Watch the checks.</li>
+        <li>Push <code>taper</code> to 15 on a small mug. Does the profile cross itself?</li>
+        <li>Make <code>handle</code> taller than <code>height</code>.</li>
+        <li>In the code, change the lathe segment count from 96 to 6. It becomes a different product.</li>
+        <li>Delete the <code>return</code> at the end of <code>build()</code>. Read the error.</li>
+        <li>Add a new slider to <code>params</code> for a lid, then use it in <code>build()</code>.</li>
+      </ul>
+    </div>
+    <div class="log-tools">
+      <button class="primary" id="btn-log-md" type="button">Show log as Markdown</button>
+      <button id="btn-log-export" type="button">Export log (.md)</button>
+      <button id="btn-log-clear" type="button">Clear log</button>
+    </div>
+    <div class="log-out" id="log-out">
+      <textarea id="log-md" class="code" readonly aria-label="Build log as Markdown"></textarea>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="text/plain" id="default-code">
+// PRODUCT: Ceramic mug
+// This code IS the product. Edit anything, then press Run (Ctrl+Enter).
+// The page calls build(p) with the current slider values in `p`,
+// in millimetres. Y is up. Return a THREE.Group.
+
+return {
+  name: "Ceramic mug",
+
+  // Sliders. Add one here and it appears in the Parameters panel.
+  params: [
+    { key: "height",      label: "Height",           unit: "mm", min: 60,  max: 160, step: 1,   value: 95 },
+    { key: "diameter",    label: "Outer diameter",   unit: "mm", min: 60,  max: 120, step: 1,   value: 82 },
+    { key: "wall",        label: "Wall thickness",   unit: "mm", min: 2,   max: 8,   step: 0.5, value: 4 },
+    { key: "base",        label: "Base thickness",   unit: "mm", min: 3,   max: 15,  step: 0.5, value: 6 },
+    { key: "taper",       label: "Taper (top wider by)", unit: "mm", min: -15, max: 15, step: 1, value: 4 },
+    { key: "handle",      label: "Handle opening",   unit: "mm", min: 0,   max: 70,  step: 1,   value: 40 },
+    { key: "handleThick", label: "Handle thickness", unit: "mm", min: 5,   max: 16,  step: 0.5, value: 9 },
+    { key: "color",       label: "Glaze",            type: "color", value: "#d8c7a6" },
+  ],
+
+  build(p, THREE, mat) {
+    const g = new THREE.Group();
+    const rTop = p.diameter / 2;          // outer radius at the rim
+    const rBottom = rTop - p.taper;       // outer radius at the base
+    const rInnerTop = rTop - p.wall;
+    const rInnerBottom = rBottom - p.wall;
+
+    // The body is a lathe: a 2D profile (x = radius, y = height)
+    // spun around the Y axis. Trace up the outside, back down the inside.
+    const profile = [
+      new THREE.Vector2(0, 0),
+      new THREE.Vector2(rBottom, 0),
+      new THREE.Vector2(rTop, p.height),
+      new THREE.Vector2(rInnerTop, p.height),
+      new THREE.Vector2(rInnerBottom, p.base),
+      new THREE.Vector2(0, p.base),
+    ];
+    const segments = 96;  // try 6 for a hex mug
+    const body = new THREE.Mesh(new THREE.LatheGeometry(profile, segments), mat(p.color));
+    g.add(body);
+
+    // Handle: half a torus, rotated so the arc bulges away from the body.
+    if (p.handle > 0) {
+      const ring = new THREE.TorusGeometry(p.handle / 2, p.handleThick / 2, 24, 64, Math.PI);
+      const handle = new THREE.Mesh(ring, mat(p.color));
+      handle.rotation.z = -Math.PI / 2;
+      const rMid = (rTop + rBottom) / 2;  // outer radius at mid height
+      handle.position.set(rMid - p.handleThick / 4, p.height / 2, 0);
+      g.add(handle);
+    }
+    return g;
+  },
+
+  // Numbers shown under the sliders. Optional.
+  stats(p) {
+    const rTop = p.diameter / 2, rBottom = rTop - p.taper;
+    const R1 = Math.max(0, rBottom - p.wall), R2 = Math.max(0, rTop - p.wall);
+    const hIn = p.height - p.base;
+    const cavity = Math.PI * hIn / 3 * (R1 * R1 + R1 * R2 + R2 * R2);            // mm^3
+    const solid  = Math.PI * p.height / 3 * (rBottom * rBottom + rBottom * rTop + rTop * rTop);
+    const handleVol = p.handle > 0 ? Math.PI * Math.PI * (p.handle / 2) * Math.pow(p.handleThick / 2, 2) : 0;
+    const clay = (solid - cavity + handleVol) / 1000;                              // cm^3
+    return [
+      { label: "Capacity (to the rim)", value: Math.round(cavity / 1000) + " ml" },
+      { label: "Clay volume",           value: Math.round(clay) + " cm³" },
+      { label: "Fired weight (~2.3 g/cm³)", value: Math.round(clay * 2.3) + " g" },
+    ];
+  },
+
+  // Manufacturing checks. Return { level: "ok" | "warn" | "error", text }.
+  checks(p) {
+    const out = [];
+    const rBottom = p.diameter / 2 - p.taper;
+    if (rBottom - p.wall <= 5) out.push({ level: "error", text: "Inner base radius is " + (rBottom - p.wall).toFixed(1) + " mm. The profile collapses; reduce wall or taper." });
+    if (p.wall < 3)            out.push({ level: "warn",  text: "Walls under 3 mm chip easily in stoneware." });
+    if (p.handle > 0 && p.handle < 30) out.push({ level: "warn", text: "Handle opening under 30 mm will not fit two fingers." });
+    if (p.handle + p.handleThick >= p.height) out.push({ level: "error", text: "Handle is taller than the mug; its ends leave the body." });
+    if (p.taper < -8)          out.push({ level: "warn",  text: "Strong inward taper traps the mould; slip casting needs draft." });
+    if (out.length === 0)      out.push({ level: "ok",    text: "Manufacturable as drawn." });
+    return out;
+  },
+};
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const DEFAULT_CODE = $('default-code').textContent.trim();
+  const KEY = 'mug-workbench:v1';
+
+  const store = {
+    load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } },
+    save(patch) {
+      try {
+        const cur = store.load();
+        localStorage.setItem(KEY, JSON.stringify(Object.assign(cur, patch)));
+      } catch (e) { /* storage unavailable; page still works */ }
+    }
+  };
+  const saved = store.load();
+
+  // ---------- Toast ----------
+  let toastTimer = null;
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  // ---------- Three.js scene ----------
+  const viewEl = $('viewport');
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  viewEl.insertBefore(renderer.domElement, viewEl.firstChild);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(32, 1, 1, 5000);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 0.9));
+  const key = new THREE.DirectionalLight(0xffffff, 0.8);
+  key.position.set(120, 220, 160);
+  scene.add(key);
+  const fill = new THREE.DirectionalLight(0xffffff, 0.25);
+  fill.position.set(-160, 80, -120);
+  scene.add(fill);
+
+  function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  let grid = null;
+  function makeGrid() {
+    if (grid) { scene.remove(grid); grid.geometry.dispose(); grid.material.dispose(); }
+    const c = new THREE.Color(cssVar('--grid') || '#c9ced6');
+    grid = new THREE.GridHelper(300, 30, c, c);
+    grid.material.transparent = true;
+    grid.material.opacity = 0.7;
+    scene.add(grid);
+    requestRender();
+  }
+
+  // Orbit state
+  const target = new THREE.Vector3(0, 45, 0);
+  let theta = 0.6, phi = 1.15, dist = 380;
+  let spinning = false;
+  function updateCamera() {
+    camera.position.set(
+      target.x + dist * Math.sin(phi) * Math.sin(theta),
+      target.y + dist * Math.cos(phi),
+      target.z + dist * Math.sin(phi) * Math.cos(theta)
+    );
+    camera.lookAt(target);
+  }
+
+  let needsRender = true;
+  function requestRender() { needsRender = true; }
+  function loop() {
+    if (spinning) { theta += 0.006; needsRender = true; }
+    if (needsRender) {
+      needsRender = false;
+      updateCamera();
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(loop);
+  }
+
+  function resize() {
+    const w = viewEl.clientWidth, h = viewEl.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    requestRender();
+  }
+  new ResizeObserver(resize).observe(viewEl);
+
+  // Pointer orbit + pinch zoom
+  const pointers = new Map();
+  let lastPinch = 0;
+  const el = renderer.domElement;
+  el.addEventListener('pointerdown', (e) => {
+    el.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  });
+  el.addEventListener('pointermove', (e) => {
+    const p = pointers.get(e.pointerId);
+    if (!p) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    if (pointers.size === 1) {
+      theta -= dx * 0.008;
+      phi = Math.min(Math.PI - 0.08, Math.max(0.08, phi - dy * 0.008));
+      requestRender();
+    } else if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (lastPinch) { dist = clampDist(dist * (lastPinch / d)); requestRender(); }
+      lastPinch = d;
+    }
+  });
+  const endPointer = (e) => { pointers.delete(e.pointerId); if (pointers.size < 2) lastPinch = 0; };
+  el.addEventListener('pointerup', endPointer);
+  el.addEventListener('pointercancel', endPointer);
+  el.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    dist = clampDist(dist * (1 + e.deltaY * 0.0012));
+    requestRender();
+  }, { passive: false });
+  function clampDist(d) { return Math.min(2500, Math.max(40, d)); }
+
+  // ---------- Product ----------
+  let product = null;       // { name, params, build, stats?, checks? }
+  let values = {};          // current slider values
+  let group = null;         // the built THREE.Group
+  let wireframe = false;
+  let triCount = 0;
+  let dims = null;
+  let hasFit = false;
+
+  function mat(color) {
+    return new THREE.MeshStandardMaterial({ color: new THREE.Color(color || '#cccccc'), roughness: 0.55, metalness: 0.04, wireframe });
+  }
+
+  let lastError = null;
+  function showError(err, phase) {
+    lastError = { err, phase };
+    const box = $('error');
+    const where = (err && err.stack ? String(err.stack).split('\n').slice(1, 2).join('') : '').trim();
+    box.innerHTML = '';
+    const head = document.createElement('div');
+    head.textContent = (phase ? phase + ': ' : '') + (err && err.message ? err.message : String(err));
+    box.appendChild(head);
+    if (where) {
+      const w = document.createElement('span');
+      w.className = 'where';
+      w.textContent = where;
+      box.appendChild(w);
+    }
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = 'Add to "What broke"';
+    b.style.marginTop = '8px';
+    b.addEventListener('click', () => {
+      const ta = $('log-broke');
+      const line = new Date().toLocaleTimeString() + ' · ' + head.textContent + '\nParameters: ' + JSON.stringify(values);
+      ta.value = (ta.value ? ta.value.trimEnd() + '\n\n' : '') + line;
+      ta.dispatchEvent(new Event('input'));
+      toast('Added to the build log');
+    });
+    box.appendChild(b);
+    box.hidden = false;
+    $('ran').textContent = '';
+  }
+  function clearError() { $('error').hidden = true; }
+
+  function runCode() {
+    const code = $('code').value;
+    let out;
+    try {
+      const fn = new Function('THREE', 'mat', code);
+      out = fn(THREE, mat);
+      if (!out || typeof out !== 'object') throw new Error('The code must return an object with params and build().');
+      if (!Array.isArray(out.params)) throw new Error('Expected `params` to be an array of slider definitions.');
+      if (typeof out.build !== 'function') throw new Error('Expected a `build(p, THREE, mat)` function.');
+      out.params.forEach((pr, i) => {
+        if (!pr || typeof pr.key !== 'string') throw new Error('params[' + i + '] needs a string `key`.');
+      });
+    } catch (err) {
+      showError(err, 'Code');
+      return false;
+    }
+    product = out;
+    const prev = values;
+    values = {};
+    product.params.forEach((pr) => {
+      const type = pr.type || 'range';
+      const had = Object.prototype.hasOwnProperty.call(prev, pr.key);
+      const keep = had && typeof prev[pr.key] === typeof pr.value;
+      values[pr.key] = keep ? prev[pr.key] : pr.value;
+    });
+    renderParams();
+    clearError();
+    store.save({ code });
+    const ok = rebuild();
+    if (ok) $('ran').textContent = 'Ran ' + new Date().toLocaleTimeString() + ' · ' + (product.name || 'product');
+    return ok;
+  }
+
+  function disposeGroup(g) {
+    g.traverse((o) => {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose()); }
+    });
+  }
+
+  function rebuild() {
+    if (!product) return false;
+    let g;
+    try {
+      g = product.build(Object.assign({}, values), THREE, mat);
+      if (!(g instanceof THREE.Object3D)) throw new Error('build() must return a THREE.Group or Object3D. It returned ' + (g === undefined ? 'nothing' : typeof g) + '.');
+    } catch (err) {
+      showError(err, 'Build');
+      return false;
+    }
+    if (group) { scene.remove(group); disposeGroup(group); }
+    group = g;
+    scene.add(group);
+    applyWireframe();
+
+    // Measure
+    const box = new THREE.Box3().setFromObject(group);
+    const size = new THREE.Vector3();
+    box.getSize(size);
+    dims = { w: size.x, h: size.y, d: size.z, box };
+    triCount = 0;
+    group.traverse((o) => {
+      if (o.isMesh && o.geometry) {
+        const geo = o.geometry;
+        triCount += geo.index ? geo.index.count / 3 : geo.attributes.position.count / 3;
+      }
+    });
+    $('readout').innerHTML = '';
+    [['W', size.x], ['D', size.z], ['H', size.y]].forEach(([k, v]) => {
+      const s = document.createElement('span');
+      s.textContent = k + ' ' + v.toFixed(1) + ' mm';
+      $('readout').appendChild(s);
+    });
+    const t = document.createElement('span');
+    t.textContent = Math.round(triCount).toLocaleString() + ' triangles';
+    $('readout').appendChild(t);
+
+    renderStats();
+    renderChecks();
+    clearError();
+    store.save({ values });
+    if (!hasFit) { fitView(); hasFit = true; }
+    requestRender();
+    return true;
+  }
+
+  function fitView() {
+    if (!dims) return;
+    const c = new THREE.Vector3();
+    dims.box.getCenter(c);
+    target.copy(c);
+    const radius = Math.max(dims.w, dims.h, dims.d) * 0.75;
+    dist = clampDist(radius / Math.sin((camera.fov * Math.PI / 180) / 2) * 1.1);
+    requestRender();
+  }
+
+  function applyWireframe() {
+    if (!group) return;
+    group.traverse((o) => {
+      if (o.isMesh && o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { m.wireframe = wireframe; m.needsUpdate = true; });
+    });
+    requestRender();
+  }
+
+  // ---------- Parameters UI ----------
+  let rebuildQueued = false;
+  function queueRebuild() {
+    if (rebuildQueued) return;
+    rebuildQueued = true;
+    requestAnimationFrame(() => { rebuildQueued = false; rebuild(); });
+  }
+
+  function renderParams() {
+    const host = $('params');
+    host.innerHTML = '';
+    product.params.forEach((pr) => {
+      const type = pr.type || 'range';
+      const row = document.createElement('div');
+      row.className = 'param';
+      const label = document.createElement('label');
+      label.htmlFor = 'p-' + pr.key;
+      label.textContent = pr.label || pr.key;
+      row.appendChild(label);
+
+      if (type === 'range') {
+        const out = document.createElement('output');
+        const input = document.createElement('input');
+        input.type = 'range';
+        input.id = 'p-' + pr.key;
+        input.min = pr.min != null ? pr.min : 0;
+        input.max = pr.max != null ? pr.max : 100;
+        input.step = pr.step != null ? pr.step : 1;
+        input.value = values[pr.key];
+        const fmt = () => { out.textContent = values[pr.key] + (pr.unit ? ' ' + pr.unit : ''); };
+        fmt();
+        input.addEventListener('input', () => { values[pr.key] = parseFloat(input.value); fmt(); queueRebuild(); });
+        row.appendChild(out);
+        row.appendChild(input);
+      } else if (type === 'color') {
+        const input = document.createElement('input');
+        input.type = 'color';
+        input.id = 'p-' + pr.key;
+        input.value = values[pr.key];
+        input.addEventListener('input', () => { values[pr.key] = input.value; queueRebuild(); });
+        row.appendChild(document.createElement('span'));
+        row.appendChild(input);
+      } else if (type === 'toggle') {
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.id = 'p-' + pr.key;
+        input.checked = !!values[pr.key];
+        input.addEventListener('change', () => { values[pr.key] = input.checked; queueRebuild(); });
+        row.appendChild(input);
+      } else {
+        const note = document.createElement('span');
+        note.className = 'hint';
+        note.textContent = 'unknown type "' + type + '"';
+        row.appendChild(note);
+      }
+      host.appendChild(row);
+    });
+  }
+
+  function renderStats() {
+    const dl = $('stats');
+    dl.innerHTML = '';
+    let rows = [];
+    if (typeof product.stats === 'function') {
+      try { rows = product.stats(Object.assign({}, values)) || []; } catch (err) { rows = [{ label: 'stats() failed', value: err.message }]; }
+    }
+    rows.forEach((r) => {
+      const dt = document.createElement('dt'); dt.textContent = r.label;
+      const dd = document.createElement('dd'); dd.textContent = r.value;
+      dl.appendChild(dt); dl.appendChild(dd);
+    });
+    dl.hidden = rows.length === 0;
+  }
+
+  function renderChecks() {
+    const host = $('checks');
+    host.innerHTML = '';
+    let rows = [];
+    if (typeof product.checks === 'function') {
+      try { rows = product.checks(Object.assign({}, values)) || []; } catch (err) { rows = [{ level: 'error', text: 'checks() failed: ' + err.message }]; }
+    }
+    rows.forEach((r) => {
+      const d = document.createElement('div');
+      const level = r.level === 'error' || r.level === 'warn' ? r.level : 'ok';
+      d.className = 'check ' + level;
+      const b = document.createElement('b'); b.textContent = level === 'ok' ? 'ok' : level === 'warn' ? 'warn' : 'error';
+      const s = document.createElement('span'); s.textContent = r.text;
+      d.appendChild(b); d.appendChild(s);
+      host.appendChild(d);
+    });
+  }
+
+  // ---------- Export ----------
+  function toBinarySTL(root) {
+    root.updateMatrixWorld(true);
+    const tris = [];
+    const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3();
+    root.traverse((o) => {
+      if (!o.isMesh || !o.geometry) return;
+      const geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry;
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i += 3) {
+        a.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+        b.fromBufferAttribute(pos, i + 1).applyMatrix4(o.matrixWorld);
+        c.fromBufferAttribute(pos, i + 2).applyMatrix4(o.matrixWorld);
+        // Slicers expect Z up. Three is Y up: (x, y, z) -> (x, -z, y)
+        const A = [a.x, -a.z, a.y], B = [b.x, -b.z, b.y], C = [c.x, -c.z, c.y];
+        n.set(B[0] - A[0], B[1] - A[1], B[2] - A[2]).cross(new THREE.Vector3(C[0] - A[0], C[1] - A[1], C[2] - A[2])).normalize();
+        tris.push([n.x, n.y, n.z], A, B, C);
+      }
+      if (geo !== o.geometry) geo.dispose();
+    });
+    const count = tris.length / 4;
+    const buf = new ArrayBuffer(84 + count * 50);
+    const dv = new DataView(buf);
+    const header = 'Mug Workbench STL, units mm';
+    for (let i = 0; i < 80; i++) dv.setUint8(i, i < header.length ? header.charCodeAt(i) : 0);
+    dv.setUint32(80, count, true);
+    let off = 84;
+    for (let i = 0; i < tris.length; i++) {
+      const v = tris[i];
+      dv.setFloat32(off, v[0], true); dv.setFloat32(off + 4, v[1], true); dv.setFloat32(off + 8, v[2], true);
+      off += 12;
+      if (i % 4 === 3) { dv.setUint16(off, 0, true); off += 2; }
+    }
+    return buf;
+  }
+
+  // Minimal ZIP writer (store, no compression) so the STL can be saved where only listed extensions are allowed.
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[i] = c >>> 0; }
+    return t;
+  })();
+  function crc32(bytes) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function makeZip(entries) {
+    const enc = new TextEncoder();
+    const parts = [], central = [];
+    let offset = 0;
+    entries.forEach(({ name, data }) => {
+      const nameB = enc.encode(name);
+      const bytes = data instanceof Uint8Array ? data : new Uint8Array(data);
+      const crc = crc32(bytes);
+      const local = new DataView(new ArrayBuffer(30));
+      local.setUint32(0, 0x04034b50, true); local.setUint16(4, 20, true); local.setUint16(6, 0, true); local.setUint16(8, 0, true);
+      local.setUint16(10, 0, true); local.setUint16(12, 0x21, true); local.setUint32(14, crc, true);
+      local.setUint32(18, bytes.length, true); local.setUint32(22, bytes.length, true);
+      local.setUint16(26, nameB.length, true); local.setUint16(28, 0, true);
+      parts.push(new Uint8Array(local.buffer), nameB, bytes);
+      const cd = new DataView(new ArrayBuffer(46));
+      cd.setUint32(0, 0x02014b50, true); cd.setUint16(4, 20, true); cd.setUint16(6, 20, true); cd.setUint16(8, 0, true); cd.setUint16(10, 0, true);
+      cd.setUint16(12, 0, true); cd.setUint16(14, 0x21, true); cd.setUint32(16, crc, true);
+      cd.setUint32(20, bytes.length, true); cd.setUint32(24, bytes.length, true);
+      cd.setUint16(28, nameB.length, true); cd.setUint16(30, 0, true); cd.setUint16(32, 0, true); cd.setUint16(34, 0, true); cd.setUint16(36, 0, true);
+      cd.setUint32(38, 0, true); cd.setUint32(42, offset, true);
+      central.push(new Uint8Array(cd.buffer), nameB);
+      offset += 30 + nameB.length + bytes.length;
+    });
+    const cdSize = central.reduce((s, p) => s + p.length, 0);
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(4, 0, true); end.setUint16(6, 0, true);
+    end.setUint16(8, entries.length, true); end.setUint16(10, entries.length, true);
+    end.setUint32(12, cdSize, true); end.setUint32(16, offset, true); end.setUint16(20, 0, true);
+    return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: 'application/zip' });
+  }
+
+  let downloadsNS;  // undefined = not asked yet; null = unavailable
+  async function getDownloads() {
+    if (downloadsNS !== undefined) return downloadsNS;
+    try {
+      downloadsNS = (window.claude && typeof window.claude.use === 'function') ? await window.claude.use('downloads') : null;
+    } catch (e) { downloadsNS = null; }
+    return downloadsNS;
+  }
+  function localSave(filename, data) {
+    const blob = data instanceof Blob ? data : new Blob([data]);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  // `local` is used when the page runs as a plain file; `hosted` when a viewer with the downloads capability is present.
+  async function saveFile(local, hosted) {
+    const dl = await getDownloads();
+    if (!dl) { localSave(local.filename, local.data); toast('Saved ' + local.filename); return; }
+    try {
+      await dl.save(hosted || local);
+      toast('Saved ' + (hosted || local).filename);
+    } catch (err) {
+      if (err && err.code === 'declined') return;
+      toast('Could not save: ' + (err && err.message ? err.message : 'unavailable here'));
+    }
+  }
+
+  function slug() { return ((product && product.name) || 'product').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+
+  $('btn-export-stl').addEventListener('click', async () => {
+    if (!group) { toast('Nothing to export yet'); return; }
+    const stl = toBinarySTL(group);
+    const base = slug();
+    const zip = makeZip([{ name: base + '.stl', data: stl }]);
+    await saveFile({ filename: base + '.stl', data: stl }, { filename: base + '-stl.zip', data: zip });
+  });
+
+  $('btn-export-build').addEventListener('click', async () => {
+    if (!product) return;
+    const payload = { name: product.name || 'product', exported: new Date().toISOString(), units: 'mm', values, code: $('code').value };
+    const text = JSON.stringify(payload, null, 2);
+    await saveFile({ filename: slug() + '-build.json', data: text });
+  });
+
+  // ---------- Buttons ----------
+  $('btn-run').addEventListener('click', runCode);
+  $('btn-reset').addEventListener('click', () => {
+    $('code').value = DEFAULT_CODE;
+    values = {};
+    runCode();
+    toast('Original code restored');
+  });
+  $('btn-fit').addEventListener('click', fitView);
+  $('btn-wire').addEventListener('click', (e) => {
+    wireframe = !wireframe;
+    e.currentTarget.setAttribute('aria-pressed', String(wireframe));
+    applyWireframe();
+  });
+  $('btn-spin').addEventListener('click', (e) => {
+    spinning = !spinning;
+    e.currentTarget.setAttribute('aria-pressed', String(spinning));
+    requestRender();
+  });
+  $('code').addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); runCode(); }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const ta = e.currentTarget, s = ta.selectionStart, en = ta.selectionEnd;
+      ta.value = ta.value.slice(0, s) + '  ' + ta.value.slice(en);
+      ta.selectionStart = ta.selectionEnd = s + 2;
+    }
+  });
+
+  // ---------- Build log ----------
+  const logIds = ['log-artifact', 'log-broke', 'log-revision'];
+  logIds.forEach((id) => {
+    const ta = $(id);
+    if (saved.log && typeof saved.log[id] === 'string') ta.value = saved.log[id];
+    ta.addEventListener('input', () => {
+      const log = Object.assign({}, (store.load().log || {}));
+      log[id] = ta.value;
+      store.save({ log });
+    });
+  });
+  function logMarkdown() {
+    const name = (product && product.name) || 'product';
+    const lines = [
+      '# Class build: editable, code-generated physical-product model',
+      '',
+      'BUS 3221 · Sept 17, 2026 · ' + name,
+      '',
+      '## The artifact',
+      '',
+      $('log-artifact').value.trim() || '_(not written yet)_',
+      '',
+      '### Final parameters',
+      '',
+      '| Parameter | Value |',
+      '|---|---|',
+    ];
+    if (product) product.params.forEach((pr) => lines.push('| ' + (pr.label || pr.key) + ' | ' + values[pr.key] + (pr.unit ? ' ' + pr.unit : '') + ' |'));
+    lines.push('', '## What broke', '', $('log-broke').value.trim() || '_(not written yet)_', '', '## Revision', '', $('log-revision').value.trim() || '_(not written yet)_', '', '## Generator code', '', '```js', $('code').value.trimEnd(), '```', '');
+    return lines.join('\n');
+  }
+  $('btn-log-md').addEventListener('click', () => {
+    const box = $('log-out');
+    $('log-md').value = logMarkdown();
+    box.classList.add('show');
+    $('log-md').focus();
+    $('log-md').select();
+    toast('Markdown ready to copy');
+  });
+  $('btn-log-export').addEventListener('click', async () => {
+    await saveFile({ filename: 'build-log-' + slug() + '.md', data: logMarkdown() });
+  });
+  $('btn-log-clear').addEventListener('click', () => {
+    if (!confirm('Clear all three log fields?')) return;
+    logIds.forEach((id) => { $(id).value = ''; });
+    store.save({ log: {} });
+    $('log-out').classList.remove('show');
+  });
+
+  // ---------- Theme ----------
+  const mq = window.matchMedia('(prefers-color-scheme: dark)');
+  if (mq.addEventListener) mq.addEventListener('change', makeGrid);
+  new MutationObserver(makeGrid).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // ---------- Boot ----------
+  $('code').value = (typeof saved.code === 'string' && saved.code.trim()) ? saved.code : DEFAULT_CODE;
+  if (saved.values && typeof saved.values === 'object') values = saved.values;
+  makeGrid();
+  resize();
+  if (!runCode() && $('code').value !== DEFAULT_CODE) {
+    // The saved edit no longer runs. Keep it in the editor (that is the "what broke" record)
+    // but build the original so the viewport is not empty.
+    const broken = $('code').value;
+    const keep = lastError;
+    $('code').value = DEFAULT_CODE;
+    values = {};
+    runCode();
+    $('code').value = broken;
+    if (keep) showError(keep.err, keep.phase);
+    $('ran').textContent = 'Showing the original model';
+    store.save({ code: broken });
+    toast('Your saved code has an error. Fix it and press Run.');
+  }
+  loop();
+})();
+</script>
+
+</body>
+</html>

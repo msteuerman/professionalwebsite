@@ -45,3 +45,6 @@ next-env.d.ts
 
 # Large raw photo alternates kept only locally (chosen raws are committed)
 /photos-raw/_alt-*
+
+# raw class-build sources (local only)
+portfolio-sources/

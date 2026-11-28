@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { builds } from "@/data/builds";
 
 // Required for `output: "export"` — generates sitemap.xml once at build time.
 export const dynamic = "force-static";
@@ -20,5 +21,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.8,
     },
+    {
+      url: `${siteUrl}/builds`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    ...builds.map((b) => ({
+      url: `${siteUrl}/builds/${b.slug}`,
+      lastModified: new Date(),
+      changeFrequency: "yearly" as const,
+      priority: 0.5,
+    })),
   ];
 }

@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Quote Ledger</title>
+<style>
+:root{
+  --bg:#F2F2F7; --card:#FFFFFF; --fill:#F2F2F7; --label:#1D1D1F;
+  --label2:#6C6C70;                 /* 5.2:1 on card, 4.7:1 on fill */
+  --label3:rgba(60,60,67,.3);       /* placeholders only */
+  --sep:rgba(60,60,67,.18);
+  --tint:#0066D6;                   /* 5.4:1 on card */
+  --tint-soft:rgba(0,102,214,.08);
+  --green:#1E7A34;                  /* 5.4:1 on card */
+  --green-tint:rgba(52,199,89,.14);
+  --orange:#B02E00;                 /* 5.8:1 on fill */
+  --red:#C8001A;                    /* 5.9:1 on card */
+  --red-tint:rgba(215,0,21,.07);
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06);
+  --toast:#1D1D1F; --toast-label:#FFFFFF; --toast-tint:#64B5FF;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI Variable","Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#000000; --card:#1C1C1E; --fill:#2C2C2E; --label:#F5F5F7; --label2:#AEAEB2; --label3:rgba(235,235,245,.3);
+    --sep:rgba(84,84,88,.6); --tint:#409CFF; --tint-soft:rgba(64,156,255,.14); --green:#30D158; --green-tint:rgba(48,209,88,.16);
+    --orange:#FF9F0A; --red:#FF6961; --red-tint:rgba(255,105,97,.12); --shadow:none; --toast:#3A3A3C; --toast-label:#FFFFFF; --toast-tint:#64B5FF;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#000000; --card:#1C1C1E; --fill:#2C2C2E; --label:#F5F5F7; --label2:#AEAEB2; --label3:rgba(235,235,245,.3);
+  --sep:rgba(84,84,88,.6); --tint:#409CFF; --tint-soft:rgba(64,156,255,.14); --green:#30D158; --green-tint:rgba(48,209,88,.16);
+  --orange:#FF9F0A; --red:#FF6961; --red-tint:rgba(255,105,97,.12); --shadow:none; --toast:#3A3A3C; --toast-label:#FFFFFF; --toast-tint:#64B5FF;
+}
+@media (prefers-contrast:more){
+  :root{--label2:#48484A; --sep:rgba(60,60,67,.4)}
+  :root[data-theme="dark"]{--label2:#D1D1D6; --sep:rgba(120,120,128,.8)}
+}
+@media (prefers-contrast:more) and (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--label2:#D1D1D6; --sep:rgba(120,120,128,.8)}
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--label);font:17px/1.35 var(--font);-webkit-font-smoothing:antialiased;margin:0;padding-inline:max(16px, env(safe-area-inset-left, 0px));padding-block:40px 96px;letter-spacing:-.01em}
+.wrap{max-width:980px;margin:0 auto;display:grid;gap:24px}
+h1{font-size:clamp(30px,5vw,40px);font-weight:700;letter-spacing:-.025em;margin:0;line-height:1.1}
+p{margin:0}
+.sub{color:var(--label2);font-size:17px;margin-top:6px;max-width:56ch}
+.num{font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+:focus-visible{outline:3px solid var(--tint);outline-offset:2px;border-radius:8px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---------- inline errors (icon + text, never colour alone) ---------- */
+.err{display:flex;gap:7px;align-items:flex-start;color:var(--red);font-size:13px;line-height:1.35;font-weight:500}
+.err::before{content:"!";flex:none;width:16px;height:16px;margin-top:1px;border-radius:50%;background:var(--red);color:var(--card);font:700 11px/16px var(--font);text-align:center}
+
+/* ---------- hero: recommendation + standings ---------- */
+.hero{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:24px 24px 8px;display:grid;gap:6px}
+.hero .kicker{font-size:13px;line-height:1.4;font-weight:600;color:var(--green);text-transform:uppercase;letter-spacing:.04em}
+.hero .kicker svg{vertical-align:-3px;margin-right:6px}
+.hero .kicker.muted{color:var(--label2)}
+.hero .kicker .tag{color:var(--orange);font-weight:600}
+.hero .who{font-size:clamp(26px,4.4vw,34px);font-weight:700;letter-spacing:-.02em;line-height:1.15;overflow-wrap:anywhere}
+.hero .fact{font-size:19px}
+.hero .reason{font-size:15px;color:var(--label);max-width:66ch}
+.hero .basis{font-size:13px;color:var(--label2);max-width:66ch}
+.hero.empty{padding-bottom:24px}
+.hero.empty .who{font-size:22px;color:var(--label2);font-weight:600}
+.hero.empty .who.warn{color:var(--label)}
+
+.list-h{margin:14px -24px 0;padding:10px 24px 0;border-top:.5px solid var(--sep);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--label2)}
+.standings{list-style:none;margin:14px -24px 0;padding:0 24px;border-top:.5px solid var(--sep)}
+.list-h + .standings{margin-top:0;border-top:0}
+.standings li{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto;align-items:center;gap:4px 14px;min-height:44px;padding-block:8px;border-top:.5px solid var(--sep);font-size:15px}
+.standings li:first-child{border-top:0}
+.standings .pos{color:var(--label2);font-weight:600;text-align:center}
+.standings li.lead .pos{color:var(--green)}
+.standings .nm{display:flex;align-items:baseline;min-width:0}
+.standings .nm button{all:unset;cursor:pointer;border-radius:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.standings .nm button:hover{color:var(--tint)}
+.standings .nm button:focus-visible{outline:3px solid var(--tint);outline-offset:2px}
+.standings .ex{flex:none;font-size:12px;font-weight:600;color:var(--orange);margin-left:6px}
+.standings .d{color:var(--label2);text-align:right;white-space:nowrap}
+.standings .amt{text-align:right;font-weight:600;min-width:92px}
+.standings li.lead .d{color:var(--green);font-weight:600}
+.standings.out li{grid-template-columns:22px minmax(0,1fr) auto}
+.standings.out .d{white-space:normal;text-align:right}
+@media (max-width:560px){
+  .standings li,.standings.out li{grid-template-columns:22px minmax(0,1fr) auto}
+  .standings .d,.standings.out .d{grid-column:2 / 4;grid-row:2;text-align:left;font-size:13px;margin-top:-2px;white-space:normal}
+}
+
+/* ---------- order controls ---------- */
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px 28px;align-items:start}
+.ctl{display:grid;gap:6px;align-content:start}
+.field{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font-size:17px;color:var(--label2)}
+.box{width:112px;min-height:40px;background:var(--card);border:0;border-radius:10px;padding:8px 12px;text-align:right;color:var(--label);font-weight:600;box-shadow:inset 0 0 0 1px var(--sep);font-variant-numeric:tabular-nums}
+.box.sm{width:72px}
+.box:focus{outline:none;box-shadow:inset 0 0 0 2px var(--tint)}
+.box[aria-invalid="true"]{box-shadow:inset 0 0 0 2px var(--red)}
+.opt{font-size:13px;color:var(--label2)}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--fill);border-radius:10px;padding:2px;box-shadow:inset 0 0 0 1px var(--sep);max-width:100%}
+.seg button{border:0;background:none;min-height:36px;padding:0 16px;font-size:15px;font-weight:500;border-radius:8px;cursor:pointer;white-space:nowrap;color:var(--label)}
+.seg button:hover:not([aria-pressed="true"]){background:color-mix(in srgb,var(--card) 50%,transparent)}
+.seg button[aria-pressed="true"]{background:var(--card);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+.ctl .help{font-size:13px;color:var(--label2);max-width:46ch}
+@media (max-width:560px){.seg{flex:1 1 100%}.seg button{padding:0 8px}}
+@media (pointer:coarse){.seg button{min-height:44px}}
+
+.note{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:13px;color:var(--label2)}
+.note .pill{font-weight:600;color:var(--orange);background:color-mix(in srgb,var(--orange) 12%,transparent);padding:3px 9px;border-radius:99px}
+.notice{font-size:13px;color:var(--label);background:var(--card);border-radius:12px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;box-shadow:var(--shadow)}
+.notice span{flex:1 1 280px}
+.textbtn{border:0;background:none;color:var(--tint);cursor:pointer;padding:6px 0;font-size:13px;font-weight:600}
+.textbtn:hover{text-decoration:underline}
+
+/* ---------- supplier cards ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:18px}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;transition:box-shadow .2s;min-width:0}
+.card.best{box-shadow:0 0 0 2px var(--green),var(--shadow)}
+.card-top{display:flex;align-items:center;gap:8px;padding:12px 10px 2px 18px}
+.card-top input{flex:1;min-width:0;border:0;background:none;font-size:18px;font-weight:600;letter-spacing:-.015em;padding:6px 8px;margin-left:-8px;border-radius:8px;text-overflow:ellipsis}
+.card-top input:hover{background:var(--fill)}
+.card-top input:focus{outline:none;background:var(--tint-soft)}
+.ex-tag{padding:0 18px 6px;font-size:12px;font-weight:600;color:var(--orange);text-transform:uppercase;letter-spacing:.04em}
+input::placeholder{color:var(--label3)}
+.remove{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:none;color:var(--label2);cursor:pointer;display:grid;place-items:center}
+.remove:hover{color:var(--red);background:var(--fill)}
+@media (pointer:coarse){.remove{width:44px;height:44px;margin:-6px -6px -6px 0}}
+
+.rows{padding:0 18px}
+.r{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;border-top:.5px solid var(--sep);margin-inline:-18px;padding-inline:18px;transition:background-color .15s}
+.r:focus-within{background:var(--tint-soft)}
+.r label{font-size:15px;color:var(--label);cursor:text}
+.r .val{display:flex;align-items:center;gap:3px;color:var(--label2);font-size:15px;min-width:0}
+.r input{width:110px;min-width:0;border:0;background:none;text-align:right;font-size:15px;color:var(--tint);padding:10px 0;font-variant-numeric:tabular-nums}
+.r input.wide{width:140px}
+.r input:focus{outline:none;color:var(--label)}
+.r.bad{box-shadow:inset 3px 0 0 var(--red);background:var(--red-tint)}
+.rows .err,.hint{justify-content:flex-end;text-align:right;margin:-4px 0 10px}
+.hint{display:block;font-size:13px;color:var(--label2)}
+.cstatus{margin:4px 18px 14px;font-size:13px;padding:8px 12px;border-radius:10px;background:var(--fill);color:var(--label)}
+.cstatus b{font-weight:600}
+.cstatus.warn{background:var(--red-tint)}
+
+.total{margin-top:auto;background:var(--fill);padding:12px 18px 14px;display:grid;gap:10px}
+.rankline{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--label2)}
+.badge{flex:none;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;color:var(--label2);background:var(--card)}
+.badge.win{color:var(--green);background:var(--green-tint)}
+.trow{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.trow .l{font-size:14px;color:var(--label)}
+.trow .l small{display:block;color:var(--label2);font-size:12.5px;margin-top:1px}
+.trow .v{text-align:right;flex:none}
+.trow b{font-size:16px;font-weight:600;display:block}
+.trow.used b{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.trow .used-tag{display:block;font-size:12px;font-weight:600;color:var(--tint)}
+.trow.off .l,.trow.off b{color:var(--label2)}
+.total .pending{font-size:14px;color:var(--label2)}
+
+.add{border:0;background:var(--card);box-shadow:var(--shadow);border-radius:18px;min-height:220px;color:var(--tint);font-size:17px;font-weight:600;cursor:pointer;display:grid;place-content:center;justify-items:center;gap:10px}
+.add .plus{width:44px;height:44px;border-radius:50%;background:var(--tint-soft);display:grid;place-items:center}
+.add:hover .plus{background:var(--tint);color:var(--card)}
+
+.foot{font-size:13px;color:var(--label2);max-width:74ch;line-height:1.5;display:grid;gap:8px}
+.foot h2{font-size:13px;font-weight:600;color:var(--label);margin:0}
+.foot ul{margin:0;padding-left:18px;display:grid;gap:4px}
+
+/* ---------- undo toast ---------- */
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom, 0px));transform:translate(-50%,16px);opacity:0;visibility:hidden;display:flex;align-items:center;gap:16px;background:var(--toast);color:var(--toast-label);padding:8px 8px 8px 18px;border-radius:14px;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:opacity .2s,transform .2s,visibility 0s linear .2s;max-width:calc(100vw - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0);visibility:visible;transition:opacity .2s,transform .2s,visibility 0s}  /* visible at once so Undo can take focus */
+.toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast button{flex:none;border:0;background:none;color:var(--toast-tint);font-weight:600;min-height:36px;padding:0 12px;border-radius:8px;cursor:pointer}
+.toast button:hover{background:rgba(255,255,255,.1)}
+.toast button:focus-visible{outline-color:var(--toast-tint)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1>Quote Ledger</h1>
+    <p class="sub">Compare supplier quotes for the same product. Totals and the ranking update as you type.</p>
+  </header>
+
+  <div class="notice" id="load-note" hidden><span id="load-note-text"></span><button type="button" class="textbtn" id="load-note-close">Dismiss</button></div>
+
+  <section class="hero" id="hero" aria-labelledby="hero-title"></section>
+  <p class="sr-only" id="live" aria-live="polite"></p>
+
+  <div class="controls" role="group" aria-label="Order details">
+    <div class="ctl">
+      <label class="field" for="need">I need <input class="box" id="need" type="text" inputmode="numeric" autocomplete="off" aria-describedby="err-need"> <span id="unit-word">units</span></label>
+      <p class="err" id="err-need" hidden></p>
+    </div>
+    <div class="ctl">
+      <div class="field"><span id="prio-label">Optimize for</span>
+        <div class="seg" role="group" aria-labelledby="prio-label" id="prio">
+          <button type="button" data-p="cost">Cost</button>
+          <button type="button" data-p="balanced">Balance</button>
+          <button type="button" data-p="speed">Speed</button>
+        </div>
+      </div>
+      <p class="help" id="prio-help"></p>
+    </div>
+    <div class="ctl">
+      <label class="field" for="needed-within">Needed within <input class="box sm" id="needed-within" type="text" inputmode="numeric" placeholder="any" autocomplete="off" aria-describedby="err-needed-within needed-help"> days</label>
+      <p class="help" id="needed-help">Optional. Quotes that can't deliver in time stay visible but aren't recommended.</p>
+      <p class="err" id="err-needed-within" hidden></p>
+    </div>
+    <div class="ctl">
+      <div class="field"><span id="pay-label">Payment</span>
+        <div class="seg" role="group" aria-labelledby="pay-label" id="pay">
+          <button type="button" data-pay="normal">Normal terms</button>
+          <button type="button" data-pay="early">Pay early</button>
+        </div>
+      </div>
+      <label class="field" for="pay-within" id="pay-within-wrap" hidden>I'll pay within <input class="box sm" id="pay-within" type="text" inputmode="numeric" autocomplete="off" aria-describedby="err-pay-within pay-help"> days of the invoice</label>
+      <p class="help" id="pay-help"></p>
+      <p class="err" id="err-pay-within" hidden></p>
+    </div>
+  </div>
+
+  <div class="note" id="note" hidden>
+    <span class="pill">Fictional examples</span>
+    <span id="note-text"></span>
+    <button type="button" class="textbtn" id="clear">Remove examples</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <section class="foot" aria-labelledby="foot-h">
+    <h2 id="foot-h">What this comparison covers</h2>
+    <ul>
+      <li>Assumes every quote is for the <strong>same product, in the same units, priced in US dollars</strong>. Convert other currencies or pack sizes before entering them.</li>
+      <li><strong>Total = price per unit × quantity + shipping.</strong> Taxes, duties, handling or setup fees, returns and product quality are <em>not</em> included; add known fees to shipping if you want them counted.</li>
+      <li><strong>Early-payment discounts</strong> (e.g. “2/10 net 30” = 2% off if paid within 10 days, otherwise the full amount is due in 30) apply to <strong>merchandise only, not shipping</strong>, and only when you choose <em>Pay early</em> and your payment day meets the supplier's deadline.</li>
+      <li><strong>Normal payment deadlines</strong> (net 30, net 60…) are shown for your judgment but <strong>don't change the ranking</strong>: longer terms can help cash flow, but the tool makes no financing assumption, so it doesn't put a dollar value on them.</li>
+      <li><strong>Balance</strong> = 60% cost score + 40% speed score. Each score is 100 for the best eligible quote and falls by that quote's gap from the best, taken as a share of the highest value among eligible quotes. Ties go to the lower total, then faster delivery, then the quote entered first.</li>
+      <li>The result is a starting point, not a full procurement assessment. Check references, contract terms and product samples before ordering.</li>
+    </ul>
+    <p><button type="button" class="textbtn" id="load-examples">Add fictional example quotes</button></p>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-msg"></span><button type="button" id="undo">Undo</button></div>
+
+<!-- Pure calculation core: no DOM access. Quote-Ledger-v3-tests.mjs loads this block directly. -->
+<script id="ql-core">
+var QL = (function(){
+  "use strict";
+
+  // Fictional quotes for a café buying 12 oz paper hot cups. Invented to demonstrate the tool; not real suppliers or researched prices.
+  const EXAMPLES = [
+    {name:"Harborline Paper Goods", price:"0.085", ship:"120", terms:"2/10 net 30", days:"7"},
+    {name:"Mesa Supply Co.",        price:"0.079", ship:"210", terms:"net 45",      days:"14"},
+    {name:"Keystone Cup Works",     price:"0.072", ship:"95",  terms:"net 30",      days:"21"},
+    {name:"Brightfield Wholesale",  price:"0.088", ship:"140", terms:"1/15 net 60", days:"5"},
+  ];
+  const PRIORITIES = ["cost", "balanced", "speed"];
+  const WEIGHTS = {cost:0.6, speed:0.4};
+  const FIELD_NAMES = {price:"price", ship:"shipping", days:"delivery days", terms:"payment terms"};
+
+  const SPECS = {
+    need:  {integer:true, positive:true, max:1e9, msgs:{blank:"Enter how many units you need.", bad:"Enter a whole number, like 20000.", neg:"Quantity can't be negative.", frac:"Quantity must be a whole number.", zero:"Quantity must be at least 1.", big:"Enter 1,000,000,000 units or fewer."}},
+    price: {money:true, positive:true, max:1e6, msgs:{blank:"Enter the price per unit.", bad:"Enter a price, like 0.085.", neg:"Price can't be negative.", zero:"Price must be more than $0.", big:"That price looks too large. Check the decimal point."}},
+    ship:  {money:true, max:1e9, msgs:{blank:"Enter shipping. Type 0 if it's free.", bad:"Enter an amount, like 120.", neg:"Shipping can't be negative.", big:"That shipping amount looks too large."}},
+    days:  {integer:true, max:3650, msgs:{blank:"Enter delivery days. Type 0 for same-day.", bad:"Enter a whole number of days, like 7.", neg:"Delivery days can't be negative.", frac:"Use whole days, like 7.", big:"Enter 3,650 days or fewer."}},
+    neededWithin: {integer:true, max:3650, msgs:{blank:"", bad:"Enter a whole number of days, like 14, or leave it blank.", neg:"Days can't be negative.", frac:"Use whole days, like 14.", big:"Enter 3,650 days or fewer."}},
+    payWithin: {integer:true, max:3650, msgs:{blank:"Enter how many days after the invoice you'll pay.", bad:"Enter a whole number of days, like 10.", neg:"Days can't be negative.", frac:"Use whole days, like 10.", big:"Enter 3,650 days or fewer."}},
+  };
+
+  const plural = (k, w) => `${k.toLocaleString("en-US")} ${w}${k === 1 ? "" : "s"}`;
+  const money = c => (c < 0 ? "−$" : "$") + (Math.abs(c)/100).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
+  const str = v => (v == null || typeof v === "object") ? "" : String(v);
+
+  // Returns {state:"blank"} | {state:"ok", value} | {state:"error", msg}. Blank and explicit zero are different states.
+  function parseNumber(raw, spec){
+    let s = str(raw).trim();
+    if (spec.money) s = s.replace(/^\$\s*/, "").replace(/^-\s*\$\s*/, "-");
+    if (/^-?\d{1,3}(,\d{3})+(\.\d*)?$/.test(s)) s = s.replace(/,/g, "");
+    if (s === "") return {state:"blank", msg:spec.msgs.blank};
+    if (!/^-?(\d+(\.\d*)?|\.\d+)$/.test(s)) return {state:"error", msg:spec.msgs.bad};
+    const v = Number(s);
+    if (!Number.isFinite(v)) return {state:"error", msg:spec.msgs.big};
+    if (v < 0) return {state:"error", msg:spec.msgs.neg};
+    if (spec.integer && !Number.isInteger(v)) return {state:"error", msg:spec.msgs.frac};
+    if (spec.positive && v === 0) return {state:"error", msg:spec.msgs.zero};
+    if (v > spec.max) return {state:"error", msg:spec.msgs.big};
+    return {state:"ok", value: v === 0 ? 0 : v};
+  }
+
+  // Payment terms. The whole entry must match a known form, so text like "delivery 9/23" is never read as a discount.
+  //   net 30 · n/30 · due on receipt · 2/10 net 30 · 2/10, n/30 · 2% 10 net 30 · 1.5/10 net 45
+  const NUM = "(-?(?:\\d+(?:\\.\\d*)?|\\.\\d+))";
+  const NET = "(?:net|n\\s*/)\\s*" + NUM + "(?:\\s*days?)?";
+  const RE_NET  = new RegExp("^" + NET + "$");
+  const RE_DISC = new RegExp("^" + NUM + "\\s*%?\\s*/\\s*" + NUM + "(?:\\s*days?)?\\s*,?\\s*" + NET + "$");
+  const RE_PCT  = new RegExp("^" + NUM + "\\s*%\\s*" + NUM + "(?:\\s*days?)?\\s*,?\\s*" + NET + "$");
+  const RE_HALF = new RegExp("^" + NUM + "\\s*%?\\s*/\\s*" + NUM + "(?:\\s*days?)?$");
+
+  function termsResult(net, disc){
+    const label = disc ? `${disc.pct}/${disc.days} net ${net}` : net === 0 ? "Due on receipt" : `Net ${net}`;
+    const due = net === 0 ? "full amount due on receipt" : `full amount due within ${plural(net, "day")}`;
+    const text = disc
+      ? `${disc.pct}% off merchandise if paid within ${plural(disc.days, "day")}; otherwise ${due}.`
+      : due.charAt(0).toUpperCase() + due.slice(1) + ".";
+    return {state:"ok", net, disc, label, text};
+  }
+  function parseTerms(raw){
+    const s = str(raw).trim().toLowerCase().replace(/\s+/g, " ");
+    if (!s) return {state:"blank"};
+    if (s === "due on receipt" || s === "on receipt") return termsResult(0, null);
+    const err = msg => ({state:"error", msg});
+    const checkNet = n => n < 0 ? "Payment days can't be negative."
+                        : !Number.isInteger(n) ? "Payment days must be whole numbers."
+                        : n > 3650 ? "Payment days look too large." : null;
+    let m;
+    if ((m = s.match(RE_NET))){
+      const net = Number(m[1]), e = checkNet(net);
+      return e ? err(e) : termsResult(net, null);
+    }
+    if ((m = s.match(RE_DISC) || s.match(RE_PCT))){
+      const pct = Number(m[1]), dd = Number(m[2]), net = Number(m[3]);
+      if (pct < 0 || dd < 0) return err("Discount values can't be negative.");
+      const e = checkNet(net); if (e) return err(e);
+      if (pct === 0) return err(`A 0% discount has no effect. Enter just “net ${net}”.`);
+      if (pct > 100) return err("A discount can't be more than 100%.");
+      if (!Number.isInteger(dd)) return err("Discount days must be whole numbers.");
+      if (dd > net) return err(`The discount deadline (${plural(dd, "day")}) can't be later than the full-payment deadline (${plural(net, "day")}).`);
+      return termsResult(net, {pct, days:dd});
+    }
+    if (RE_HALF.test(s)) return err("Incomplete terms. Add when the full amount is due, e.g. “2/10 net 30”.");
+    return err("Terms not recognized. Use “net 30”, or “2/10 net 30” for an early-payment discount.");
+  }
+
+  function assessOrder(state){
+    const need = parseNumber(state.need, SPECS.need);
+    const nwRaw = str(state.neededWithin).trim();
+    const neededWithin = nwRaw === "" ? {state:"blank"} : parseNumber(nwRaw, SPECS.neededWithin);
+    const payPlan = state.payPlan === "early" ? "early" : "normal";
+    const payWithin = payPlan === "early" ? parseNumber(state.payWithin, SPECS.payWithin) : {state:"blank"};
+    const priority = PRIORITIES.includes(state.priority) ? state.priority : "balanced";
+    return {
+      need, neededWithin, payPlan, payWithin, priority,
+      errors:{
+        need: need.state === "ok" ? null : need.msg,
+        neededWithin: neededWithin.state === "error" ? neededWithin.msg : null,
+        payWithin: payPlan === "early" && payWithin.state !== "ok" ? payWithin.msg : null,
+      },
+      qty: need.state === "ok" ? need.value : null,
+      deadline: neededWithin.state === "ok" ? neededWithin.value : null,
+      payDay: payPlan === "early" && payWithin.state === "ok" ? payWithin.value : null,
+    };
+  }
+
+  function assessQuote(sup, index, order){
+    const f = {
+      price: parseNumber(sup.price, SPECS.price),
+      ship:  parseNumber(sup.ship,  SPECS.ship),
+      days:  parseNumber(sup.days,  SPECS.days),
+      terms: parseTerms(sup.terms),
+    };
+    const blank = ["name","price","ship","terms","days"].every(k => str(sup[k]).trim() === "");
+    const errors = {}, missing = [];
+    for (const k of ["price","ship","days"]){
+      errors[k] = f[k].state === "ok" ? null : f[k].msg;
+      if (f[k].state !== "ok") missing.push((f[k].state === "blank" ? "missing " : "invalid ") + FIELD_NAMES[k]);
+    }
+    errors.terms = f.terms.state === "error" ? f.terms.msg : null;
+    if (errors.terms) missing.push("invalid payment terms");
+
+    const q = {
+      index, id: sup.id, example: sup.example === true, blank,
+      name: str(sup.name).trim() || `Unnamed supplier ${index + 1}`,
+      fields: f, errors, terms: f.terms.state === "ok" ? f.terms : null,
+      days: f.days.state === "ok" ? f.days.value : null,
+      totals: null, status: "", reason: "",
+    };
+
+    // Totals need a valid quantity, price and shipping. Work in whole cents to avoid floating-point drift.
+    if (order.qty != null && f.price.state === "ok" && f.ship.state === "ok"){
+      const merch = Math.round(f.price.value * order.qty * 100);
+      const ship = Math.round(f.ship.value * 100);
+      if (!Number.isSafeInteger(merch + ship)){
+        errors.price = "This total is too large to calculate. Check the price and quantity.";
+        missing.push("total too large");
+      } else {
+        const normal = merch + ship;
+        const disc = q.terms && q.terms.disc;
+        const discount = disc ? Math.round(merch * disc.pct / 100) : 0;   // merchandise only, never shipping
+        const early = normal - discount;
+        let eligible = false, note = "";
+        if (disc){
+          if (order.payPlan === "normal") note = "Not used: you chose normal payment terms.";
+          else if (order.payDay == null) note = "Enter your payment day to check eligibility.";
+          else if (order.payDay <= disc.days){ eligible = true; note = `Used: you pay within ${plural(order.payDay, "day")}, inside the ${disc.days}-day deadline.`; }
+          else note = `Not eligible: you'd pay on day ${order.payDay}, after the ${disc.days}-day deadline.`;
+        } else if (order.payPlan === "early"){
+          note = "No early-payment discount offered.";
+        }
+        const used = eligible ? early : normal;
+        q.totals = {merch, ship, normal, discount, early: disc ? early : null, used, basis: eligible ? "early" : "normal",
+                    discDays: disc ? disc.days : null, note, perUnit: used / 100 / order.qty};
+      }
+    }
+
+    q.complete = missing.length === 0;
+    if (blank){ q.status = "empty"; q.reason = "Empty. Add a price, shipping and delivery days to include this quote."; }
+    else if (!q.complete){ q.status = "incomplete"; q.reason = "Incomplete: " + missing.join(", ") + "."; }
+    else if (!q.totals){ q.status = "waiting"; q.reason = "Enter the quantity you need to see totals."; }
+    else if (order.deadline != null && q.days > order.deadline){
+      q.status = "late"; q.reason = `Misses your ${order.deadline}-day deadline (delivers in ${plural(q.days, "day")}).`;
+    }
+    else q.status = "eligible";
+    return q;
+  }
+
+  // Ranks eligible quotes. Every mode has the same deterministic tie-break chain ending in entry order.
+  function rank(list, priority){
+    const r = list.slice();
+    if (!r.length) return r;
+    const costs = r.map(q => q.totals.used), days = r.map(q => q.days);
+    const cBest = Math.min(...costs), cWorst = Math.max(...costs), dBest = Math.min(...days), dWorst = Math.max(...days);
+    // Score 100 for the best value; lose the gap from the best as a share of the highest value.
+    // Safe with zero totals and same-day (0) delivery: if the highest value is 0, every quote ties at 100.
+    const score = (v, best, worst) => worst === 0 ? 100 : 100 * (1 - (v - best) / worst);
+    r.forEach(q => {
+      q.scores = {cost: score(q.totals.used, cBest, cWorst), speed: score(q.days, dBest, dWorst)};
+      q.scores.balance = WEIGHTS.cost * q.scores.cost + WEIGHTS.speed * q.scores.speed;
+    });
+    const keyed = {
+      total:    q => q.totals.used,
+      delivery: q => q.days,
+      score:    q => -Math.round(q.scores.balance * 1e6),
+      entry:    q => q.index,
+    };
+    const chain = priority === "cost" ? ["total","delivery","entry"]
+                : priority === "speed" ? ["delivery","total","entry"]
+                : ["score","total","delivery","entry"];
+    r.sort((a, b) => { for (const k of chain){ const d = keyed[k](a) - keyed[k](b); if (d) return d; } return 0; });
+    r.chain = chain;
+    return r;
+  }
+
+  function compare(state){
+    const order = assessOrder(state || {});
+    const sups = Array.isArray(state && state.suppliers) ? state.suppliers : [];
+    const quotes = sups.map((s, i) => assessQuote(s || {}, i, order));
+    const res = {order, quotes, ranked:[], notRanked:[], outcome:"", winner:null, tie:null, cheapest:null, fastest:null};
+    const complete = quotes.filter(q => q.status === "eligible" || q.status === "late" || q.status === "waiting");
+    res.notRanked = quotes.filter(q => q.status === "late" || q.status === "incomplete");
+
+    if (order.errors.need) res.outcome = "need";
+    else if (order.errors.neededWithin || order.errors.payWithin) res.outcome = "order";
+    else if (!complete.length) res.outcome = "no-complete";
+    else {
+      res.ranked = rank(quotes.filter(q => q.status === "eligible"), order.priority);
+      if (!res.ranked.length) res.outcome = "none-qualify";
+      else if (res.ranked.length === 1) res.outcome = "single";
+      else {
+        res.outcome = "ranked";
+        const [a, b] = res.ranked, chain = res.ranked.chain;
+        res.winner = a;
+        const val = {total:q => q.totals.used, delivery:q => q.days, score:q => Math.round(q.scores.balance * 1e6), entry:q => q.index};
+        if (val[chain[0]](a) === val[chain[0]](b)){
+          const brokenBy = chain.find(k => val[k](a) !== val[k](b));
+          res.tie = {with:b, on:chain[0], brokenBy};
+        }
+      }
+      if (res.ranked.length){
+        res.cheapest = res.ranked.reduce((m, q) => q.totals.used < m.totals.used || (q.totals.used === m.totals.used && q.index < m.index) ? q : m);
+        res.fastest  = res.ranked.reduce((m, q) => q.days < m.days || (q.days === m.days && q.index < m.index) ? q : m);
+      }
+    }
+    return res;
+  }
+
+  let seq = 0;
+  const uid = () => "q" + Date.now().toString(36) + (seq++).toString(36);
+  const blankSupplier = () => ({id:uid(), example:false, name:"", price:"", ship:"", terms:"", days:""});
+  const exampleSuppliers = () => EXAMPLES.map(e => ({id:uid(), example:true, ...e}));
+  const sampleState = () => ({v:3, need:"20000", unit:"cups", priority:"balanced", payPlan:"normal", payWithin:"10", neededWithin:"", suppliers:exampleSuppliers()});
+
+  // Accepts saved data from this version or the earlier "quote-ledger-v3" format (legacy). Returns null if unusable.
+  function sanitizeState(raw, legacy){
+    if (!raw || typeof raw !== "object" || !Array.isArray(raw.suppliers)) return null;
+    const cap = v => str(v).slice(0, 200);
+    const seen = new Set();
+    return {
+      v:3,
+      need: cap(raw.need),
+      unit: cap(raw.unit).trim().slice(0, 40) || "units",
+      priority: PRIORITIES.includes(raw.priority) ? raw.priority : "balanced",
+      payPlan: !legacy && raw.payPlan === "early" ? "early" : "normal",
+      payWithin: raw.payWithin == null ? "10" : cap(raw.payWithin),
+      neededWithin: cap(raw.neededWithin),
+      suppliers: raw.suppliers.filter(s => s && typeof s === "object").slice(0, 60).map(s => {
+        let id = typeof s.id === "string" && /^[\w-]{1,40}$/.test(s.id) && !seen.has(s.id) ? s.id : uid();
+        seen.add(id);
+        // Legacy files had one page-wide "sample" flag; keep every card from a sample session labelled as fictional.
+        return {id, example: legacy ? raw.sample === true : s.example === true,
+                name:cap(s.name), price:cap(s.price), ship:cap(s.ship), terms:cap(s.terms), days:cap(s.days)};
+      }),
+    };
+  }
+
+  return {parseNumber, parseTerms, assessOrder, assessQuote, rank, compare, sanitizeState, sampleState,
+          blankSupplier, exampleSuppliers, money, plural, SPECS, WEIGHTS, EXAMPLES};
+})();
+</script>
+
+<script>
+(function(){
+  "use strict";
+  const KEY = "quote-ledger:v3-file";     // new key; Quote-Ledger.html and -v2.html keep using "quote-ledger-v3"
+  const LEGACY_KEY = "quote-ledger-v3";   // read once for import, never written
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const {money, plural} = QL;
+  const int = v => Math.round(v).toLocaleString("en-US");
+  const CHECK = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M4.6 8.2l2.2 2.2 4.6-4.8" stroke="var(--card)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const X = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  const PLUS = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v12M3 9h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+
+  /* ---------- load (never throws; never writes the legacy key) ---------- */
+  let S = null, loadNote = "";
+  let rawNew = null, rawOld = null;
+  try { rawNew = localStorage.getItem(KEY); rawOld = rawNew == null ? localStorage.getItem(LEGACY_KEY) : null; } catch(e) {}
+  if (rawNew != null){
+    try { S = QL.sanitizeState(JSON.parse(rawNew), false); } catch(e) { S = null; }
+    if (!S) loadNote = "Saved quotes couldn't be read, so the fictional examples were loaded instead.";
+  } else if (rawOld != null){
+    try { S = QL.sanitizeState(JSON.parse(rawOld), true); } catch(e) { S = null; }
+    if (S) loadNote = "Imported the quotes saved by an earlier version. Early-payment discounts are no longer applied automatically: choose Payment › Pay early to include them.";
+  }
+  if (!S) S = QL.sampleState();
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+
+  /* ---------- helpers ---------- */
+  const deltaCost = (a, b) => { const d = a.totals.used - b.totals.used; return d > 0 ? `costs ${money(d)} more` : d < 0 ? `costs ${money(-d)} less` : "costs the same"; };
+  const deltaDays = (a, b) => { const d = a.days - b.days; return d < 0 ? `delivers ${plural(-d, "day")} sooner` : d > 0 ? `delivers ${plural(d, "day")} later` : "has the same delivery time"; };
+  const deliveryText = d => d === 0 ? "same-day delivery" : `delivers in ${plural(d, "day")}`;
+  const termsOf = q => q.terms ? q.terms.label : "terms not entered";
+  const tieWords = {total:"total", delivery:"delivery time", score:"balance score", entry:"entry order"};
+  const tieBecause = {total:"its total is lower", delivery:"it delivers sooner", entry:"it was entered first", score:"its balance score is higher"};
+  const exTag = q => q.example ? '<span class="ex">Example</span>' : "";
+  const FIELD_LABELS = {price:"Price per unit", ship:"Shipping", terms:"Payment terms", days:"Delivery days"};
+
+  function setErr(el, msg){ el.textContent = msg || ""; el.hidden = !msg; }
+
+  /* ---------- hero ---------- */
+  function renderHero(R){
+    const H = $("hero"), o = R.order, unit = esc(S.unit || "units");
+    const empty = (title, body, warn) => {
+      H.className = "hero empty";
+      H.innerHTML = `<div class="kicker muted">No recommendation yet</div>
+        <div class="who${warn ? " warn" : ""}" id="hero-title">${title}</div>${body ? `<p class="reason">${body}</p>` : ""}${notRankedList(R)}`;
+    };
+    if (R.outcome === "need") return empty(esc(o.errors.need), "Totals and the ranking need a quantity that's a whole number, 1 or more.", true);
+    if (R.outcome === "order") return empty("Fix the highlighted order details.", esc(o.errors.neededWithin || o.errors.payWithin), true);
+    if (R.outcome === "no-complete"){
+      const inc = R.quotes.filter(q => q.status === "incomplete").length;
+      return empty(R.quotes.length ? "No complete quotes yet." : "Add a supplier quote to start.",
+        "Each quote needs a price per unit, shipping (type 0 if it's free) and delivery days (0 for same-day). Payment terms are optional."
+        + (inc ? ` ${plural(inc, "quote")} ${inc === 1 ? "is" : "are"} incomplete: see the notes on ${inc === 1 ? "its card" : "their cards"}.` : ""), false);
+    }
+    if (R.outcome === "none-qualify"){
+      const late = R.quotes.filter(q => q.status === "late").sort((a, b) => a.days - b.days || a.index - b.index);
+      return empty(`No quote can deliver within ${plural(o.deadline, "day")}.`,
+        `The quickest complete quote is ${esc(late[0].name)} at ${plural(late[0].days, "day")}. Allow more time or add another supplier.`, true);
+    }
+
+    const basis = o.payPlan === "early"
+      ? `Totals include early-payment discounts where you qualify by paying within ${plural(o.payDay, "day")}. Discounts apply to merchandise only.`
+      : "Totals use normal payment terms, so no early-payment discounts are included.";
+
+    if (R.outcome === "single"){
+      const q = R.ranked[0];
+      H.className = "hero";
+      H.innerHTML = `<div class="kicker muted">Only one eligible quote${q.example ? ' <span class="tag">· Fictional example</span>' : ""}</div>
+        <div class="who" id="hero-title">${esc(q.name)}</div>
+        <div class="fact num">${money(q.totals.used)} for ${int(o.qty)} ${unit} · ${deliveryText(q.days)} · ${esc(termsOf(q))}</div>
+        <p class="reason">A single quote can't show whether it's the best available. Add at least one more complete quote to compare.</p>
+        <p class="basis">${basis}</p>${notRankedList(R)}`;
+      return;
+    }
+
+    const a = R.winner, b = R.ranked[1], p = o.priority;
+    let reason;
+    if (p === "cost"){
+      reason = `Lowest eligible total. Next lowest: ${esc(b.name)} at ${money(b.totals.used)}, which ${deltaCost(b, a).replace("costs ", "is ")} and ${deltaDays(b, a)}.`;
+    } else if (p === "speed"){
+      reason = `Shortest eligible delivery time (${a.days === 0 ? "same day" : plural(a.days, "day")}). Next fastest: ${esc(b.name)}, which ${deltaDays(b, a)} and ${deltaCost(b, a)}.`;
+    } else {
+      reason = `Highest balance score: ${a.scores.balance.toFixed(1)} of 100, vs ${b.scores.balance.toFixed(1)} for ${esc(b.name)}.`;
+      const c = R.cheapest, f = R.fastest;
+      if (c === a) reason += " It also has the lowest eligible total.";
+      else reason += ` Compared with the lowest total (${esc(c.name)}), it ${deltaCost(a, c)} and ${deltaDays(a, c)}.`;
+      if (f !== a && f !== c) reason += ` Compared with the fastest (${esc(f.name)}), it ${deltaCost(a, f)} and ${deltaDays(a, f)}.`;
+      else if (f === a && c !== a) reason += " It is also the fastest eligible quote.";
+    }
+    if (R.tie){
+      reason += ` Tied with ${esc(R.tie.with.name)} on ${tieWords[R.tie.on]}; ${esc(a.name)} is listed first because ${tieBecause[R.tie.brokenBy]}.`;
+    }
+
+    H.className = "hero";
+    H.innerHTML = `<div class="kicker">${CHECK} Best match for your priorities${a.example ? ' <span class="tag">· Fictional example</span>' : ""}</div>
+      <div class="who" id="hero-title">${esc(a.name)}</div>
+      <div class="fact num">${money(a.totals.used)} for ${int(o.qty)} ${unit} · ${deliveryText(a.days)} · ${esc(termsOf(a))}</div>
+      <p class="reason">${reason}</p>
+      <p class="basis">${basis}</p>
+      <p class="list-h">Eligible quotes, ranked by ${p === "cost" ? "total" : p === "speed" ? "delivery time" : "balance score"}</p>
+      <ol class="standings" aria-label="Eligible quotes, ranked">${R.ranked.map((q, k) => `
+        <li class="${k ? "" : "lead"}">
+          <span class="pos num" aria-hidden="true">${k + 1}</span>
+          <span class="nm"><button type="button" data-go="${esc(q.id)}" title="${esc(q.name)}" aria-label="Rank ${k + 1}: ${esc(q.name)}${q.example ? ", fictional example" : ""}. Go to quote">${esc(q.name)}</button>${exTag(q)}</span>
+          <span class="d num">${p === "balanced" ? `Score ${q.scores.balance.toFixed(1)} · ` : ""}${q.days === 0 ? "Same day" : plural(q.days, "day")} · ${esc(termsOf(q))}</span>
+          <span class="amt num">${money(q.totals.used)}</span>
+        </li>`).join("")}</ol>${notRankedList(R)}`;
+  }
+
+  function notRankedList(R){
+    const out = R.notRanked;
+    if (!out.length || R.outcome === "need") return "";
+    return `<p class="list-h">Not ranked</p><ul class="standings out" aria-label="Quotes not ranked">${out.map(q => `
+      <li><span class="pos" aria-hidden="true">–</span>
+        <span class="nm"><button type="button" data-go="${esc(q.id)}" title="${esc(q.name)}" aria-label="${esc(q.name)}: ${esc(q.reason)} Go to quote">${esc(q.name)}</button>${exTag(q)}</span>
+        <span class="d">${esc(q.reason)}</span></li>`).join("")}</ul>`;
+  }
+
+  /* ---------- cards ---------- */
+  function renderCards(){
+    const row = (s, k, label, extra) => {
+      const id = `${k}-${s.id}`, desc = `err-${k}-${s.id}` + (k === "terms" ? ` hint-terms-${s.id}` : "");
+      return `<div class="r" id="row-${id}"><label for="${id}">${label}</label><span class="val">${extra.pre || ""}<input id="${id}" class="${extra.cls || ""}" data-id="${esc(s.id)}" data-k="${k}" type="text" inputmode="${extra.mode}" autocomplete="off" value="${esc(s[k])}" placeholder="${extra.ph}" aria-describedby="${desc}">${extra.post || ""}</span></div>`
+        + (k === "terms" ? `<p class="hint" id="hint-terms-${s.id}"></p>` : "")
+        + `<p class="err" id="err-${k}-${s.id}" hidden></p>`;
+    };
+    $("grid").innerHTML = S.suppliers.map(s => `
+      <article class="card" id="card-${esc(s.id)}" aria-labelledby="name-${esc(s.id)}">
+        <div class="card-top">
+          <input id="name-${esc(s.id)}" data-id="${esc(s.id)}" data-k="name" value="${esc(s.name)}" placeholder="Supplier name" aria-label="Supplier name" autocomplete="off">
+          <button type="button" class="remove" data-rm="${esc(s.id)}" id="rm-${esc(s.id)}" title="Remove quote">${X}</button>
+        </div>
+        ${s.example ? '<p class="ex-tag">Fictional example</p>' : ""}
+        <div class="rows">
+          ${row(s, "price", "Price per unit", {pre:"$", mode:"decimal", ph:"0.00"})}
+          ${row(s, "ship", "Shipping", {pre:"$", mode:"decimal", ph:"0 if free"})}
+          ${row(s, "terms", "Payment terms", {mode:"text", ph:"net 30", cls:"wide"})}
+          ${row(s, "days", "Delivery", {mode:"numeric", ph:"0", post:"&nbsp;days"})}
+        </div>
+        <p class="cstatus" id="status-${esc(s.id)}" hidden></p>
+        <div class="total" id="total-${esc(s.id)}"></div>
+      </article>`).join("") +
+      `<button type="button" class="add" id="add"><span class="plus">${PLUS}</span><span>Add supplier</span></button>`;
+  }
+
+  function renderCard(q, R){
+    const id = q.id, show = !q.blank;
+    for (const k of ["price","ship","terms","days"]){
+      const msg = show ? q.errors[k] : null, input = $(`${k}-${id}`);
+      input.setAttribute("aria-label", `${FIELD_LABELS[k]}, ${q.name}`);   // visible label first, then which quote it belongs to
+      setErr($(`err-${k}-${id}`), msg);
+      $(`row-${k}-${id}`).classList.toggle("bad", !!msg);
+      if (msg) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid");
+    }
+    const hint = $(`hint-terms-${id}`), t = q.fields.terms;
+    hint.textContent = t.state === "ok" ? t.text : t.state === "blank" ? "Optional, e.g. net 30 or 2/10 net 30" : "";
+    hint.hidden = t.state === "error";
+    $(`rm-${id}`).setAttribute("aria-label", `Remove ${q.name}`);
+
+    const st = $(`status-${id}`);
+    const showStatus = q.status === "incomplete" || q.status === "late" || q.status === "empty";
+    st.hidden = !showStatus;
+    st.className = "cstatus" + (q.status === "empty" ? "" : " warn");
+    st.innerHTML = showStatus ? `<b>Not ranked.</b> ${esc(q.reason)}` : "";
+
+    const pos = R.ranked.indexOf(q), isBest = R.outcome === "ranked" && pos === 0;
+    $(`card-${id}`).classList.toggle("best", isBest);
+    const T = $(`total-${id}`), tt = q.totals;
+    let rank = "";
+    if (isBest) rank = `<span class="badge win">${CHECK} #1 · Best match</span>`;
+    else if (R.outcome === "ranked" && pos > 0) rank = `<span class="badge">#${pos + 1} of ${R.ranked.length}</span>`;
+    else if (R.outcome === "single" && pos === 0) rank = `<span class="badge">Only eligible quote</span>`;
+    else if (q.status === "late") rank = `<span class="badge">Misses deadline</span>`;
+    else if (q.status === "incomplete") rank = `<span class="badge">Incomplete</span>`;
+
+    if (!tt){
+      const why = R.order.qty == null ? "Enter the quantity you need to see totals." : "Totals appear once price and shipping are valid.";
+      T.innerHTML = `${rank ? `<div class="rankline"><span>Status</span>${rank}</div>` : ""}<p class="pending">${why}</p>`;
+      return;
+    }
+    const used = tt.basis;
+    const dueTxt = q.terms ? (q.terms.net === 0 ? "Due on receipt" : `Due within ${plural(q.terms.net, "day")}`) : "Payment terms not entered";
+    const tag = '<span class="used-tag">Used in ranking</span>';
+    let html = rank ? `<div class="rankline"><span>${R.order.priority === "balanced" && q.scores && R.ranked.includes(q) ? `Balance score ${q.scores.balance.toFixed(1)}` : "Rank"}</span>${rank}</div>` : "";
+    html += `<div class="trow${used === "normal" ? " used" : " off"}"><span class="l">Normal total<small>${dueTxt}</small></span><span class="v"><b class="num">${money(tt.normal)}</b>${used === "normal" ? tag : ""}</span></div>`;
+    if (tt.early != null){
+      html += `<div class="trow${used === "early" ? " used" : " off"}"><span class="l">Early-payment total<small>${money(tt.discount)} off merchandise if paid within ${plural(tt.discDays, "day")}</small><small>${esc(tt.note)}</small></span><span class="v"><b class="num">${money(tt.early)}</b>${used === "early" ? tag : ""}</span></div>`;
+    } else if (tt.note){
+      html += `<p class="pending">${esc(tt.note)}</p>`;
+    }
+    html += `<div class="rankline"><span>Per unit (total used)</span><span class="num">$${tt.perUnit.toFixed(4)}</span></div>`;
+    T.innerHTML = html;
+  }
+
+  /* ---------- controls ---------- */
+  function renderControls(){
+    $("need").value = S.need; $("needed-within").value = S.neededWithin; $("pay-within").value = S.payWithin;
+  }
+
+  let lastLive = "";
+  function update(){
+    const R = QL.compare(S), o = R.order;
+    renderHero(R);
+
+    $("unit-word").textContent = S.unit || "units";
+    document.querySelectorAll("#prio button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.p === o.priority)));
+    document.querySelectorAll("#pay button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.pay === o.payPlan)));
+    $("prio-help").textContent = o.priority === "cost" ? "Lowest eligible total wins."
+      : o.priority === "speed" ? "Shortest eligible delivery wins, including same-day (0 days)."
+      : "60% cost, 40% delivery speed. See “What this comparison covers” below.";
+    $("pay-within-wrap").hidden = o.payPlan !== "early";
+    $("pay-help").textContent = o.payPlan === "early"
+      ? "A discount applies only if you pay on or before the supplier's discount deadline."
+      : "Pay by each supplier's normal due date. Early-payment discounts aren't counted.";
+    for (const [id, msg] of [["need", o.errors.need], ["needed-within", o.errors.neededWithin], ["pay-within", o.errors.payWithin]]){
+      setErr($("err-" + id), msg);
+      if (msg) $(id).setAttribute("aria-invalid", "true"); else $(id).removeAttribute("aria-invalid");
+    }
+
+    const examples = S.suppliers.filter(s => s.example).length;
+    $("note").hidden = !examples;
+    $("note-text").textContent = `${plural(examples, "quote")} marked “Fictional example” ${examples === 1 ? "was" : "were"} made up to show how the tool works. ${examples === 1 ? "It is" : "They are"} not real suppliers or researched prices.`;
+    $("load-examples").hidden = examples > 0;
+
+    R.quotes.forEach(q => renderCard(q, R));
+
+    const live = R.outcome === "ranked" ? `Best match for your priorities: ${R.winner.name}, ${money(R.winner.totals.used)}.`
+      : R.outcome === "single" ? `Only one eligible quote: ${R.ranked[0].name}.`
+      : ($("hero-title") || {}).textContent || "";
+    if (live !== lastLive){ $("live").textContent = live; lastLive = live; }
+    save();
+  }
+
+  /* ---------- undo ---------- */
+  let undoState = null, toastTimer, returnFocus = null;
+  const snap = () => JSON.parse(JSON.stringify(S));
+  // byKeyboard: the action came from Enter/Space, so focus goes to Undo and the toast stays until focus leaves it.
+  function offerUndo(msg, snapshot, byKeyboard, afterEl){
+    undoState = snapshot; returnFocus = afterEl || null;
+    $("toast-msg").textContent = msg;
+    $("toast").classList.add("on");
+    clearTimeout(toastTimer);
+    if (byKeyboard) $("undo").focus(); else toastTimer = setTimeout(hideToast, 8000);
+  }
+  function hideToast(){
+    const hadFocus = $("toast").contains(document.activeElement);
+    $("toast").classList.remove("on"); undoState = null; clearTimeout(toastTimer);
+    if (hadFocus) (returnFocus && document.contains(returnFocus) ? returnFocus : $("add")).focus();
+  }
+  $("toast").addEventListener("focusin", () => clearTimeout(toastTimer));
+  $("toast").addEventListener("focusout", e => { if (undoState && !$("toast").contains(e.relatedTarget)){ clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 8000); } });
+  let undoFocusId = null;   // card to focus after Undo (the one that was removed)
+  function doUndo(){
+    if (!undoState) return;
+    S = undoState; undoState = null; clearTimeout(toastTimer);
+    renderControls(); renderCards(); update();
+    $("toast").classList.remove("on"); $("toast-msg").textContent = "";
+    const target = undoFocusId && $(`name-${undoFocusId}`);
+    (target || $(`name-${S.suppliers[0] && S.suppliers[0].id}`) || $("need")).focus();
+  }
+
+  /* ---------- events ---------- */
+  const byId = id => S.suppliers.find(s => s.id === id);
+  document.addEventListener("input", e => {
+    const t = e.target;
+    if (t.dataset.k && t.dataset.id){ const s = byId(t.dataset.id); if (s){ s[t.dataset.k] = t.value; update(); } }
+    else if (t.id === "need"){ S.need = t.value; update(); }
+    else if (t.id === "needed-within"){ S.neededWithin = t.value; update(); }
+    else if (t.id === "pay-within"){ S.payWithin = t.value; update(); }
+  });
+  document.addEventListener("click", e => {
+    const p = e.target.closest("[data-p]"), pay = e.target.closest("[data-pay]"), rm = e.target.closest("[data-rm]"), go = e.target.closest("[data-go]");
+    if (p){ S.priority = p.dataset.p; update(); }
+    else if (pay){ S.payPlan = pay.dataset.pay; update(); if (S.payPlan === "early") $("pay-within").focus(); }
+    else if (go){
+      const c = $("card-" + go.dataset.go);
+      c.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"center"});
+      $(`price-${go.dataset.go}`).focus({preventScroll:true});
+    }
+    else if (rm){
+      const before = snap(), i = S.suppliers.findIndex(s => s.id === rm.dataset.rm);
+      if (i < 0) return;
+      const name = S.suppliers[i].name.trim() || `Unnamed supplier ${i + 1}`;
+      undoFocusId = S.suppliers[i].id;
+      S.suppliers.splice(i, 1); renderCards(); update();
+      const next = S.suppliers[i] || S.suppliers[i - 1], after = next ? $(`name-${next.id}`) : $("add");
+      if (e.detail !== 0) after.focus();
+      offerUndo(`Removed ${name}`, before, e.detail === 0, after);
+    }
+    else if (e.target.closest("#add")){
+      S.suppliers.push(QL.blankSupplier()); renderCards(); update();
+      $(`name-${S.suppliers[S.suppliers.length - 1].id}`).focus();
+    }
+    else if (e.target.closest("#clear")){
+      const before = snap(), allExamples = S.suppliers.every(s => s.example);
+      S.suppliers = S.suppliers.filter(s => !s.example);
+      if (!S.suppliers.length) S.suppliers = [QL.blankSupplier(), QL.blankSupplier()];
+      if (allExamples){ S.need = ""; S.unit = "units"; }
+      renderControls(); renderCards(); update();
+      const after = $(allExamples ? "need" : `name-${S.suppliers[0].id}`);
+      undoFocusId = null;
+      if (e.detail !== 0) after.focus();
+      offerUndo("Removed the fictional examples", before, e.detail === 0, after);
+    }
+    else if (e.target.closest("#load-examples")){
+      const before = snap();
+      S.suppliers = S.suppliers.filter(s => !["name","price","ship","terms","days"].every(k => String(s[k]).trim() === "")).concat(QL.exampleSuppliers());
+      if (String(S.need).trim() === ""){ S.need = "20000"; S.unit = "cups"; }
+      renderControls(); renderCards(); update();
+      undoFocusId = null;
+      offerUndo("Added fictional example quotes", before, e.detail === 0, $("load-examples"));
+    }
+    else if (e.target.closest("#undo")) doUndo();
+    else if (e.target.closest("#load-note-close")) $("load-note").hidden = true;
+  });
+  document.addEventListener("keydown", e => {
+    if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === "z" && undoState && !(e.target instanceof Element && e.target.matches("input"))){
+      e.preventDefault(); doUndo();
+    }
+    if (e.key === "Escape" && $("toast").classList.contains("on")) hideToast();
+  });
+
+  if (loadNote){ $("load-note-text").textContent = loadNote; $("load-note").hidden = false; }
+  renderControls(); renderCards(); update();
+})();
+</script>
+</body>
+</html>

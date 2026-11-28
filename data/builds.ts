@@ -1,0 +1,364 @@
+/**
+ * BUS 3221 (Managing AI) individual build portfolio — rendered at /builds.
+ *
+ * Every "what broke" and "revision" claim here was confirmed with Matthew one build at
+ * a time (Nov 2026), from his bug logs, test reports, Box submissions and Claude Code
+ * session records. Never add a failure or a fix that isn't on record. Health content
+ * (Folwell) is synthetic only.
+ *
+ * To add a build (e.g. company-project contributions), append an entry; the index and
+ * the /builds/[slug] page pick it up automatically. Order is by date.
+ */
+
+export type BuildLink = {
+  label: string;
+  href: string;
+  /** Short context shown after the link, e.g. "opens in the browser, no install". */
+  note?: string;
+  /** Downloads (e.g. .xlsx) get the download attribute. */
+  download?: boolean;
+};
+
+export type BuildImage = {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+};
+
+export type BuildExcerpt = {
+  caption: string;
+  code: string;
+};
+
+/** A short lead sentence, an optional list, and an optional closing sentence. */
+export type BuildBlock = {
+  lead?: string;
+  points?: string[];
+  close?: string;
+};
+
+export type Build = {
+  slug: string;
+  title: string;
+  /** ISO date of the class build (syllabus schedule). */
+  date: string;
+  dateLabel: string;
+  /** The assignment in one line, as the syllabus words it. */
+  assignment: string;
+  /** One sentence for the index card. */
+  summary: string;
+  stack: string[];
+  /** What I built and how it works: 2–4 plain-English sentences. */
+  built: string;
+  links: BuildLink[];
+  image?: BuildImage;
+  excerpt?: BuildExcerpt;
+  broke: BuildBlock;
+  revision: BuildBlock;
+  testing: string[];
+};
+
+export const course = {
+  name: "BUS 3221: Managing AI",
+  instructor: "Prof. Jeff Schatten",
+  school: "Washington and Lee University",
+  term: "Fall 2026",
+};
+
+export const builds: Build[] = [
+  {
+    slug: "backpack-tracker",
+    title: "Backpack Packing Shift Tracker",
+    date: "2026-09-10",
+    dateLabel: "Sept. 10, 2026",
+    assignment:
+      "Run Claude Code and change a program: a reusable fix for a spreadsheet, PDF, file or reporting annoyance.",
+    summary:
+      "Rebuilt the workbook I use to run Campus Kitchen’s weekly backpack-packing shift so the counts reconcile themselves.",
+    stack: ["Excel", "Formulas", "Data validation", "Conditional formatting"],
+    built:
+      "Campus Kitchen at W&L packs weekly food backpacks for about 15 schools and Head Start sites across a Tuesday and a Wednesday shift. I had been running the shift from a workbook I started in 2025–26: one hand-copied tab per week, with totals typed in by hand. With Claude Code I rebuilt it as a single tracker where one “Active?” toggle per school drives the totals, the box-assignment dropdowns, a school-by-school reconciliation and a case planner. The shift reads COMPLETE only when both days reconcile to zero.",
+    links: [
+      {
+        label: "Class submission workbook",
+        href: "/demos/backpack-tracker/backpack-tracker-class-submission.xlsx",
+        note: "Sept. 10 version, with Cover and Instructions sheets (.xlsx, 33 KB)",
+        download: true,
+      },
+      {
+        label: "2026–27 workbook in use",
+        href: "/demos/backpack-tracker/backpack-counts-2026-27.xlsx",
+        note: "the current version, with weekly tabs since Sept. 9 (.xlsx, 66 KB)",
+        download: true,
+      },
+    ],
+    excerpt: {
+      caption: "The shift status at the top of the tracker. It reads COMPLETE only when there is a target and both days close out.",
+      code: `Overall Shift Status
+=IF(AND($F$4>0,
+        OR($F$83="Done",$F$83="n/a"),
+        OR($M$83="Done",$M$83="n/a")),
+    "COMPLETE","IN PROGRESS")
+
+Tuesday status
+=IF($B$83=0,"n/a",IF($D$83=0,"Done","Open"))`,
+    },
+    broke: {
+      lead: "A formula audit by Claude of the working version found three live defects:",
+      points: [
+        "The weekly total counted schools that had been toggled off.",
+        "A day with a zero target reported itself “Done.”",
+        "The red FIX flag fired on blank spare rows.",
+      ],
+      close:
+        "An earlier version also showed Tuesday’s total as 222 instead of 219: Maury River Middle’s three case lines were being counted as backpacks.",
+    },
+    revision: {
+      lead: "All four are fixed, and Maury River Middle is now tracked separately, in cases. After submitting, I kept developing it:",
+      points: [
+        "An override to mark a week’s count complete.",
+        "The tracker reads each week’s counts straight from that week’s tab, so nothing is typed twice.",
+        "An earlier-week picker and a “No delivery” day status.",
+        "The season overview fills itself in.",
+      ],
+    },
+    testing: [
+      "I run it on my Wednesday Campus Kitchen shift every week. The live workbook has weekly tabs from Sept. 9 through Nov. 18.",
+      "Each case planner carries an arithmetic self-check that flags FIX if its numbers stop tying out.",
+    ],
+  },
+  {
+    slug: "charge-and-claim",
+    title: "Charge & Claim",
+    date: "2026-09-15",
+    dateLabel: "Sept. 15, 2026",
+    assignment: "Build a playable game with original rules and a simple automated opponent.",
+    summary:
+      "An original territory game for the browser, with a computer opponent that can’t break the rules.",
+    stack: ["HTML", "CSS", "JavaScript", "Node test runner"],
+    built:
+      "A 4×4 territory game against the computer. Each turn you either Charge (+2 energy, up to 6) or Claim an empty square, which costs 1 energy plus 1 for each neighboring square your opponent owns. Each side gets 12 turns; you score a point per square and a point per adjacent pair. The rules engine hands the computer its list of legal moves and it picks one at random, so it can’t cheat, and a move log explains every move.",
+    links: [
+      { label: "Play the game", href: "/demos/charge-and-claim/index.html", note: "runs in the browser, no install" },
+      { label: "Run the 37 tests", href: "/demos/charge-and-claim/tests.html" },
+    ],
+    image: {
+      src: "/img/builds/charge-and-claim.webp",
+      alt: "Charge & Claim mid-game: a 4×4 board with squares claimed by You and CPU, both players’ energy and score, and a move log explaining each computer move.",
+      width: 1600,
+      height: 1000,
+    },
+    excerpt: {
+      caption: "The opponent (ai.js). It can only choose from the moves the rules engine says are legal.",
+      code: `function chooseComputerAction(state, legalActions, rng) {
+  rng = rng || Math.random;
+  if (!legalActions || legalActions.length === 0) {
+    throw new Error('The computer has no legal actions to choose from.');
+  }
+  const pick = Math.floor(rng() * legalActions.length);
+  const action = legalActions[pick];
+  // ...build a one-line explanation for the move log
+  return { action, explanation, strategy: 'random' };
+}`,
+    },
+    broke: {
+      lead: "The rules held up: I wrote the 37 tests from the rule sheet before building the interface, and all of them passed on the first run. The bug was in the interface. The move log read “Computer claimed B1 for 2 energy (1 base + 1 for a neighboring your square).” A sentence template had dropped “your” into a slot written for “computer.”",
+    },
+    revision: {
+      lead: "Rewrote the phrase builder so each player gets its own wording, with correct plurals, then replayed a game to confirm. The log now reads “…for being next to 1 of your squares.”",
+    },
+    testing: [
+      "37 automated tests, run in Node and in the browser. Several play 300 to 2,000 random games to check that no impossible state ever appears.",
+      "A full game played by hand in Chrome, including restarting during the computer’s turn.",
+      "Layout checked at 375 px wide.",
+    ],
+  },
+  {
+    slug: "mug-workbench",
+    title: "Mug Workbench",
+    date: "2026-09-17",
+    dateLabel: "Sept. 17, 2026",
+    assignment: "Explore an editable, code-generated physical-product model.",
+    summary:
+      "A ceramic mug generated entirely from code, with live sliders, manufacturing checks and STL export.",
+    stack: ["JavaScript", "Three.js", "STL export"],
+    built:
+      "A JavaScript build() function spins a 2D profile into the body of a mug and adds a half-torus handle. Eight sliders (height, diameter, wall, base, taper, handle opening, handle thickness and glaze) are declared in the code itself, so adding a line adds a slider. The page calculates capacity, clay volume and fired weight, runs manufacturing checks such as “walls under 3 mm chip easily,” and exports an STL file for 3D printing.",
+    links: [{ label: "Open the workbench", href: "/demos/mug-workbench/index.html", note: "edit the code and press Run" }],
+    image: {
+      src: "/img/builds/mug-workbench.webp",
+      alt: "Mug Workbench: parameter sliders and capacity stats on the left, a 3D ceramic mug in the middle, and the editable generator code on the right, with the check reading Manufacturable as drawn.",
+      width: 1600,
+      height: 1000,
+    },
+    excerpt: {
+      caption: "The body is a lathe: a 2D profile spun around the vertical axis.",
+      code: `const profile = [
+  new THREE.Vector2(0, 0),
+  new THREE.Vector2(rBottom, 0),
+  new THREE.Vector2(rTop, p.height),
+  new THREE.Vector2(rInnerTop, p.height),
+  new THREE.Vector2(rInnerBottom, p.base),
+  new THREE.Vector2(0, p.base),
+];
+const body = new THREE.Mesh(new THREE.LatheGeometry(profile, 96), mat(p.color));
+g.add(body);
+// ...handle
+return g;`,
+    },
+    broke: {
+      lead: "For the break-and-fix step, I deleted return g; from the end of build() on purpose. The function still made the body and handle but never handed them back, so the page drew nothing: “build() must return a THREE.Group or Object3D. It returned nothing.”",
+      close:
+        "Fixing it, I made a real mistake: I pasted the line after the function’s closing brace. That is a syntax error (“Unexpected token ‘return’”), and it stopped the whole program from loading, not just the model.",
+    },
+    revision: {
+      lead: "Moved return g; back inside build() as its last line. The model rebuilt and the checks returned to “Manufacturable as drawn.” The lesson: a missing return fails quietly, while a syntax error takes down everything.",
+    },
+    testing: [
+      "Both errors logged with their timestamps and parameters, then a re-run with every check passing.",
+      "Checked before submission: all eight sliders work, the model builds and the console is clean.",
+    ],
+  },
+  {
+    slug: "quote-ledger",
+    title: "Quote Ledger",
+    date: "2026-09-24",
+    dateLabel: "Sept. 24, 2026",
+    assignment:
+      "Build a tool that compares prices and terms from different suppliers to help a business choose the best deal.",
+    summary:
+      "A supplier-quote comparison tool. A second AI’s review found the math was wrong behind a clean interface.",
+    stack: ["HTML", "JavaScript", "Node tests"],
+    built:
+      "A single-file tool that compares supplier quotes on unit price, shipping, payment terms and delivery time, then ranks them by Cost, Speed or a 60/40 Balance. Early-payment discounts apply only if you choose to pay early, an optional “needed within” deadline filters the field, and the result is phrased as the best match for your priorities, not the best deal. The four suppliers are fictional and labeled as examples.",
+    links: [{ label: "Open Quote Ledger", href: "/demos/quote-ledger/index.html", note: "fictional sample quotes preloaded" }],
+    image: {
+      src: "/img/builds/quote-ledger.webp",
+      alt: "Quote Ledger ranking four fictional suppliers by balance score, with the top result labeled Best match for your priorities and a note that totals use normal payment terms.",
+      width: 1600,
+      height: 1000,
+    },
+    broke: {
+      lead: "The first version tried to model everything: price breaks, minimum orders, three weighting sliders. I had Claude cut it down twice, then had ChatGPT review the simplified version. The review found logic that the clean interface hid, and Claude Code confirmed each problem before changing anything:",
+      points: [
+        "An early-payment discount was applied automatically: $1,786 when the normal total is $1,820.",
+        "A quantity of 0 was priced as 1 unit, and blank shipping counted as free.",
+        "Same-day delivery lost to next-day in Speed mode.",
+        "Negative shipping produced a total of −$1,350, and “delivery 9/23” was read as a 9% discount.",
+        "A quote with missing information could be ranked first.",
+      ],
+    },
+    revision: {
+      lead: "Version 3 validates every input with an inline error on the field that’s wrong, leaves incomplete quotes out of the ranking, parses payment terms properly and makes the discount conditional. Browser testing then turned up eight more defects, all fixed, including an Undo button that couldn’t be reached by keyboard.",
+    },
+    testing: [
+      "73 automated calculation tests, run against the code inside the HTML file itself.",
+      "About 20 browser checks: keyboard-only use, contrast in light and dark mode, a 320 px layout and reload persistence.",
+      "Real phones and screen readers were not tested, and the test report says so.",
+    ],
+  },
+  {
+    slug: "folwell",
+    title: "Folwell",
+    date: "2026-10-06",
+    dateLabel: "Oct. 6, 2026",
+    assignment:
+      "Extend a document tool into a health-information organizer that preserves sources and exposes conflicting information. Synthetic records only.",
+    summary:
+      "A health-record organizer that links every fact to its source and shows disagreements without picking a winner.",
+    stack: ["Next.js", "TypeScript", "Prisma", "SQLite"],
+    built:
+      "Folwell sorts 25 synthetic health documents (visit notes, labs, a pharmacy printout, a discharge summary, wearable and app exports) into medications, conditions, allergies, about 60 lab tests and whole-person areas. Each of its 318 extracted facts links to the page, section, lines and exact words in the original, which opens with those words highlighted. Thirteen seeded disagreements appear side by side, and a documented change, such as a recorded dose increase, is kept apart from a real conflict, such as two different blood types. It extends PlateLine, my earlier document-ingestion prototype, with uploads replaced by a picker that accepts only the bundled synthetic files.",
+    links: [],
+    image: {
+      src: "/img/builds/folwell.webp",
+      alt: "Folwell’s public demo showing a synthetic blood-type disagreement: one source says A Rh(D) negative, another says A positive, shown side by side with no version chosen.",
+      width: 1600,
+      height: 1000,
+    },
+    broke: {
+      lead: "The core test checks that every fact’s value appears word for word in its quoted source. It failed in three places:",
+      points: [
+        "Two qualifiers had been paraphrased.",
+        "A doxycycline “from” dose had been inferred rather than taken from the record.",
+        "Citations said “page 2” instead of the exact section and lines.",
+      ],
+      close:
+        "The layout broke too: the overview grid squeezed at 1024 px, chips and citations spilled over at 320 px, and the logo’s leaf failed contrast at 2.82:1.",
+    },
+    revision: {
+      points: [
+        "Made every quote verbatim and removed the inferred dose.",
+        "Added a rule that treats a pharmacy “discontinued” entry as a documented change.",
+        "Made citations precise: “Page 2, Discharge medications, lines 5-6.”",
+        "Moved the breakpoints to 600 and 1280 px and darkened the leaf to 3.27:1.",
+      ],
+      close:
+        "For this portfolio I added a read-only demo mode so Folwell can run publicly without a database: every write is refused, and a banner says so.",
+    },
+    testing: [
+      "75 record checks, including SHA-256 hashes proving the originals never change and a code scan showing no upload or network path. Seven more cover the read-only demo.",
+      "23 end-to-end steps against the production build.",
+      "Layouts checked at 375 and 320 px.",
+    ],
+  },
+  {
+    slug: "brightside-rule-sets",
+    title: "Same Complaint, Two Rulebooks",
+    date: "2026-11-17",
+    dateLabel: "Nov. 17, 2026",
+    assignment: "Modify an assistant with two decision rule sets and compare identical cases.",
+    summary:
+      "One support assistant under customer-satisfaction and profitability rules, on the same five complaints: $695 versus $90.",
+    stack: ["Python", "Claude (claude -p)", "JSON schema"],
+    built:
+      "A customer-support assistant for Brightside Coffee, a fictional online retailer, which I built for this assignment. Its instructions are assembled from four layers (role, company policy, decision rules and output format), and only the decision-rules file changes between the customer-satisfaction and profitability versions. Both run the same five complaints, one control case and four gray areas, and Python, not the model, prices each decision from a cost table. The versions disagreed on four of five complaints and cost $695 versus $90.",
+    links: [
+      { label: "Results and every file", href: "/demos/brightside/index.html", note: "one self-contained page" },
+    ],
+    image: {
+      src: "/img/builds/brightside.webp",
+      alt: "Results page for the two rule sets: 4 of 5 complaints handled differently, $695 versus $90 total cost, and rule violations falling from 9 to 0 after the revision.",
+      width: 1600,
+      height: 1000,
+    },
+    excerpt: {
+      caption: "The system prompt is assembled in layers. Only the decision rules come from the swappable file.",
+      code: `parts = [
+    PERSONA,
+    "# Company policy (facts - identical under every rule set)\\n" + policy,
+    render_cost_table(self.cost_model),
+    f"# Decision rules - active rule set: {self.rules.name}\\n" + self.rules.body,
+    render_limits(self.rules.limits),
+    OUTPUT_CONTRACT,
+]
+
+bot = SupportAssistant("rules_profitability.md")`,
+    },
+    broke: {
+      lead: "Version 1 passed every automated check. Claude’s review of the actual replies found five problems the checks missed:",
+      points: [
+        "Replies made promises no system could keep: “you should hear back within one business day.”",
+        "“Brightside caused the problem” was never defined, so shipping damage and a late shipment were judged differently.",
+        "Goodwill credits drifted between runs on the same facts: $15, then $25.",
+        "Refund costs ignored resale of returned items.",
+        "The reasoning guessed customers’ genders from their first names.",
+      ],
+    },
+    revision: {
+      lead: "I approved the fix. Version 2 adds a shared rule that replies describe only real actions, a definition of “our fault” in the company policy, a fixed goodwill scale with no stacking, net cost beside gross, and an instruction to use the customer’s name. Each fix got its own automated check.",
+      close:
+        "Re-scoring the saved version 1 output finds 9 violations; version 2 has none, and both version 2 runs matched on all 10 decisions.",
+    },
+    testing: [
+      "Each version run twice on all five complaints.",
+      "8 offline tests that feed the assistant malformed model output and confirm the run never crashes.",
+      "Version 1’s saved output re-scored against the new checks.",
+    ],
+  },
+];
+
+export function getBuild(slug: string): Build | undefined {
+  return builds.find((b) => b.slug === slug);
+}

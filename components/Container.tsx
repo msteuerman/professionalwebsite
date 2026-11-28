@@ -10,7 +10,7 @@ export function Container({
   children,
   ...rest
 }: {
-  as?: "div" | "section" | "header" | "footer" | "main";
+  as?: "div" | "section" | "article" | "header" | "footer" | "main";
   className?: string;
   children: ReactNode;
 } & Record<`data-${string}`, string | boolean | undefined>) {

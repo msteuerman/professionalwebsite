@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Class-build artifacts hosted as-is (public/demos) and raw local sources (gitignored).
+    "public/demos/**",
+    "portfolio-sources/**",
   ]),
 ]);
 
