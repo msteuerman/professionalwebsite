@@ -10,6 +10,10 @@
  * the /builds/[slug] page pick it up automatically. Order is by date.
  */
 
+/**
+ * The FIRST link in `links` is the build's primary "Open" action: shown as the button on its index card and
+ * at the top of its page, and the screenshot links to it. It should open the working build in the browser.
+ */
 export type BuildLink = {
   label: string;
   href: string;
@@ -81,18 +85,29 @@ export const builds: Build[] = [
       "Campus Kitchen at W&L packs weekly food backpacks for about 15 schools and Head Start sites across a Tuesday and a Wednesday shift. I had been running the shift from a workbook I started in 2025–26: one hand-copied tab per week, with totals typed in by hand. With Claude Code I rebuilt it as a single tracker where one “Active?” toggle per school drives the totals, the box-assignment dropdowns, a school-by-school reconciliation and a case planner. The shift reads COMPLETE only when both days reconcile to zero.",
     links: [
       {
-        label: "Class submission workbook",
+        label: "Open the workbook",
+        href: "/demos/backpack-tracker/",
+        note: "read-only preview in your browser, no download",
+      },
+      {
+        label: "Download the class submission",
         href: "/demos/backpack-tracker/backpack-tracker-class-submission.xlsx",
-        note: "Sept. 10 version, with Cover and Instructions sheets (.xlsx, 33 KB)",
+        note: "Sept. 10 version with live formulas (.xlsx, 33 KB)",
         download: true,
       },
       {
-        label: "2026–27 workbook in use",
+        label: "Download the 2026–27 workbook in use",
         href: "/demos/backpack-tracker/backpack-counts-2026-27.xlsx",
         note: "the current version, with weekly tabs since Sept. 9 (.xlsx, 66 KB)",
         download: true,
       },
     ],
+    image: {
+      src: "/img/builds/backpack-tracker.webp",
+      alt: "The Backpack Tracker sheet: delivery week and prepared-by fields, a weekly backpack total of 518 with the shift status In Progress, and the Tuesday packing list by school with Active? checkboxes and counted totals.",
+      width: 1600,
+      height: 1000,
+    },
     excerpt: {
       caption: "The shift status at the top of the tracker. It reads COMPLETE only when there is a target and both days close out.",
       code: `Overall Shift Status
@@ -185,7 +200,7 @@ Tuesday status
     stack: ["JavaScript", "Three.js", "STL export"],
     built:
       "A JavaScript build() function spins a 2D profile into the body of a mug and adds a half-torus handle. Eight sliders (height, diameter, wall, base, taper, handle opening, handle thickness and glaze) are declared in the code itself, so adding a line adds a slider. The page calculates capacity, clay volume and fired weight, runs manufacturing checks such as “walls under 3 mm chip easily,” and exports an STL file for 3D printing.",
-    links: [{ label: "Open the workbench", href: "/demos/mug-workbench/", note: "edit the code and press Run" }],
+    links: [{ label: "Open the mug workbench", href: "/demos/mug-workbench/", note: "drag the sliders or edit the code and press Run" }],
     image: {
       src: "/img/builds/mug-workbench.webp",
       alt: "Mug Workbench: parameter sliders and capacity stats on the left, a 3D ceramic mug in the middle, and the editable generator code on the right, with the check reading Manufacturable as drawn.",
@@ -321,7 +336,7 @@ return g;`,
     built:
       "A customer-support assistant for Brightside Coffee, a fictional online retailer, which I built for this assignment. Its instructions are assembled from four layers (role, company policy, decision rules and output format), and only the decision-rules file changes between the customer-satisfaction and profitability versions. Both run the same five complaints, one control case and four gray areas, and Python, not the model, prices each decision from a cost table. The versions disagreed on four of five complaints and cost $695 versus $90.",
     links: [
-      { label: "Results and every file", href: "/demos/brightside/", note: "one self-contained page" },
+      { label: "Open the results page", href: "/demos/brightside/", note: "results, revision log and every file in one page" },
     ],
     image: {
       src: "/img/builds/brightside.webp",

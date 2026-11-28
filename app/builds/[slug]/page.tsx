@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Container } from "@/components/Container";
+import { OpenBuild } from "@/components/OpenBuild";
 import { builds, getBuild, type BuildBlock } from "@/data/builds";
 
 // Static export: every build page is generated at build time; unknown slugs 404.
@@ -73,6 +74,7 @@ export default async function BuildPage({ params }: Props) {
   const index = builds.findIndex((b) => b.slug === slug);
   if (index === -1) notFound();
   const build = builds[index];
+  const open = build.links[0];
   const prev = builds[index - 1];
   const next = builds[index + 1];
 
@@ -96,6 +98,13 @@ export default async function BuildPage({ params }: Props) {
         <span className="not-italic text-muted">Assignment:</span> {build.assignment}
       </p>
       <p className="mt-4 font-sans text-xs text-muted">{build.stack.join(" · ")}</p>
+
+      {open ? (
+        <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <OpenBuild link={open} />
+          {open.note ? <span className="font-sans text-sm text-muted">{open.note}</span> : null}
+        </div>
+      ) : null}
 
       <div className="mt-12 md:mt-16">
         <Row label="What I built">
@@ -123,16 +132,37 @@ export default async function BuildPage({ params }: Props) {
 
             {build.image ? (
               <figure>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={build.image.src}
-                  alt={build.image.alt}
-                  width={build.image.width}
-                  height={build.image.height}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-auto w-full border border-rule"
-                />
+                {open ? (
+                  <a href={open.href} target="_blank" rel="noopener" className="group block">
+                    <span className="sr-only">{open.label} (opens in a new tab): </span>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={build.image.src}
+                      alt={build.image.alt}
+                      width={build.image.width}
+                      height={build.image.height}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-auto w-full border border-rule transition-colors group-hover:border-accent/60"
+                    />
+                  </a>
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={build.image.src}
+                    alt={build.image.alt}
+                    width={build.image.width}
+                    height={build.image.height}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-auto w-full border border-rule"
+                  />
+                )}
+                {open ? (
+                  <figcaption className="mt-3 font-sans text-sm text-muted">
+                    Click the screenshot to open the working build.
+                  </figcaption>
+                ) : null}
               </figure>
             ) : null}
 
