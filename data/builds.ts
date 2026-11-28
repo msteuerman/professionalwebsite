@@ -270,7 +270,13 @@ return g;`,
     stack: ["Next.js", "TypeScript", "Prisma", "SQLite"],
     built:
       "Folwell sorts 25 synthetic health documents (visit notes, labs, a pharmacy printout, a discharge summary, wearable and app exports) into medications, conditions, allergies, about 60 lab tests and whole-person areas. Each of its 318 extracted facts links to the page, section, lines and exact words in the original, which opens with those words highlighted. Thirteen seeded disagreements appear side by side, and a documented change, such as a recorded dose increase, is kept apart from a real conflict, such as two different blood types. It extends PlateLine, my earlier document-ingestion prototype, with uploads replaced by a picker that accepts only the bundled synthetic files.",
-    links: [],
+    links: [
+      {
+        label: "Open the live demo",
+        href: "https://folwell.vercel.app",
+        note: "read-only, synthetic records only",
+      },
+    ],
     image: {
       src: "/img/builds/folwell.webp",
       alt: "Folwell’s public demo showing a synthetic blood-type disagreement: one source says A Rh(D) negative, another says A positive, shown side by side with no version chosen.",

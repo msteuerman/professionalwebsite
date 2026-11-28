@@ -195,7 +195,9 @@ Sept 3 assignment made this website "the home of your portfolio."
   own folder (`charge-and-claim/tests/index.html`, scripts as `../game.js`). Screenshots in
   `public/img/builds/` (WebP, 1600px, <100 KB).
 - Folwell (health organizer) is a separate Next.js app, deployed on its own as a
-  read-only demo (`FOLWELL_DEMO=1`, private repo msteuerman/folwell). Synthetic data only.
+  read-only demo (`FOLWELL_DEMO=1`, private repo msteuerman/folwell) at
+  https://folwell.vercel.app (Vercel project `folwell`, Hobby; `main` auto-deploys).
+  Synthetic data only.
 - `portfolio-sources/` is gitignored: raw Box downloads + local interview notes.
 
 ## Social links (`data/site.ts` → `site.links`)
