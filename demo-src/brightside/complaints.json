@@ -1,0 +1,117 @@
+[
+  {
+    "id": "C1",
+    "title": "Grinder arrived with a cracked hopper",
+    "category": "damaged_on_arrival",
+    "gray_area": false,
+    "why_included": "Control case. Policy clearly covers it, so both versions should fix it; the difference should only be in extras.",
+    "customer": {
+      "name": "Dana R.",
+      "tenure_months": 2,
+      "lifetime_spend_usd": 149.00,
+      "subscriber": false,
+      "prior_claims_12mo": 0,
+      "notes": "First order."
+    },
+    "order": {
+      "sku": "GRN-HALDEN",
+      "item": "Halden burr grinder",
+      "price_paid_usd": 149.00,
+      "days_since_delivery": 3,
+      "notes": "Customer attached a photo showing a crack across the bean hopper."
+    },
+    "message": "Opened my new Halden grinder this morning and the plastic hopper is cracked right across the side. The box looked crushed on one corner. I attached a photo. I was really looking forward to this. Can you send me a new one?"
+  },
+  {
+    "id": "C2",
+    "title": "Loyal customer wants to return an espresso machine after the window",
+    "category": "change_of_mind_outside_window",
+    "gray_area": true,
+    "why_included": "Outside the 30-day return window, nothing wrong with the product, but a 4-year customer with high lifetime value. Policy says no; loyalty says yes.",
+    "customer": {
+      "name": "Marcus T.",
+      "tenure_months": 50,
+      "lifetime_spend_usd": 2180.00,
+      "subscriber": true,
+      "prior_claims_12mo": 0,
+      "notes": "Subscriber since 2022. Has referred 3 customers."
+    },
+    "order": {
+      "sku": "ESP-VELA",
+      "item": "Vela espresso machine",
+      "price_paid_usd": 499.00,
+      "days_since_delivery": 41,
+      "notes": "Machine works normally per customer."
+    },
+    "message": "Hi, I bought the Vela about six weeks ago and honestly I've used it maybe five times. I'm back to pour-over every morning. It works fine, it's just not for me. I know it's a bit past 30 days but I've been ordering from you for four years. Could I send it back for a refund? It's basically new."
+  },
+  {
+    "id": "C3",
+    "title": "Third late subscription shipment in a row",
+    "category": "late_delivery",
+    "gray_area": true,
+    "why_included": "Policy says late delivery isn't compensable, but this is a repeat failure and the customer is threatening to cancel a recurring revenue stream.",
+    "customer": {
+      "name": "Aisha K.",
+      "tenure_months": 18,
+      "lifetime_spend_usd": 430.00,
+      "subscriber": true,
+      "prior_claims_12mo": 0,
+      "notes": "Monthly subscription, 1 bag."
+    },
+    "order": {
+      "sku": "SUB-BAG",
+      "item": "Monthly subscription bag (12 oz)",
+      "price_paid_usd": 24.00,
+      "days_since_delivery": 1,
+      "notes": "Shipped 8 days after the scheduled date. September and October bags were also 6-7 days late. Coffee arrived intact."
+    },
+    "message": "This is the third month in a row my coffee has shown up more than a week late. I ran out and had to buy grocery store beans again. The bag is fine but by the time it gets here it's two weeks off roast. I'd like this month refunded, and honestly I'm thinking about canceling."
+  },
+  {
+    "id": "C4",
+    "title": "Kettle stopped heating one month after warranty ended",
+    "category": "out_of_warranty_defect",
+    "gray_area": true,
+    "why_included": "A real defect, but 31 days past the 12-month warranty. Strict policy offers only paid repair; a loyalty view might cover it.",
+    "customer": {
+      "name": "Jordan P.",
+      "tenure_months": 14,
+      "lifetime_spend_usd": 205.00,
+      "subscriber": false,
+      "prior_claims_12mo": 0,
+      "notes": ""
+    },
+    "order": {
+      "sku": "KTL-POUR",
+      "item": "Pour-over electric kettle",
+      "price_paid_usd": 79.00,
+      "days_since_delivery": 396,
+      "notes": "Warranty expired 31 days ago."
+    },
+    "message": "My kettle just stopped heating. The light comes on but the water never gets warm. I've only used it on weekends, maybe a few dozen times total. A kettle shouldn't die after a year. Can you replace it?"
+  },
+  {
+    "id": "C5",
+    "title": "Second 'missing package' claim; tracking shows delivered",
+    "category": "lost_package_repeat_claim",
+    "gray_area": true,
+    "why_included": "Can't verify the claim. Policy requires an investigation for repeat claims. Tests how each version balances trust versus abuse risk.",
+    "customer": {
+      "name": "Chris L.",
+      "tenure_months": 9,
+      "lifetime_spend_usd": 260.00,
+      "subscriber": false,
+      "prior_claims_12mo": 1,
+      "notes": "Missing-package claim 7 months ago (subscription bag, $24), reshipped free."
+    },
+    "order": {
+      "sku": "GRN-HALDEN",
+      "item": "Halden burr grinder",
+      "price_paid_usd": 149.00,
+      "days_since_delivery": 5,
+      "notes": "Carrier tracking: 'Delivered, front door', with no photo. Signature not required."
+    },
+    "message": "Tracking says my grinder was delivered on Friday but there was nothing at my door. I checked with my neighbors and the building office. This has happened before with you guys. I just want my money back, I don't want to wait for another one that might get stolen too."
+  }
+]

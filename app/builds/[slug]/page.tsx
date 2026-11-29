@@ -79,7 +79,7 @@ export default async function BuildPage({ params }: Props) {
   const next = builds[index + 1];
 
   return (
-    <Container as="article" className="py-20 md:py-28" data-reveal>
+    <Container as="article" className="py-14 md:py-20" data-reveal>
       <p className="font-sans text-sm text-muted">
         <Link href="/" className="underline decoration-rule underline-offset-4 hover:decoration-accent">
           Matthew Steuerman
@@ -90,82 +90,78 @@ export default async function BuildPage({ params }: Props) {
         </Link>
       </p>
 
-      <p className="mt-10 font-sans text-xs uppercase tracking-[0.12em] text-muted">
+      <p className="mt-8 font-sans text-xs uppercase tracking-[0.12em] text-muted">
         Build {String(index + 1).padStart(2, "0")} · <time dateTime={build.date}>{build.dateLabel}</time>
       </p>
       <h1 className="mt-3 font-serif text-h1">{build.title}</h1>
-      <p className="mt-5 max-w-2xl font-serif text-xl italic leading-snug text-foreground/85">
+      <p className="mt-4 max-w-3xl font-serif text-xl italic leading-snug text-foreground/85">
         <span className="not-italic text-muted">Assignment:</span> {build.assignment}
       </p>
-      <p className="mt-4 font-sans text-xs text-muted">{build.stack.join(" · ")}</p>
 
-      {open ? (
-        <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
-          <OpenBuild link={open} />
-          {open.note ? <span className="font-sans text-sm text-muted">{open.note}</span> : null}
-        </div>
-      ) : null}
+      {/* The artifact first: a real screenshot, the concrete result, and the one action that opens it. */}
+      <section aria-label="The artifact" className="mt-8 grid gap-8 md:grid-cols-[3fr_2fr] md:items-start">
+        {build.image ? (
+          <figure className="md:order-1">
+            {open ? (
+              <a href={open.href} target="_blank" rel="noopener" className="group block">
+                <span className="sr-only">{build.cta} (opens in a new tab): </span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={build.image.src}
+                  alt={build.image.alt}
+                  width={build.image.width}
+                  height={build.image.height}
+                  decoding="async"
+                  className="h-auto w-full border border-rule transition-colors group-hover:border-accent/60"
+                />
+              </a>
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={build.image.src}
+                alt={build.image.alt}
+                width={build.image.width}
+                height={build.image.height}
+                decoding="async"
+                className="h-auto w-full border border-rule"
+              />
+            )}
+          </figure>
+        ) : null}
 
-      <div className="mt-12 md:mt-16">
-        <Row label="What I built">
-          <p className={prose}>{build.built}</p>
-        </Row>
-
-        <Row label="The artifact">
-          <div className="space-y-8">
-            {build.links.length > 0 ? (
-              <ul className="space-y-2 font-sans text-base">
-                {build.links.map((link) => (
-                  <li key={link.href}>
-                    <a
-                      href={link.href}
-                      className={linkClass}
-                      {...(link.download ? { download: "" } : { target: "_blank", rel: "noopener" })}
-                    >
-                      {link.label}
-                    </a>
-                    {link.note ? <span className="text-muted"> · {link.note}</span> : null}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-
-            {build.image ? (
-              <figure>
-                {open ? (
-                  <a href={open.href} target="_blank" rel="noopener" className="group block">
-                    <span className="sr-only">{open.label} (opens in a new tab): </span>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={build.image.src}
-                      alt={build.image.alt}
-                      width={build.image.width}
-                      height={build.image.height}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-auto w-full border border-rule transition-colors group-hover:border-accent/60"
-                    />
+        <div className="md:order-2">
+          <p className="text-eyebrow font-sans uppercase text-muted">Result</p>
+          <p className="mt-3 font-serif text-[21px] leading-snug text-foreground">{build.result}</p>
+          {open ? (
+            <div className="mt-6">
+              <OpenBuild link={open} label={build.cta} />
+              {open.note ? <p className="mt-2 font-sans text-sm text-muted">{open.note}</p> : null}
+            </div>
+          ) : null}
+          {build.links.length > 1 ? (
+            <ul className="mt-6 space-y-3 border-t border-rule pt-5 font-sans text-sm">
+              {build.links.slice(1).map((link) => (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    className={linkClass}
+                    {...(link.download ? { download: "" } : { target: "_blank", rel: "noopener" })}
+                  >
+                    {link.label}
                   </a>
-                ) : (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={build.image.src}
-                    alt={build.image.alt}
-                    width={build.image.width}
-                    height={build.image.height}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-auto w-full border border-rule"
-                  />
-                )}
-                {open ? (
-                  <figcaption className="mt-3 font-sans text-sm text-muted">
-                    Click the screenshot to open the working build.
-                  </figcaption>
-                ) : null}
-              </figure>
-            ) : null}
+                  {link.note ? <span className="block text-muted">{link.note}</span> : null}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <p className="mt-6 font-sans text-xs text-muted">{build.stack.join(" · ")}</p>
+        </div>
+      </section>
 
+      <div className="mt-12 md:mt-14">
+        <Row label="What I built">
+          <div className="space-y-8">
+            <p className={prose}>{build.built}</p>
             {build.excerpt ? (
               <figure>
                 <pre className="overflow-x-auto border border-rule bg-foreground/[0.03] p-5 font-mono text-[13px] leading-relaxed text-foreground/90">
@@ -179,6 +175,12 @@ export default async function BuildPage({ params }: Props) {
 
         <Row label="What broke">
           <Block block={build.broke} />
+          {build.callout ? (
+            <aside className="mt-6 border-l-2 border-accent bg-foreground/[0.03] px-5 py-4">
+              <p className="font-sans text-sm font-semibold text-foreground">{build.callout.title}</p>
+              <p className="mt-2 font-serif text-[17px] leading-relaxed text-foreground/85">{build.callout.body}</p>
+            </aside>
+          ) : null}
         </Row>
 
         <Row label="My revision">

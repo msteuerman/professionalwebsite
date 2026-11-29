@@ -48,3 +48,6 @@ next-env.d.ts
 
 # raw class-build sources (local only)
 portfolio-sources/
+
+# Python bytecode from the demo-src generators
+__pycache__/

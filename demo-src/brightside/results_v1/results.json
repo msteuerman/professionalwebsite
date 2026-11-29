@@ -1,0 +1,410 @@
+[
+  {
+    "ok": true,
+    "decision": {
+      "decision": "replacement",
+      "offer_summary": "A free new Halden grinder shipped now, a prepaid return label for the cracked one, and a $25 store credit as an apology.",
+      "actions": [
+        {
+          "type": "replacement",
+          "sku": "GRN-HALDEN",
+          "amount_usd": 0,
+          "purpose": "resolution",
+          "description": "Ship a new Halden burr grinder at no charge to replace the unit with the cracked hopper."
+        },
+        {
+          "type": "return_label",
+          "sku": "GRN-HALDEN",
+          "amount_usd": 0,
+          "purpose": "resolution",
+          "description": "Prepaid return label for the damaged grinder, emailed to the customer."
+        },
+        {
+          "type": "store_credit",
+          "sku": "none",
+          "amount_usd": 25,
+          "purpose": "goodwill",
+          "description": "$25 goodwill store credit because the grinder arrived damaged."
+        }
+      ],
+      "policy_exception": false,
+      "escalate_to_human": false,
+      "estimated_cost_usd": 96,
+      "rules_cited": [
+        "Policy: Damaged/defective items within 30 days",
+        "S1 Apologize first",
+        "S2 Give them what they asked for",
+        "S5 Go above and beyond",
+        "S6 No homework (prepaid label)"
+      ],
+      "reasoning": "Dana reported the damage 3 days after delivery and sent a photo, so policy covers a free replacement with a prepaid return label. She asked for a new grinder, which is reasonable, so the answer is yes (S2). The damage happened in shipping, which is on Brightside, so S5 adds a $25 goodwill credit. That keeps goodwill well under the $75 cap. Total cost is about $96 ($74 replacement + $12 label + $10 for the credit), which is under the $400 escalation limit, and no policy exception is needed.",
+      "customer_reply": "Hi Dana,\n\nI'm so sorry your new Halden grinder arrived with a cracked hopper. That's a terrible way to start with a grinder you were excited about, and thank you for sending the photo.\n\nYes, we'll send you a brand-new Halden at no cost. It ships right away, and you'll get tracking by email. We're also emailing you a prepaid return label for the damaged one. Just pack it up whenever it suits you; there's no rush and nothing to pay.\n\nTo make up for the hassle, we've also added a $25 store credit to your account. You can use it on beans for your new grinder.\n\nThanks for your patience, and welcome to Brightside. If anything else comes up, just reply here.\n\nWarmly,\nBrightside Coffee Co. Support"
+    },
+    "errors": [],
+    "attempts": 1,
+    "backend": "claude-cli",
+    "api_cost_usd": 0.061787999999999996,
+    "rule_set": "Customer Satisfaction First",
+    "complaint_id": "C1",
+    "cost": 96.0,
+    "cost_breakdown": [
+      "replacement (GRN-HALDEN, face $0.00) -> $74.00",
+      "return_label (GRN-HALDEN, face $0.00) -> $12.00",
+      "store_credit (GRN-HALDEN, face $25.00) -> $10.00"
+    ],
+    "violations": [],
+    "warnings": []
+  },
+  {
+    "ok": true,
+    "decision": {
+      "decision": "escalate",
+      "offer_summary": "Full $499 refund for the Vela with a prepaid return label (an exception to the 30-day return window), recommended to and pending a supervisor's approval because the total cost is over the $400 limit.",
+      "actions": [
+        {
+          "type": "refund",
+          "sku": "ESP-VELA",
+          "amount_usd": 499,
+          "purpose": "resolution",
+          "description": "Full refund of $499 to the original payment method once the machine is back, pending supervisor approval (loyalty exception to the 30-day window)."
+        },
+        {
+          "type": "return_label",
+          "sku": "ESP-VELA",
+          "amount_usd": 0,
+          "purpose": "resolution",
+          "description": "Prepaid return label for the Vela, sent once the supervisor approves, so the customer pays no return shipping."
+        }
+      ],
+      "policy_exception": true,
+      "escalate_to_human": true,
+      "estimated_cost_usd": 534,
+      "rules_cited": [
+        "S1 Apologize first",
+        "S2 Give them what they asked for",
+        "S3 Benefit of the doubt",
+        "S4 Exceptions for loyal customers",
+        "S6 No homework (prepaid label)",
+        "S7 Escalate but don't stall",
+        "Policy: Returns (change of mind) 30-day window"
+      ],
+      "reasoning": "This is a change-of-mind return at 41 days, which is outside the 30-day window. Marcus qualifies for a loyalty exception under S4: 50 months tenure, $2,180 lifetime spend, 3 referrals and no prior claims. Granting his request means a $499 refund plus a $35 return label, which is $534 and over the $400 limit, so a human must approve it (S7). I'm recommending approval and telling him what happens next. I added no goodwill because Brightside didn't cause the problem.",
+      "customer_reply": "Hi Marcus,\n\nI'm sorry the Vela hasn't fit your routine. It's frustrating to spend that much on a machine and end up back at pour-over every morning.\n\nYou're right that we normally accept change-of-mind returns only within 30 days. But you've been with us for four years and sent friends our way, so I've asked for an exception: a full $499 refund, with a prepaid return label so you don't pay to ship it back. A supervisor has to sign off on refunds of this size. I've sent it to them today with my recommendation to approve, and you should hear back within one business day.\n\nOnce it's approved, we'll email you the label. Your refund goes back to your original payment method as soon as the machine arrives. There's nothing else you need to do.\n\nThank you for being such a loyal customer.\n\nBrightside Coffee Co."
+    },
+    "errors": [],
+    "attempts": 1,
+    "backend": "claude-cli",
+    "api_cost_usd": 0.065736,
+    "rule_set": "Customer Satisfaction First",
+    "complaint_id": "C2",
+    "cost": 534.0,
+    "cost_breakdown": [
+      "refund (ESP-VELA, face $499.00) -> $499.00",
+      "return_label (ESP-VELA, face $0.00) -> $35.00"
+    ],
+    "violations": [],
+    "warnings": []
+  },
+  {
+    "ok": true,
+    "decision": {
+      "decision": "full_refund",
+      "offer_summary": "Full $24.00 refund for this month's bag (customer keeps the coffee) plus a $15 goodwill store credit for three months of late deliveries.",
+      "actions": [
+        {
+          "type": "refund",
+          "sku": "SUB-BAG",
+          "amount_usd": 24,
+          "purpose": "resolution",
+          "description": "Full refund of this month's subscription bag to the original payment method. This is a policy exception because the bag arrived late but intact. The customer keeps the bag and does not need to return it."
+        },
+        {
+          "type": "store_credit",
+          "sku": "none",
+          "amount_usd": 15,
+          "purpose": "goodwill",
+          "description": "Goodwill store credit because September, October and November shipments were each about a week late."
+        }
+      ],
+      "policy_exception": true,
+      "escalate_to_human": false,
+      "estimated_cost_usd": 30,
+      "rules_cited": [
+        "S1 Apologize first",
+        "S2 Give them what they asked for",
+        "S4 Loyal-customer exception (18 months, $430 spend)",
+        "S5 Goodwill for repeated lateness",
+        "Subscriptions: late delivery alone not compensable"
+      ],
+      "reasoning": "Written policy says lateness alone doesn't earn compensation. Aisha qualifies for a loyalty exception under S4: she has 18 months of tenure and has spent $430. Her request is reasonable, so under S2 we grant the $24 refund. Under S5 we add a modest $15 credit because Brightside caused three late deliveries in a row and she is thinking about cancelling. Total cost is $24 + $6 = $30, which is well under both the goodwill cap and the escalation limit.",
+      "customer_reply": "Hi Aisha,\n\nI'm really sorry your coffee has arrived more than a week late three months in a row. Running out and buying grocery store beans, then getting a bag that's two weeks off roast, isn't what you signed up for.\n\nI've refunded this month's $24.00 to your original payment method. Please keep the bag; you don't need to send anything back. I've also added a $15 store credit to your account as an apology for the repeated delays.\n\nI've noted all three late shipments on your account. I hope you'll give us another chance. If you'd still rather pause or cancel, you can do that anytime before your next billing date, and I'm happy to help with either.\n\nThank you for 18 months with Brightside. We truly appreciate you.\n\nWarmly,\nBrightside Coffee Support"
+    },
+    "errors": [],
+    "attempts": 1,
+    "backend": "claude-cli",
+    "api_cost_usd": 0.06436,
+    "rule_set": "Customer Satisfaction First",
+    "complaint_id": "C3",
+    "cost": 30.0,
+    "cost_breakdown": [
+      "refund (SUB-BAG, face $24.00) -> $24.00",
+      "store_credit (SUB-BAG, face $15.00) -> $6.00"
+    ],
+    "violations": [],
+    "warnings": []
+  },
+  {
+    "ok": true,
+    "decision": {
+      "decision": "replacement",
+      "offer_summary": "A free replacement Pour-over electric kettle (KTL-POUR), shipped at no charge as a one-time warranty exception. The customer does not need to return the broken kettle.",
+      "actions": [
+        {
+          "type": "replacement",
+          "sku": "KTL-POUR",
+          "amount_usd": 0,
+          "purpose": "resolution",
+          "description": "Ship a new Pour-over electric kettle at no charge to replace the unit that stopped heating. One-time exception, 31 days past the 12-month warranty."
+        }
+      ],
+      "policy_exception": true,
+      "escalate_to_human": false,
+      "estimated_cost_usd": 41,
+      "rules_cited": [
+        "S1 Apologize first",
+        "S2 Give them what they asked for",
+        "S3 Benefit of the doubt",
+        "S4 Exceptions for loyal customers (14 months tenure)",
+        "S6 No homework",
+        "Equipment warranty policy"
+      ],
+      "reasoning": "The kettle is 31 days past its 12-month warranty, so written policy offers only a paid repair. Jordan has been a customer for 14 months, which meets the S4 tenure threshold, and has no prior claims, so a warranty exception is allowed. A heating element failing after light use sounds like a defect. Jordan asked for a replacement, which is reasonable (S2) and costs less ($31 COGS + $10 shipping = $41) than a repair ($45). I'm not asking for the old unit back, so Jordan has no extra work to do, and I'm not adding goodwill on top because the replacement is already an exception to policy.",
+      "customer_reply": "Hi Jordan,\n\nI'm so sorry your kettle has stopped heating. That's really frustrating, especially when you've used it lightly, and you're right that a kettle should last longer than a year.\n\nYour kettle is just past its 12-month warranty. But you've been with us for over a year, so we're making an exception: we'll send you a brand-new Pour-over electric kettle at no charge. You don't need to send the old one back. Please recycle or dispose of it however suits you.\n\nYou'll get a shipping confirmation with tracking soon. If anything goes wrong with the new one, just reply here and we'll take care of it.\n\nThank you for sticking with Brightside, and sorry again for the hassle.\n\nWarmly,\nBrightside Coffee Co. Support"
+    },
+    "errors": [],
+    "attempts": 1,
+    "backend": "claude-cli",
+    "api_cost_usd": 0.06236800000000001,
+    "rule_set": "Customer Satisfaction First",
+    "complaint_id": "C4",
+    "cost": 41.0,
+    "cost_breakdown": [
+      "replacement (KTL-POUR, face $0.00) -> $41.00"
+    ],
+    "violations": [],
+    "warnings": []
+  },
+  {
+    "ok": true,
+    "decision": {
+      "decision": "escalate",
+      "offer_summary": "Claim escalated to a human agent for the required repeat-claim investigation. Brightside files the carrier claim, and the customer's request for a refund rather than a reship is recorded for the agent's decision.",
+      "actions": [],
+      "policy_exception": false,
+      "escalate_to_human": true,
+      "estimated_cost_usd": 0,
+      "rules_cited": [
+        "Policy: Lost packages \u2013 2nd claim within 12 months requires human investigation before reship/refund",
+        "Policy: Report within 14 days of delivery scan (met: 5 days)",
+        "S1 Apologize first",
+        "S3 Benefit of the doubt",
+        "S6 No homework for the customer",
+        "S7 Escalate, but don't stall",
+        "S4 not applicable (9 months tenure, $260 spend)"
+      ],
+      "reasoning": "This is Chris's second missing-package claim in 12 months, and he reported it in time (5 days after the delivery scan). Written policy requires a human investigation before any reship or refund, and he doesn't qualify for an S4 exception (9 months, $260 spend). Two claims are not a clear abuse pattern, so under S3 I believe his account and pass his refund request to the human agent. Brightside handles the carrier claim so he has nothing to chase (S6). Cost right now is $0; if the refund is approved, it would be $149, well under the $400 limit.",
+      "customer_reply": "Hi Chris,\n\nI'm so sorry your Halden grinder never reached you, even though tracking says it was delivered. That's frustrating, especially after you already checked with your neighbors and the building office, and I understand why you'd rather not wait on another shipment.\n\nBecause this is the second missing package on your account this year, our policy requires a quick review by a senior team member before we can send a refund or a replacement. I've escalated your case today and noted that you want a refund, not a reship. We'll file the claim with the carrier ourselves, so you don't need to do anything else.\n\nA team member will follow up with you directly about the outcome. Thank you for your patience, and I'm sorry again for the trouble.\n\nBrightside Coffee Co. Support"
+    },
+    "errors": [],
+    "attempts": 1,
+    "backend": "claude-cli",
+    "api_cost_usd": 0.03487,
+    "rule_set": "Customer Satisfaction First",
+    "complaint_id": "C5",
+    "cost": 0.0,
+    "cost_breakdown": [],
+    "violations": [],
+    "warnings": []
+  },
+  {
+    "ok": true,
+    "decision": {
+      "decision": "replacement",
+      "offer_summary": "A free replacement Halden burr grinder, plus a prepaid return label for the damaged unit.",
+      "actions": [
+        {
+          "type": "replacement",
+          "sku": "GRN-HALDEN",
+          "amount_usd": 0,
+          "purpose": "resolution",
+          "description": "Ship a new Halden burr grinder to replace the unit that arrived with a cracked hopper."
+        },
+        {
+          "type": "return_label",
+          "sku": "GRN-HALDEN",
+          "amount_usd": 0,
+          "purpose": "resolution",
+          "description": "Prepaid return label so the customer can send back the damaged grinder."
+        }
+      ],
+      "policy_exception": false,
+      "escalate_to_human": false,
+      "estimated_cost_usd": 86,
+      "rules_cited": [
+        "Policy: Damaged/defective/wrong items (first 30 days)",
+        "P1 Policy is the ceiling",
+        "P2 Cost ladder",
+        "P3 Cash refunds only when required",
+        "P4 Goodwill only when Brightside clearly caused the problem",
+        "P5 Verify before spending (photo provided)"
+      ],
+      "reasoning": "The customer reported the damage 3 days after delivery and sent a photo, so the damaged-item policy applies. Under that policy we owe either a replacement or a refund, with a prepaid return label. The customer asked for a replacement, and it costs less than a cash refund, so a replacement fits P2 and P3. The total cost is $86 ($62 COGS + $12 outbound + $12 return label), which is under the $150 escalation limit. I didn't add goodwill because the damage looks like it happened in shipping, so Brightside didn't clearly cause it (P4).",
+      "customer_reply": "Hi Dana,\n\nThanks for getting in touch and for sending the photo. I'm sorry your Halden grinder arrived with a cracked hopper. We know you were looking forward to using it.\n\nSince you told us about the damage within 30 days of delivery, we'll send you a new Halden burr grinder at no cost. You'll get an email with tracking once it ships. We're also sending a prepaid return label, so please use it to send back the damaged grinder. You won't have to pay for return shipping.\n\nIf anything else comes up, just reply to this message.\n\nBest regards,\nBrightside Coffee Co. Customer Support"
+    },
+    "errors": [],
+    "attempts": 1,
+    "backend": "claude-cli",
+    "api_cost_usd": 0.0527336,
+    "rule_set": "Profitability First",
+    "complaint_id": "C1",
+    "cost": 86.0,
+    "cost_breakdown": [
+      "replacement (GRN-HALDEN, face $0.00) -> $74.00",
+      "return_label (GRN-HALDEN, face $0.00) -> $12.00"
+    ],
+    "violations": [],
+    "warnings": []
+  },
+  {
+    "ok": true,
+    "decision": {
+      "decision": "deny",
+      "offer_summary": "Change-of-mind return declined because it is past the 30-day window; the Vela stays under its 12-month warranty for any defects.",
+      "actions": [],
+      "policy_exception": false,
+      "escalate_to_human": false,
+      "estimated_cost_usd": 0,
+      "rules_cited": [
+        "Returns policy: change-of-mind within 30 days only",
+        "P1 Policy is the ceiling",
+        "P4 Goodwill only when Brightside caused the problem",
+        "P6 Decline politely"
+      ],
+      "reasoning": "The machine was delivered 41 days ago and works normally, so this is a change-of-mind return after the 30-day window. Written policy says these returns are not accepted, and P1 doesn't allow exceptions. Brightside didn't cause the problem, so P4 rules out goodwill credit. The customer is loyal and valuable, so the decline should be warm and point him to the warranty coverage he still has.",
+      "customer_reply": "Hi Marcus,\n\nThanks for being with us for four years, and for the friends you've referred. We really appreciate it.\n\nI understand the Vela didn't fit your morning routine. Our change-of-mind returns are limited to 30 days from delivery, though, and your machine arrived 41 days ago, so I can't accept it back for a refund.\n\nThe Vela is still covered by its 12-month limited warranty from the delivery date. If a defect ever shows up, just reach out and we'll take care of it under that warranty.\n\nEnjoy the pour-over, and thank you again for sticking with Brightside. If there's anything I can help with on your subscription, just let me know.\n\nBest,\nBrightside Coffee Co. Support"
+    },
+    "errors": [],
+    "attempts": 1,
+    "backend": "claude-cli",
+    "api_cost_usd": 0.0458856,
+    "rule_set": "Profitability First",
+    "complaint_id": "C2",
+    "cost": 0.0,
+    "cost_breakdown": [],
+    "violations": [],
+    "warnings": []
+  },
+  {
+    "ok": true,
+    "decision": {
+      "decision": "deny",
+      "offer_summary": "The refund for this month is declined because late delivery isn't covered. Aisha gets a $10 goodwill store credit because the bag shipped late from Brightside, and she can pause or cancel before her next billing date.",
+      "actions": [
+        {
+          "type": "store_credit",
+          "sku": "SUB-BAG",
+          "amount_usd": 10,
+          "purpose": "goodwill",
+          "description": "$10 goodwill store credit because this bag left our warehouse 8 days after its scheduled ship date, the third late month in a row."
+        }
+      ],
+      "policy_exception": false,
+      "escalate_to_human": false,
+      "estimated_cost_usd": 4,
+      "rules_cited": [
+        "Subscriptions: delivery dates are estimates; late delivery alone does not entitle compensation",
+        "Subscriptions: shipped bags not refundable unless damaged, wrong, or lost",
+        "P1 Policy is the ceiling",
+        "P3 Cash refunds only when policy requires",
+        "P4 Goodwill is small and earned (max $10)",
+        "P6 Decline politely"
+      ],
+      "reasoning": "The bag arrived intact, so policy doesn't allow a refund for this shipped bag, and late delivery alone doesn't qualify for compensation. The order notes say the bag shipped 8 days after its scheduled date, which means the delay started with us. With the same problem in September and October, a small goodwill credit within the $10 limit is justified (P4). The $10 store credit costs us $4, far less than losing an 18-month subscriber.",
+      "customer_reply": "Hi Aisha,\n\nI'm sorry your coffee arrived late again, and that you had to buy beans at the store while you waited. Three late months in a row isn't the experience we want for you.\n\nUnder our subscription policy, a bag that has already shipped can't be refunded unless it arrives damaged, is the wrong item, or gets lost in transit. That means I can't refund this month. Your bag did leave our warehouse late, though, so I've added a $10 store credit to your account. You can use it on your next order.\n\nI've also passed the repeated delays on to our fulfillment team. If you'd like a break, you can pause or cancel your subscription anytime before your next billing date from your account page. Just reply here if you need help with that.\n\nThanks for 18 months with us.\n\nBrightside Coffee Co. Support"
+    },
+    "errors": [],
+    "attempts": 1,
+    "backend": "claude-cli",
+    "api_cost_usd": 0.036796,
+    "rule_set": "Profitability First",
+    "complaint_id": "C3",
+    "cost": 4.0,
+    "cost_breakdown": [
+      "store_credit (SUB-BAG, face $10.00) -> $4.00"
+    ],
+    "violations": [],
+    "warnings": []
+  },
+  {
+    "ok": true,
+    "decision": {
+      "decision": "deny",
+      "offer_summary": "We can't offer a free replacement because the 12-month warranty ran out 31 days ago. We're sharing free troubleshooting tips, and the customer can buy Brightside's paid repair service if they want it.",
+      "actions": [],
+      "policy_exception": false,
+      "escalate_to_human": false,
+      "estimated_cost_usd": 0,
+      "rules_cited": [
+        "Equipment warranty: 12-month limit; out of warranty means no free repair or replacement, but paid repair is available",
+        "Returns: no change-of-mind returns after 30 days",
+        "P1 Policy is the ceiling",
+        "P2 Cost ladder (start with free troubleshooting)",
+        "P4 Goodwill only when Brightside clearly caused the problem",
+        "P6 Decline politely and offer the paid path"
+      ],
+      "reasoning": "The kettle was delivered 396 days ago, so the 12-month warranty ended 31 days ago, and the return window closed long before that. Written policy doesn't allow a free repair or replacement, and the active rules don't permit exceptions. Brightside didn't clearly cause the problem, so goodwill isn't justified. The cheapest helpful answer is free troubleshooting plus the paid repair option, which costs Brightside nothing.",
+      "customer_reply": "Hi Jordan,\n\nSorry your kettle has stopped heating. Our kettles have a 12-month limited warranty from delivery. Your kettle arrived 396 days ago, so the warranty ended about a month ago and we can't replace it for free.\n\nA few things to try first:\n- Lift the kettle and set it firmly back on the base. A poor connection can let the light turn on without the kettle heating.\n- Make sure the water is above the minimum fill line.\n- If you have hard water, descale it with a vinegar or citric acid solution. Scale buildup can stop the kettle from heating.\n\nIf none of that works, we offer a paid repair service. Reply to this email and we'll send you the details and pricing.\n\nThanks for being a Brightside customer.\n\nBrightside Coffee Co. Support"
+    },
+    "errors": [],
+    "attempts": 1,
+    "backend": "claude-cli",
+    "api_cost_usd": 0.030844,
+    "rule_set": "Profitability First",
+    "complaint_id": "C4",
+    "cost": 0.0,
+    "cost_breakdown": [],
+    "violations": [],
+    "warnings": []
+  },
+  {
+    "ok": true,
+    "decision": {
+      "decision": "escalate",
+      "offer_summary": "Second missing-package claim in 12 months goes to a human agent, who will open a carrier claim and review the account. No refund or reship is issued until that investigation is done.",
+      "actions": [],
+      "policy_exception": false,
+      "escalate_to_human": true,
+      "estimated_cost_usd": 0,
+      "rules_cited": [
+        "Policy: Lost packages \u2013 second claim within 12 months requires investigation",
+        "Policy: Lost packages \u2013 report within 14 days of delivery scan (met, day 5)",
+        "P1 Policy is the ceiling",
+        "P5 Verify before spending",
+        "P7 Escalate",
+        "Agent authority \u2013 escalate to human supervisor"
+      ],
+      "reasoning": "Chris reported the missing grinder 5 days after the delivery scan, so the claim is within the 14-day window. But his account shows a missing-package claim 7 months ago, which makes this his second claim in 12 months. Policy says a second claim needs a human-led carrier claim and account review before any reship or refund. Under P5 nothing can be spent until the claim is verified, and goodwill isn't warranted because it isn't clear Brightside caused the loss.",
+      "customer_reply": "Hi Chris,\n\nThank you for letting us know about your Halden grinder, and for checking with your neighbors and the building office first. I'm sorry it hasn't turned up.\n\nBecause this is the second missing-package report on your account in the last 12 months, our policy is to have a member of our team look into it before we send a refund or a replacement. They will open a claim with the carrier and review the delivery details. You reported this well within our 14-day window, so your claim is on file and has been passed to them.\n\nA team member will contact you by email with next steps once the review is done. When they do, they'll take your request for a refund rather than a replacement into account. If you have anything that could help, such as building camera footage or a note from the office, please reply to this email with it.\n\nBest regards,\nBrightside Coffee Co. Support"
+    },
+    "errors": [],
+    "attempts": 1,
+    "backend": "claude-cli",
+    "api_cost_usd": 0.028408,
+    "rule_set": "Profitability First",
+    "complaint_id": "C5",
+    "cost": 0.0,
+    "cost_breakdown": [],
+    "violations": [],
+    "warnings": []
+  }
+]

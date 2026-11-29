@@ -45,6 +45,14 @@ export type BuildBlock = {
 export type Build = {
   slug: string;
   title: string;
+  /** Short, accurate name for the primary action (e.g. "Play game"); opens links[0]. */
+  cta: string;
+  /** One concrete, on-the-record result shown near the top of the write-up. */
+  result: string;
+  /** Card preview: a crop of the working artifact around the part that matters (captured, never mocked). */
+  thumb: BuildImage;
+  /** Optional highlighted note in "What broke" (e.g. a documented correction). */
+  callout?: { title: string; body: string };
   /** ISO date of the class build (syllabus schedule). */
   date: string;
   dateLabel: string;
@@ -73,6 +81,15 @@ export const course = {
 export const builds: Build[] = [
   {
     slug: "backpack-tracker",
+    cta: "Preview tracker",
+    result:
+      "In use on my Wednesday Campus Kitchen shift every week since Sept. 9, after Claude's formula audit corrected a Tuesday total from 222 to 219.",
+    thumb: {
+      src: "/img/builds/cards/backpack-tracker.webp",
+      alt: "The tracker's daily summary for the week of Sept. 8: Tuesday target 219 and Wednesday target 299, packed and remaining counts, boxes assigned, inactive schools and an Open status for each day.",
+      width: 960,
+      height: 600,
+    },
     title: "Backpack Packing Shift Tracker",
     date: "2026-09-10",
     dateLabel: "Sept. 10, 2026",
@@ -85,26 +102,26 @@ export const builds: Build[] = [
       "Campus Kitchen at W&L packs weekly food backpacks for about 15 schools and Head Start sites across a Tuesday and a Wednesday shift. I had been running the shift from a workbook I started in 2025–26: one hand-copied tab per week, with totals typed in by hand. With Claude Code I rebuilt it as a single tracker where one “Active?” toggle per school drives the totals, the box-assignment dropdowns, a school-by-school reconciliation and a case planner. The shift reads COMPLETE only when both days reconcile to zero.",
     links: [
       {
-        label: "Open the workbook",
+        label: "Preview tracker",
         href: "/demos/backpack-tracker/",
-        note: "read-only preview in your browser, no download",
+        note: "read-only browser preview of the class submission, opening on the tracker sheet",
       },
       {
-        label: "Download the class submission",
+        label: "September class submission (.xlsx)",
         href: "/demos/backpack-tracker/backpack-tracker-class-submission.xlsx",
-        note: "Sept. 10 version with live formulas (.xlsx, 33 KB)",
+        note: "editable, archived exactly as submitted on Sept. 10 (33 KB)",
         download: true,
       },
       {
-        label: "Download the 2026–27 workbook in use",
+        label: "2026–27 workbook in use (.xlsx)",
         href: "/demos/backpack-tracker/backpack-counts-2026-27.xlsx",
-        note: "the current version, with weekly tabs since Sept. 9 (.xlsx, 66 KB)",
+        note: "the later version I run each week, with weekly tabs since Sept. 9 (66 KB)",
         download: true,
       },
     ],
     image: {
       src: "/img/builds/backpack-tracker.webp",
-      alt: "The Backpack Tracker sheet: delivery week and prepared-by fields, a weekly backpack total of 518 with the shift status In Progress, and the Tuesday packing list by school with Active? checkboxes and counted totals.",
+      alt: "The tracker's daily summary for the week of Sept. 8: Tuesday target 219 and Wednesday target 299, packed and remaining counts, boxes assigned, inactive schools and an Open status for each day.",
       width: 1600,
       height: 1000,
     },
@@ -126,8 +143,10 @@ Tuesday status
         "A day with a zero target reported itself “Done.”",
         "The red FIX flag fired on blank spare rows.",
       ],
-      close:
-        "An earlier version also showed Tuesday’s total as 222 instead of 219: Maury River Middle’s three case lines were being counted as backpacks.",
+    },
+    callout: {
+      title: "The 222 → 219 correction",
+      body: "An earlier version showed Tuesday’s backpack total as 222. The right number was 219: Maury River Middle receives whole packages, and its three lines were cases of food, not backpacks, so they had been counted as three extra backpacks. This is the historical figure recorded in the workbook’s own notes; the preview shows the saved figures for the week of Sept. 8.",
     },
     revision: {
       lead: "All four are fixed, and Maury River Middle is now tracked separately, in cases. After submitting, I kept developing it:",
@@ -145,6 +164,15 @@ Tuesday status
   },
   {
     slug: "charge-and-claim",
+    cta: "Play game",
+    result:
+      "All 37 rules tests passed on the first run, because I wrote them from the rule sheet before the interface existed.",
+    thumb: {
+      src: "/img/builds/cards/charge-and-claim.webp",
+      alt: "A Charge & Claim game in progress: the 4×4 board with your circles and the computer's striped diamonds, the latest move marked LAST, each empty square's energy cost and points, and both players' scores.",
+      width: 960,
+      height: 600,
+    },
     title: "Charge & Claim",
     date: "2026-09-15",
     dateLabel: "Sept. 15, 2026",
@@ -160,7 +188,7 @@ Tuesday status
     ],
     image: {
       src: "/img/builds/charge-and-claim.webp",
-      alt: "Charge & Claim mid-game: a 4×4 board with squares claimed by You and CPU, both players’ energy and score, and a move log explaining each computer move.",
+      alt: "A Charge & Claim game in progress: the 4×4 board with your circles and the computer's striped diamonds, the latest move marked LAST, each empty square's energy cost and points, and both players' scores.",
       width: 1600,
       height: 1000,
     },
@@ -191,6 +219,15 @@ Tuesday status
   },
   {
     slug: "mug-workbench",
+    cta: "Edit mug",
+    result:
+      "A 343 ml, 95 mm mug generated entirely from editable code, with modeled manufacturing checks and STL export.",
+    thumb: {
+      src: "/img/builds/cards/mug-workbench.webp",
+      alt: "The rendered ceramic mug on a dark stage, with its 343 ml capacity, 102.3 × 82.0 × 95.0 mm dimensions and the modeled check “Manufacturable as drawn” over the viewport.",
+      width: 960,
+      height: 600,
+    },
     title: "Mug Workbench",
     date: "2026-09-17",
     dateLabel: "Sept. 17, 2026",
@@ -203,7 +240,7 @@ Tuesday status
     links: [{ label: "Open the mug workbench", href: "/demos/mug-workbench/", note: "drag the sliders or edit the code and press Run" }],
     image: {
       src: "/img/builds/mug-workbench.webp",
-      alt: "Mug Workbench: parameter sliders and capacity stats on the left, a 3D ceramic mug in the middle, and the editable generator code on the right, with the check reading Manufacturable as drawn.",
+      alt: "The rendered ceramic mug on a dark stage, with its 343 ml capacity, 102.3 × 82.0 × 95.0 mm dimensions and the modeled check “Manufacturable as drawn” over the viewport.",
       width: 1600,
       height: 1000,
     },
@@ -237,6 +274,15 @@ return g;`,
   },
   {
     slug: "quote-ledger",
+    cta: "Compare quotes",
+    result:
+      "Version 3 passes 73 calculation tests, after a second AI's review caught a discount being applied that nobody had earned.",
+    thumb: {
+      src: "/img/builds/cards/quote-ledger.webp",
+      alt: "Quote Ledger ranking fictional quotes by Balance: Brightfield Wholesale is the best match for 20,000 cups, and the trade-off box reads $365.00 more for delivery 16 days sooner.",
+      width: 960,
+      height: 600,
+    },
     title: "Quote Ledger",
     date: "2026-09-24",
     dateLabel: "Sept. 24, 2026",
@@ -250,7 +296,7 @@ return g;`,
     links: [{ label: "Open Quote Ledger", href: "/demos/quote-ledger/", note: "fictional sample quotes preloaded" }],
     image: {
       src: "/img/builds/quote-ledger.webp",
-      alt: "Quote Ledger ranking four fictional suppliers by balance score, with the top result labeled Best match for your priorities and a note that totals use normal payment terms.",
+      alt: "Quote Ledger ranking fictional quotes by Balance: Brightfield Wholesale is the best match for 20,000 cups, and the trade-off box reads $365.00 more for delivery 16 days sooner.",
       width: 1600,
       height: 1000,
     },
@@ -275,6 +321,15 @@ return g;`,
   },
   {
     slug: "folwell",
+    cta: "Explore synthetic records",
+    result:
+      "318 extracted facts, each traced to the exact words in its synthetic source, with 13 disagreements shown side by side.",
+    thumb: {
+      src: "/img/builds/cards/folwell.webp",
+      alt: "Folwell's overview featuring a synthetic disagreement: metformin 500 mg twice daily in an annual visit note versus 1,000 mg twice daily in a hospital discharge summary, each with its exact excerpt, and a Compare the two sources button.",
+      width: 960,
+      height: 600,
+    },
     title: "Folwell",
     date: "2026-10-06",
     dateLabel: "Oct. 6, 2026",
@@ -294,7 +349,7 @@ return g;`,
     ],
     image: {
       src: "/img/builds/folwell.webp",
-      alt: "Folwell’s public demo showing a synthetic blood-type disagreement: one source says A Rh(D) negative, another says A positive, shown side by side with no version chosen.",
+      alt: "Folwell's overview featuring a synthetic disagreement: metformin 500 mg twice daily in an annual visit note versus 1,000 mg twice daily in a hospital discharge summary, each with its exact excerpt, and a Compare the two sources button.",
       width: 1600,
       height: 1000,
     },
@@ -316,7 +371,7 @@ return g;`,
         "Moved the breakpoints to 600 and 1280 px and darkened the leaf to 3.27:1.",
       ],
       close:
-        "For this portfolio I added a read-only demo mode so Folwell can run publicly without a database: every write is refused, and a banner says so.",
+        "For this portfolio I added a read-only demo mode so Folwell can run publicly without a database (every write is refused, and a banner says so), and featured the metformin dose disagreement on the overview with both sources side by side.",
     },
     testing: [
       "75 record checks, including SHA-256 hashes proving the originals never change and a code scan showing no upload or network path. Seven more cover the read-only demo.",
@@ -326,6 +381,15 @@ return g;`,
   },
   {
     slug: "brightside-rule-sets",
+    cta: "Compare decisions",
+    result:
+      "The two rulebooks disagreed on four of five complaints and cost $695 versus $90 gross; revising the shared instructions cut rule violations from 9 to 0.",
+    thumb: {
+      src: "/img/builds/cards/brightside-rule-sets.webp",
+      alt: "Complaint C2 decided two ways: Customer Satisfaction First escalates a $499 refund (gross cost $534, net $234.60) under rule S4, while Profitability First denies it ($0) under rule P1.",
+      width: 960,
+      height: 600,
+    },
     title: "Same Complaint, Two Rulebooks",
     date: "2026-11-17",
     dateLabel: "Nov. 17, 2026",
@@ -336,11 +400,12 @@ return g;`,
     built:
       "A customer-support assistant for Brightside Coffee, a fictional online retailer, which I built for this assignment. Its instructions are assembled from four layers (role, company policy, decision rules and output format), and only the decision-rules file changes between the customer-satisfaction and profitability versions. Both run the same five complaints, one control case and four gray areas, and Python, not the model, prices each decision from a cost table. The versions disagreed on four of five complaints and cost $695 versus $90.",
     links: [
-      { label: "Open the results page", href: "/demos/brightside/", note: "results, revision log and every file in one page" },
+      { label: "Open the results page", href: "/demos/brightside/", note: "C2 compared side by side, then all five cases, the revision log and every file" },
+      { label: "Original submission, archived", href: "/demos/brightside/submission/", note: "the self-contained page exactly as I submitted it" },
     ],
     image: {
       src: "/img/builds/brightside.webp",
-      alt: "Results page for the two rule sets: 4 of 5 complaints handled differently, $695 versus $90 total cost, and rule violations falling from 9 to 0 after the revision.",
+      alt: "Complaint C2 decided two ways: Customer Satisfaction First escalates a $499 refund (gross cost $534, net $234.60) under rule S4, while Profitability First denies it ($0) under rule P1.",
       width: 1600,
       height: 1000,
     },

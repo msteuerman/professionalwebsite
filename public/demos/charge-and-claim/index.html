@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<nav class="pf-return" aria-label="Portfolio"><a href="/builds/charge-and-claim/">&larr; Back to the write-up</a><span aria-hidden="true"> &middot; </span><a href="/builds/">All AI builds</a></nav>
 
   <header class="site-header">
     <h1>Charge <span class="amp">&amp;</span> Claim</h1>
@@ -15,11 +16,23 @@
 
   <main class="layout">
 
-    <!-- ===== Left column: the board and the action bar ===== -->
+    <!-- ===== Left column: turn indicator, board, actions, claim preview ===== -->
     <section class="board-panel" aria-labelledby="board-heading">
       <h2 id="board-heading" class="visually-hidden">Board</h2>
 
-      <p id="status" class="status" role="status" aria-live="polite">Your turn.</p>
+      <div class="turn-bar">
+        <!-- Turn indicator. Its text is announced to screen readers on every change. -->
+        <p id="status" class="status" role="status" aria-live="polite">
+          <span id="status-pill" class="status-pill human"><span class="pill-mark" aria-hidden="true"></span><span id="status-title">Your turn</span></span>
+          <span id="status-detail" class="status-detail">3 energy · 12 turns left</span>
+        </p>
+        <!-- Compact scoreboard for narrow screens, where the player cards sit below the board.
+             Hidden from assistive tech because the player cards carry the same numbers. -->
+        <div class="mini-score" aria-hidden="true">
+          <span class="mini human"><span class="mini-mark"></span>You <b id="mini-score-human">0</b> pts · ⚡<b id="mini-energy-human">3</b></span>
+          <span class="mini computer"><span class="mini-mark"></span>CPU <b id="mini-score-computer">0</b> pts · ⚡<b id="mini-energy-computer">3</b></span>
+        </div>
+      </div>
 
       <div class="board-wrap">
         <div class="col-labels" aria-hidden="true">
@@ -28,14 +41,23 @@
         <div class="row-labels" aria-hidden="true">
           <span>1</span><span>2</span><span>3</span><span>4</span>
         </div>
-        <div id="board" class="board" role="grid" aria-label="Game board, 4 by 4"></div>
+        <div id="board" class="board" role="group" aria-label="Game board, 4 by 4" aria-describedby="board-keys"></div>
+        <p id="board-keys" class="visually-hidden">Use the arrow keys to move between squares and Enter or Space to claim. Each square's label gives its owner, or its claim cost and the points it would add.</p>
       </div>
 
       <div class="actions">
-        <button id="charge-btn" class="btn btn-primary" type="button">
+        <button id="charge-btn" class="btn btn-primary" type="button" aria-describedby="charge-hint">
           ⚡ Charge <span class="btn-sub">+2 energy</span>
         </button>
-        <p class="hint" id="charge-hint">Or click an empty square to claim it. The number on each square is its cost.</p>
+        <!-- Claim preview: updates on hover, keyboard focus and tap. -->
+        <div id="preview" class="preview" aria-hidden="true">
+          <p id="preview-title" class="preview-title">Claim preview</p>
+          <p id="preview-body" class="preview-body">Point at or focus a square to see its cost and points.</p>
+        </div>
+      </div>
+      <div class="actions-foot">
+        <p class="hint" id="charge-hint">Each empty square shows its cost (⚡) and the points it adds (+). Click or tap one to claim it.</p>
+        <button id="restart-btn" class="btn btn-quiet" type="button">Restart game</button>
       </div>
     </section>
 
@@ -44,7 +66,7 @@
 
       <section class="players" aria-label="Players">
         <div class="player-card human" id="card-human">
-          <div class="player-name">You</div>
+          <div class="player-name"><span class="legend-mark human" aria-hidden="true"></span>You</div>
           <dl>
             <div><dt>Energy</dt><dd><span id="energy-human" class="num">3</span><span id="pips-human" class="pips" aria-hidden="true"></span></dd></div>
             <div><dt>Score</dt><dd><span id="score-human" class="num">0</span><span id="score-detail-human" class="detail"></span></dd></div>
@@ -52,7 +74,7 @@
           </dl>
         </div>
         <div class="player-card computer" id="card-computer">
-          <div class="player-name">Computer</div>
+          <div class="player-name"><span class="legend-mark computer" aria-hidden="true"></span>Computer</div>
           <dl>
             <div><dt>Energy</dt><dd><span id="energy-computer" class="num">3</span><span id="pips-computer" class="pips" aria-hidden="true"></span></dd></div>
             <div><dt>Score</dt><dd><span id="score-computer" class="num">0</span><span id="score-detail-computer" class="detail"></span></dd></div>
@@ -63,7 +85,7 @@
 
       <section class="log-panel" aria-labelledby="log-heading">
         <h2 id="log-heading">Move log</h2>
-        <ol id="log" class="log" aria-live="polite"></ol>
+        <ol id="log" class="log"></ol>
       </section>
 
       <details class="rules" open>
@@ -72,23 +94,22 @@
           <li>You and the computer each start with <strong>3 energy</strong>. You move first.</li>
           <li>Each turn, do one thing: <strong>Charge</strong> (+2 energy, max 6; not allowed at 6) or <strong>Claim</strong> an empty square.</li>
           <li>A claim costs <strong>1 energy, plus 1 for every computer-owned square directly beside it</strong> (up, down, left, right). Diagonals don't count. The computer pays extra beside <em>your</em> squares.</li>
-          <li>You can't claim occupied squares or spend energy you don't have. Squares you can't afford are greyed out.</li>
+          <li>You can't claim occupied squares or spend energy you don't have. Squares you can't afford are dashed with their cost struck through; select one to see how much energy it needs.</li>
           <li>Each player gets <strong>12 turns</strong>. The game ends early if the board fills.</li>
-          <li><strong>Scoring:</strong> 1 point per square you own, plus 1 point for each horizontal or vertical pair of your own neighboring squares (counted once). A 2×2 block is worth 8.</li>
+          <li><strong>Scoring:</strong> 1 point per square you own, plus 1 point for each horizontal or vertical pair of your own neighboring squares (counted once; shown as a bar between them). A 2×2 block is worth 8.</li>
           <li>Highest score wins. Equal scores are a draw.</li>
         </ul>
       </details>
-
-      <button id="restart-btn" class="btn btn-secondary" type="button">Restart game</button>
     </aside>
   </main>
 
   <!-- ===== Winner screen (hidden until the game ends) ===== -->
   <div id="overlay" class="overlay" hidden>
-    <div class="overlay-card" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+    <div class="overlay-card" role="dialog" aria-modal="true" aria-labelledby="overlay-title" aria-describedby="overlay-scores">
       <p class="overlay-kicker" id="overlay-kicker">Game over</p>
       <h2 id="overlay-title">You win!</h2>
-      <p id="overlay-scores" class="overlay-scores"></p>
+      <div id="overlay-scores" class="overlay-scores"></div>
+      <p class="overlay-note">Squares: 1 point each. Pairs: two side-by-side squares with the same owner (not diagonal), each pair counted once.</p>
       <p id="overlay-reason" class="overlay-reason"></p>
       <div class="overlay-actions">
         <button id="overlay-restart" class="btn btn-primary" type="button">Play again</button>

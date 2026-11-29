@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "public/demos/charge-and-claim/index.html"
+        ],
+        "createdAt": "2026-11-29T15:49:54.090Z",
+        "reason": "Project design spec (CLAUDE.md, Design direction) commits the site to a warm off-white background (#faf8f4); the demo's return bar matches it deliberately"
+      },
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "files": [
+          "demo-src/brightside/page_template.html"
+        ],
+        "createdAt": "2026-11-29T15:53:43.237Z",
+        "reason": "Project design spec (CLAUDE.md, Design direction) names Inter as the site's body font; the Brightside page keeps it to match"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "public/demos/quote-ledger/index.html"
+        ],
+        "createdAt": "2026-11-29T15:57:12.228Z",
+        "reason": "Only hits are the segmented-control tracks (div.seg: Cost/Balance/Speed, payment); each segment button has its own padding, verified in screenshots"
+      }
+    ]
+  }
+}

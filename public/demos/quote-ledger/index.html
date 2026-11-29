@@ -9,33 +9,33 @@
 :root{
   --bg:#F2F2F7; --card:#FFFFFF; --fill:#F2F2F7; --label:#1D1D1F;
   --label2:#6C6C70;                 /* 5.2:1 on card, 4.7:1 on fill */
-  --label3:rgba(60,60,67,.3);       /* placeholders only */
+  --label3:#6e6e73;                /* placeholders only (raised to >= 4.5:1, Nov 2026) */
   --sep:rgba(60,60,67,.18);
   --tint:#0066D6;                   /* 5.4:1 on card */
   --tint-soft:rgba(0,102,214,.08);
-  --green:#1E7A34;                  /* 5.4:1 on card */
+  --green:#1A6E2F;                  /* 6.4:1 on card; 5.2:1 for the win badge on the total strip */
   --green-tint:rgba(52,199,89,.14);
   --orange:#B02E00;                 /* 5.8:1 on fill */
   --red:#C8001A;                    /* 5.9:1 on card */
   --red-tint:rgba(215,0,21,.07);
   --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06);
-  --toast:#1D1D1F; --toast-label:#FFFFFF; --toast-tint:#64B5FF;
+  --toast:#1D1D1F; --toast-label:#FFFFFF; --toast-tint:#64B5FF; --seg-on:#FFFFFF;
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI Variable","Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     color-scheme:dark;
-    --bg:#000000; --card:#1C1C1E; --fill:#2C2C2E; --label:#F5F5F7; --label2:#AEAEB2; --label3:rgba(235,235,245,.3);
+    --bg:#000000; --card:#1C1C1E; --fill:#2C2C2E; --label:#F5F5F7; --label2:#AEAEB2; --label3:#8e8e93;
     --sep:rgba(84,84,88,.6); --tint:#409CFF; --tint-soft:rgba(64,156,255,.14); --green:#30D158; --green-tint:rgba(48,209,88,.16);
-    --orange:#FF9F0A; --red:#FF6961; --red-tint:rgba(255,105,97,.12); --shadow:none; --toast:#3A3A3C; --toast-label:#FFFFFF; --toast-tint:#64B5FF;
+    --orange:#FF9F0A; --red:#FF6961; --red-tint:rgba(255,105,97,.12); --shadow:none; --toast:#3A3A3C; --toast-label:#FFFFFF; --toast-tint:#64B5FF; --seg-on:#636366;
   }
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --bg:#000000; --card:#1C1C1E; --fill:#2C2C2E; --label:#F5F5F7; --label2:#AEAEB2; --label3:rgba(235,235,245,.3);
+  --bg:#000000; --card:#1C1C1E; --fill:#2C2C2E; --label:#F5F5F7; --label2:#AEAEB2; --label3:#8e8e93;
   --sep:rgba(84,84,88,.6); --tint:#409CFF; --tint-soft:rgba(64,156,255,.14); --green:#30D158; --green-tint:rgba(48,209,88,.16);
-  --orange:#FF9F0A; --red:#FF6961; --red-tint:rgba(255,105,97,.12); --shadow:none; --toast:#3A3A3C; --toast-label:#FFFFFF; --toast-tint:#64B5FF;
+  --orange:#FF9F0A; --red:#FF6961; --red-tint:rgba(255,105,97,.12); --shadow:none; --toast:#3A3A3C; --toast-label:#FFFFFF; --toast-tint:#64B5FF; --seg-on:#636366;
 }
 @media (prefers-contrast:more){
   :root{--label2:#48484A; --sep:rgba(60,60,67,.4)}
@@ -46,9 +46,26 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{background:var(--bg);color:var(--label);font:17px/1.35 var(--font);-webkit-font-smoothing:antialiased;margin:0;padding-inline:max(16px, env(safe-area-inset-left, 0px));padding-block:40px 96px;letter-spacing:-.01em}
-.wrap{max-width:980px;margin:0 auto;display:grid;gap:24px}
-h1{font-size:clamp(30px,5vw,40px);font-weight:700;letter-spacing:-.025em;margin:0;line-height:1.1}
+body{background:var(--bg);color:var(--label);font:17px/1.35 var(--font);-webkit-font-smoothing:antialiased;margin:0;letter-spacing:-.01em}
+.wrap{max-width:1040px;margin:0 auto;display:grid;gap:22px;padding-inline:max(16px, env(safe-area-inset-left, 0px));padding-block:26px 96px}
+.wrap > *{min-width:0}
+h1{font-size:clamp(28px,4.4vw,36px);font-weight:700;letter-spacing:-.025em;margin:0;line-height:1.1}
+h2{margin:0}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+[tabindex="-1"]:focus{outline:none}
+
+/* ---------- portfolio return link ---------- */
+.pf-return{font:500 13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:8px 16px;background:#faf8f4;border-bottom:1px solid #e4e0d8;color:#6b6862}.pf-return a{color:#1a1a18;text-decoration:underline;text-decoration-color:#d6d1c7;text-underline-offset:3px}.pf-return a:hover{text-decoration-color:#1f5c5d}.pf-return a:focus-visible{outline:2px solid #1f5c5d;outline-offset:2px}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .pf-return{background:#1C1C1E;border-bottom-color:#38383A;color:#AEAEB2}
+  :root:not([data-theme="light"]) .pf-return a{color:#F5F5F7;text-decoration-color:#636366}
+  :root:not([data-theme="light"]) .pf-return a:hover{text-decoration-color:#409CFF}
+  :root:not([data-theme="light"]) .pf-return a:focus-visible{outline-color:#409CFF}
+}
+:root[data-theme="dark"] .pf-return{background:#1C1C1E;border-bottom-color:#38383A;color:#AEAEB2}
+:root[data-theme="dark"] .pf-return a{color:#F5F5F7;text-decoration-color:#636366}
+:root[data-theme="dark"] .pf-return a:hover{text-decoration-color:#409CFF}
+:root[data-theme="dark"] .pf-return a:focus-visible{outline-color:#409CFF}
 p{margin:0}
 .sub{color:var(--label2);font-size:17px;margin-top:6px;max-width:56ch}
 .num{font-variant-numeric:tabular-nums}
@@ -60,8 +77,32 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .err{display:flex;gap:7px;align-items:flex-start;color:var(--red);font-size:13px;line-height:1.35;font-weight:500}
 .err::before{content:"!";flex:none;width:16px;height:16px;margin-top:1px;border-radius:50%;background:var(--red);color:var(--card);font:700 11px/16px var(--font);text-align:center}
 
-/* ---------- hero: recommendation + standings ---------- */
-.hero{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:24px 24px 8px;display:grid;gap:6px}
+/* ---------- decision area: assumptions beside the recommendation ---------- */
+.decide{display:grid;gap:18px;align-items:start}
+@media (min-width:900px){.decide{grid-template-columns:minmax(290px,330px) minmax(0,1fr)}}
+.panel{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:18px 20px 20px;display:grid;gap:14px}
+.panel-h,.sec-h{font-size:13px;line-height:1.4;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--label2)}
+.sec-h.big{font-size:22px;font-weight:700;text-transform:none;letter-spacing:-.015em;color:var(--label)}
+.sec-sub{font-size:15px;color:var(--label2);max-width:70ch;margin-top:4px}
+
+/* ---------- hero: recommendation ---------- */
+.hero{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:22px 24px 22px;display:grid;gap:6px}
+.rankby{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding-bottom:12px;margin:0 -24px 6px;padding-inline:24px;border-bottom:.5px solid var(--sep)}
+.rankby .rb-key{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.rankby .rb-desc{font-size:15px;color:var(--label2)}
+.rankby .rb-for{flex-basis:100%;font-size:13px;color:var(--label2)}
+.change{font-size:14px;color:var(--label);display:flex;gap:7px;align-items:flex-start}
+.change::before{content:"";flex:none;width:8px;height:8px;margin-top:6px;border-radius:50%;background:var(--tint)}
+.trade{margin-top:8px;padding:12px 14px;border-radius:14px;background:var(--fill);display:grid;gap:3px;max-width:70ch}
+.trade .tk{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--label2)}
+.trade .th{font-size:19px;font-weight:700;letter-spacing:-.015em;line-height:1.25}
+.trade .tb{font-size:14px;color:var(--label2)}
+.hero .acts{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:6px;font-size:15px;font-weight:600}
+.hero .acts a,.edit-link{color:var(--tint);text-decoration:none;border-radius:6px}
+.hero .acts a:hover,.edit-link:hover{text-decoration:underline}
+@keyframes ql-ring{0%{box-shadow:0 0 0 3px var(--tint),var(--shadow)}100%{box-shadow:0 0 0 3px transparent,var(--shadow)}}
+.flash{animation:ql-ring 1s ease-out}
+@media (prefers-reduced-motion:reduce){.flash{animation:none}html{scroll-behavior:auto}}
 .hero .kicker{font-size:13px;line-height:1.4;font-weight:600;color:var(--green);text-transform:uppercase;letter-spacing:.04em}
 .hero .kicker svg{vertical-align:-3px;margin-right:6px}
 .hero .kicker.muted{color:var(--label2)}
@@ -74,32 +115,59 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .hero.empty .who{font-size:22px;color:var(--label2);font-weight:600}
 .hero.empty .who.warn{color:var(--label)}
 
-.list-h{margin:14px -24px 0;padding:10px 24px 0;border-top:.5px solid var(--sep);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--label2)}
-.standings{list-style:none;margin:14px -24px 0;padding:0 24px;border-top:.5px solid var(--sep)}
-.list-h + .standings{margin-top:0;border-top:0}
-.standings li{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto;align-items:center;gap:4px 14px;min-height:44px;padding-block:8px;border-top:.5px solid var(--sep);font-size:15px}
-.standings li:first-child{border-top:0}
-.standings .pos{color:var(--label2);font-weight:600;text-align:center}
-.standings li.lead .pos{color:var(--green)}
-.standings .nm{display:flex;align-items:baseline;min-width:0}
-.standings .nm button{all:unset;cursor:pointer;border-radius:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.standings .nm button:hover{color:var(--tint)}
-.standings .nm button:focus-visible{outline:3px solid var(--tint);outline-offset:2px}
-.standings .ex{flex:none;font-size:12px;font-weight:600;color:var(--orange);margin-left:6px}
-.standings .d{color:var(--label2);text-align:right;white-space:nowrap}
-.standings .amt{text-align:right;font-weight:600;min-width:92px}
-.standings li.lead .d{color:var(--green);font-weight:600}
-.standings.out li{grid-template-columns:22px minmax(0,1fr) auto}
-.standings.out .d{white-space:normal;text-align:right}
-@media (max-width:560px){
-  .standings li,.standings.out li{grid-template-columns:22px minmax(0,1fr) auto}
-  .standings .d,.standings.out .d{grid-column:2 / 4;grid-row:2;text-align:left;font-size:13px;margin-top:-2px;white-space:normal}
+/* ---------- comparison table (stacked rows on narrow screens) ---------- */
+.cmp{display:grid;gap:10px}
+.cmp-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px}
+.tbl{background:var(--card);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.qt{width:100%;border-collapse:collapse;font-size:15px}
+.qt caption{caption-side:top;text-align:left;padding:14px 18px 12px;font-size:14px;color:var(--label2)}
+.qt caption b{color:var(--label);font-weight:600}
+.qt th,.qt td{padding:12px 14px;text-align:left;vertical-align:top;border-top:.5px solid var(--sep);font-weight:400}
+.qt thead th{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--label2);padding-block:9px;white-space:nowrap}
+.qt thead th.key{color:var(--label)}
+.qt thead .kmark{display:block;font-size:11px;letter-spacing:.03em;font-weight:600;color:var(--tint);text-transform:none}
+.qt td:first-child,.qt th:first-child{padding-left:18px}
+.qt td:last-child,.qt th:last-child{padding-right:18px}
+.qt .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.qt .key{background:var(--tint-soft)}
+.qt td.key .v{font-weight:700}
+.qt .rk{width:52px;font-weight:600;color:var(--label2);font-variant-numeric:tabular-nums}
+.qt tr.lead .rk{color:var(--green);box-shadow:inset 3px 0 0 var(--green)}
+.qt .v{display:block}
+.qt .sm{display:block;font-size:12.5px;color:var(--label2);margin-top:2px;white-space:normal}
+.qt .cl{display:none}
+.qt th[scope="row"]{min-width:0}
+.qt .nm{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.qt .nm button{all:unset;cursor:pointer;border-radius:6px;font-weight:600;overflow-wrap:anywhere}
+.qt .nm button:hover{color:var(--tint);text-decoration:underline}
+.qt .nm button:focus-visible{outline:3px solid var(--tint);outline-offset:2px}
+.qt .ex{flex:none;font-size:12px;font-weight:600;color:var(--orange)}
+.qt .why{display:block;font-size:13px;color:var(--label);margin-top:4px;max-width:46ch}
+.qt .why b{font-weight:600}
+.qt tr.out .rk,.qt tr.out .v{color:var(--label2)}
+.qt .badge{margin-top:5px}
+@media (max-width:640px){
+  .qt,.qt tbody,.qt tr,.qt th,.qt td,.qt caption{display:block}
+  .qt thead{display:block;position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .qt tbody tr{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1fr);gap:10px 12px;padding:14px 16px;border-top:.5px solid var(--sep)}
+  .qt tbody th,.qt tbody td,.qt tbody td.key{border:0;padding:0!important;background:none}
+  .qt td.rk{grid-column:1;grid-row:1;width:auto;font-size:17px}
+  .qt tr.lead .rk{box-shadow:none}
+  .qt tbody th[scope="row"]{grid-column:2 / 4;grid-row:1}
+  .qt .c-total,.qt .c-terms{grid-column:2}
+  .qt .c-days,.qt .c-score{grid-column:3}
+  .qt .n{text-align:left;white-space:normal}
+  .qt .cl{display:block;font-size:12px;color:var(--label2);margin-bottom:1px}
+  .qt td.key .cl{color:var(--label);font-weight:600}
+  .qt td.key .v{text-decoration:underline;text-decoration-color:var(--tint);text-decoration-thickness:2px;text-underline-offset:4px}
 }
 
 /* ---------- order controls ---------- */
-.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px 28px;align-items:start}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px 28px;align-items:start}
 .ctl{display:grid;gap:6px;align-content:start}
 .field{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font-size:17px;color:var(--label2)}
+.field.stack{display:grid;gap:6px;font-size:15px;font-weight:600;color:var(--label)}
+.field.stack .seg{display:grid;width:100%}
 .box{width:112px;min-height:40px;background:var(--card);border:0;border-radius:10px;padding:8px 12px;text-align:right;color:var(--label);font-weight:600;box-shadow:inset 0 0 0 1px var(--sep);font-variant-numeric:tabular-nums}
 .box.sm{width:72px}
 .box:focus{outline:none;box-shadow:inset 0 0 0 2px var(--tint)}
@@ -108,7 +176,7 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--fill);border-radius:10px;padding:2px;box-shadow:inset 0 0 0 1px var(--sep);max-width:100%}
 .seg button{border:0;background:none;min-height:36px;padding:0 16px;font-size:15px;font-weight:500;border-radius:8px;cursor:pointer;white-space:nowrap;color:var(--label)}
 .seg button:hover:not([aria-pressed="true"]){background:color-mix(in srgb,var(--card) 50%,transparent)}
-.seg button[aria-pressed="true"]{background:var(--card);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+.seg button[aria-pressed="true"]{background:var(--seg-on);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
 .ctl .help{font-size:13px;color:var(--label2);max-width:46ch}
 @media (max-width:560px){.seg{flex:1 1 100%}.seg button{padding:0 8px}}
 @media (pointer:coarse){.seg button{min-height:44px}}
@@ -167,6 +235,8 @@ input::placeholder{color:var(--label3)}
 .add .plus{width:44px;height:44px;border-radius:50%;background:var(--tint-soft);display:grid;place-items:center}
 .add:hover .plus{background:var(--tint);color:var(--card)}
 
+.edit{display:grid;gap:14px;scroll-margin-top:16px}
+.cmp{scroll-margin-top:16px}
 .foot{font-size:13px;color:var(--label2);max-width:74ch;line-height:1.5;display:grid;gap:8px}
 .foot h2{font-size:13px;font-weight:600;color:var(--label);margin:0}
 .foot ul{margin:0;padding-left:18px;display:grid;gap:4px}
@@ -182,6 +252,7 @@ input::placeholder{color:var(--label3)}
 </style>
 </head>
 <body>
+<nav class="pf-return" aria-label="Portfolio"><a href="/builds/quote-ledger/">&larr; Back to the write-up</a><span aria-hidden="true"> &middot; </span><a href="/builds/">All AI builds</a></nav>
 
 <div class="wrap">
   <header>
@@ -191,16 +262,22 @@ input::placeholder{color:var(--label3)}
 
   <div class="notice" id="load-note" hidden><span id="load-note-text"></span><button type="button" class="textbtn" id="load-note-close">Dismiss</button></div>
 
-  <section class="hero" id="hero" aria-labelledby="hero-title"></section>
-  <p class="sr-only" id="live" aria-live="polite"></p>
+  <div class="note" id="note" hidden>
+    <span class="pill">Fictional examples</span>
+    <span id="note-text"></span>
+    <button type="button" class="textbtn" id="clear">Remove examples</button>
+  </div>
 
-  <div class="controls" role="group" aria-label="Order details">
+  <div class="decide">
+  <section class="panel" id="assumptions" aria-labelledby="assume-h">
+  <h2 class="panel-h" id="assume-h">Your assumptions</h2>
+  <div class="controls">
     <div class="ctl">
       <label class="field" for="need">I need <input class="box" id="need" type="text" inputmode="numeric" autocomplete="off" aria-describedby="err-need"> <span id="unit-word">units</span></label>
       <p class="err" id="err-need" hidden></p>
     </div>
     <div class="ctl">
-      <div class="field"><span id="prio-label">Optimize for</span>
+      <div class="field stack"><span id="prio-label">Optimize for</span>
         <div class="seg" role="group" aria-labelledby="prio-label" id="prio">
           <button type="button" data-p="cost">Cost</button>
           <button type="button" data-p="balanced">Balance</button>
@@ -215,7 +292,7 @@ input::placeholder{color:var(--label3)}
       <p class="err" id="err-needed-within" hidden></p>
     </div>
     <div class="ctl">
-      <div class="field"><span id="pay-label">Payment</span>
+      <div class="field stack"><span id="pay-label">Payment</span>
         <div class="seg" role="group" aria-labelledby="pay-label" id="pay">
           <button type="button" data-pay="normal">Normal terms</button>
           <button type="button" data-pay="early">Pay early</button>
@@ -226,14 +303,27 @@ input::placeholder{color:var(--label3)}
       <p class="err" id="err-pay-within" hidden></p>
     </div>
   </div>
+  </section>
 
-  <div class="note" id="note" hidden>
-    <span class="pill">Fictional examples</span>
-    <span id="note-text"></span>
-    <button type="button" class="textbtn" id="clear">Remove examples</button>
+  <section class="hero" id="hero" aria-labelledby="hero-title"></section>
   </div>
+  <p class="sr-only" id="live" aria-live="polite"></p>
 
-  <div class="grid" id="grid"></div>
+  <section class="cmp" id="cmp" aria-labelledby="cmp-h" tabindex="-1" hidden>
+    <div class="cmp-head">
+      <h2 class="sec-h big" id="cmp-h">Compare quotes</h2>
+      <a class="edit-link" href="#edit-quotes">Edit quotes &darr;</a>
+    </div>
+    <div class="tbl" id="cmp-table"></div>
+  </section>
+
+  <section class="edit" id="edit-quotes" aria-labelledby="edit-h" tabindex="-1">
+    <div>
+      <h2 class="sec-h big" id="edit-h">Edit quotes</h2>
+      <p class="sec-sub">Change any field and the recommendation and comparison update as you type. A field with a problem shows a message, and its quote is marked incomplete until it's fixed.</p>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
 
   <section class="foot" aria-labelledby="foot-h">
     <h2 id="foot-h">What this comparison covers</h2>
@@ -555,13 +645,49 @@ var QL = (function(){
 
   function setErr(el, msg){ el.textContent = msg || ""; el.hidden = !msg; }
 
+  /* ---------- assumptions, ranking basis and trade-off (all from QL.compare output) ---------- */
+  const PNAME = {cost:"Cost", balanced:"Balance", speed:"Speed"};
+  const weightsText = () => `${Math.round(QL.WEIGHTS.cost * 100)}% cost, ${Math.round(QL.WEIGHTS.speed * 100)}% speed`;
+  const PDESC = p => p === "cost" ? "Lowest eligible total wins" : p === "speed" ? "Shortest eligible delivery wins" : weightsText();
+  const daysShort = d => d === 0 ? "same day" : plural(d, "day");
+  function rankByLine(R){
+    const o = R.order, p = o.priority;
+    const parts = [`${int(o.qty)} ${esc(S.unit || "units")}`,
+      o.deadline == null ? "any delivery time" : `needed within ${plural(o.deadline, "day")}`,
+      o.payPlan === "early" ? `paying early, within ${plural(o.payDay, "day")} of the invoice` : "normal payment terms"];
+    return `<p class="rankby" id="rankby"><span class="rb-key">Ranking by ${PNAME[p]}</span><span class="rb-desc">${PDESC(p)}</span><span class="rb-for">For ${parts.join(" · ")}</span></p>`
+      + (changeNote ? `<p class="change">${esc(changeNote)}</p>` : "");
+  }
+  // The recommendation's trade-off against the lowest total (or, when it is the lowest total, against the fastest quote).
+  // Returns null whenever the numbers don't show a genuine cost-for-speed trade.
+  function tradeoff(R){
+    if (R.outcome !== "ranked") return null;
+    const a = R.winner, c = R.cheapest, f = R.fastest;
+    if (a !== c){
+      const more = a.totals.used - c.totals.used, sooner = c.days - a.days;
+      if (more > 0 && sooner > 0) return {
+        head: `${money(more)} more for delivery ${plural(sooner, "day")} sooner`,
+        body: `${a.name} costs ${money(a.totals.used)} and delivers in ${daysShort(a.days)}. The lowest total, ${c.name}, costs ${money(c.totals.used)} but takes ${daysShort(c.days)}.`};
+      return null;
+    }
+    if (a !== f){
+      const saved = f.totals.used - a.totals.used, later = a.days - f.days;
+      if (saved > 0 && later > 0) return {
+        head: `${money(saved)} saved for delivery ${plural(later, "day")} later`,
+        body: `${a.name} costs ${money(a.totals.used)} and delivers in ${daysShort(a.days)}. The fastest, ${f.name}, delivers in ${daysShort(f.days)} but costs ${money(f.totals.used)}.`};
+      return null;
+    }
+    return {head: "No trade-off", body: `${a.name} has both the lowest eligible total and the fastest delivery.`};
+  }
+
   /* ---------- hero ---------- */
   function renderHero(R){
     const H = $("hero"), o = R.order, unit = esc(S.unit || "units");
+    const ctx = (R.outcome === "need" || R.outcome === "order") ? "" : rankByLine(R);
     const empty = (title, body, warn) => {
       H.className = "hero empty";
-      H.innerHTML = `<div class="kicker muted">No recommendation yet</div>
-        <div class="who${warn ? " warn" : ""}" id="hero-title">${title}</div>${body ? `<p class="reason">${body}</p>` : ""}${notRankedList(R)}`;
+      H.innerHTML = `${ctx}<div class="kicker muted">No recommendation yet</div>
+        <div class="who${warn ? " warn" : ""}" id="hero-title">${title}</div>${body ? `<p class="reason">${body}</p>` : ""}`;
     };
     if (R.outcome === "need") return empty(esc(o.errors.need), "Totals and the ranking need a quantity that's a whole number, 1 or more.", true);
     if (R.outcome === "order") return empty("Fix the highlighted order details.", esc(o.errors.neededWithin || o.errors.payWithin), true);
@@ -584,11 +710,11 @@ var QL = (function(){
     if (R.outcome === "single"){
       const q = R.ranked[0];
       H.className = "hero";
-      H.innerHTML = `<div class="kicker muted">Only one eligible quote${q.example ? ' <span class="tag">· Fictional example</span>' : ""}</div>
+      H.innerHTML = `${ctx}<div class="kicker muted">Only one eligible quote${q.example ? ' <span class="tag">· Fictional example</span>' : ""}</div>
         <div class="who" id="hero-title">${esc(q.name)}</div>
         <div class="fact num">${money(q.totals.used)} for ${int(o.qty)} ${unit} · ${deliveryText(q.days)} · ${esc(termsOf(q))}</div>
         <p class="reason">A single quote can't show whether it's the best available. Add at least one more complete quote to compare.</p>
-        <p class="basis">${basis}</p>${notRankedList(R)}`;
+        <p class="basis">${basis}</p>${heroActs}`;
       return;
     }
 
@@ -610,29 +736,59 @@ var QL = (function(){
       reason += ` Tied with ${esc(R.tie.with.name)} on ${tieWords[R.tie.on]}; ${esc(a.name)} is listed first because ${tieBecause[R.tie.brokenBy]}.`;
     }
 
+    const t = tradeoff(R);
     H.className = "hero";
-    H.innerHTML = `<div class="kicker">${CHECK} Best match for your priorities${a.example ? ' <span class="tag">· Fictional example</span>' : ""}</div>
+    H.innerHTML = `${ctx}<div class="kicker">${CHECK} Best match for your priorities${a.example ? ' <span class="tag">· Fictional example</span>' : ""}</div>
       <div class="who" id="hero-title">${esc(a.name)}</div>
       <div class="fact num">${money(a.totals.used)} for ${int(o.qty)} ${unit} · ${deliveryText(a.days)} · ${esc(termsOf(a))}</div>
+      ${t ? `<div class="trade" id="tradeoff"><p class="tk">The trade-off</p><p class="th num">${esc(t.head)}</p><p class="tb">${esc(t.body)}</p></div>` : ""}
       <p class="reason">${reason}</p>
-      <p class="basis">${basis}</p>
-      <p class="list-h">Eligible quotes, ranked by ${p === "cost" ? "total" : p === "speed" ? "delivery time" : "balance score"}</p>
-      <ol class="standings" aria-label="Eligible quotes, ranked">${R.ranked.map((q, k) => `
-        <li class="${k ? "" : "lead"}">
-          <span class="pos num" aria-hidden="true">${k + 1}</span>
-          <span class="nm"><button type="button" data-go="${esc(q.id)}" title="${esc(q.name)}" aria-label="Rank ${k + 1}: ${esc(q.name)}${q.example ? ", fictional example" : ""}. Go to quote">${esc(q.name)}</button>${exTag(q)}</span>
-          <span class="d num">${p === "balanced" ? `Score ${q.scores.balance.toFixed(1)} · ` : ""}${q.days === 0 ? "Same day" : plural(q.days, "day")} · ${esc(termsOf(q))}</span>
-          <span class="amt num">${money(q.totals.used)}</span>
-        </li>`).join("")}</ol>${notRankedList(R)}`;
+      <p class="basis">${basis}</p>${heroActs}`;
   }
+  const heroActs = `<p class="acts"><a href="#cmp">Compare all quotes &darr;</a><a href="#edit-quotes">Edit quotes &darr;</a></p>`;
 
-  function notRankedList(R){
-    const out = R.notRanked;
-    if (!out.length || R.outcome === "need") return "";
-    return `<p class="list-h">Not ranked</p><ul class="standings out" aria-label="Quotes not ranked">${out.map(q => `
-      <li><span class="pos" aria-hidden="true">–</span>
-        <span class="nm"><button type="button" data-go="${esc(q.id)}" title="${esc(q.name)}" aria-label="${esc(q.name)}: ${esc(q.reason)} Go to quote">${esc(q.name)}</button>${exTag(q)}</span>
-        <span class="d">${esc(q.reason)}</span></li>`).join("")}</ul>`;
+  /* ---------- comparison table ---------- */
+  function renderTable(R){
+    const rows = R.ranked.concat(R.notRanked);
+    const show = rows.length > 0 && R.outcome !== "need" && R.outcome !== "order";
+    $("cmp").hidden = !show;
+    if (!show){ $("cmp-table").innerHTML = ""; return; }
+    const o = R.order, p = o.priority, sk = p === "balanced" ? "balance" : p;
+    const key = p === "cost" ? "total" : p === "speed" ? "days" : "score";
+    const scoreName = {cost:"Cost score", speed:"Speed score", balance:"Balance score"}[sk];
+    const by = p === "cost" ? "lowest total" : p === "speed" ? "shortest delivery" : `balance score (${weightsText()})`;
+    const NA = '<span aria-hidden="true">–</span><span class="sr-only">Not available</span>';
+    const kc = k => k === key ? " key" : "";
+    const sortAttr = k => k !== key ? "" : ` aria-sort="${k === "score" ? "descending" : "ascending"}"`;
+    const head = (k, label, cls) => `<th scope="col" role="columnheader" class="${cls || ""}${kc(k)}"${sortAttr(k)}>${label}${k === key ? '<span class="kmark">Ranks by</span>' : ""}</th>`;
+    const cell = (k, cls, label, inner) => `<td role="cell" class="${cls}${kc(k)}"><span class="cl" aria-hidden="true">${label}${k === key ? " · ranks by" : ""}</span>${inner}</td>`;
+    const outN = R.notRanked.length;
+    const cap = R.ranked.length
+      ? `<b>${R.ranked.length === 1 ? "One eligible quote" : `${R.ranked.length} eligible quotes, ranked by ${by}`}.</b> Totals for ${int(o.qty)} ${esc(S.unit || "units")}${o.payPlan === "early" ? ", with early-payment discounts where you qualify" : ", normal payment terms"}.${outN ? ` ${plural(outN, "quote")} not ranked, listed last with the reason.` : ""}`
+      : `<b>No eligible quotes.</b> Each quote below shows why it isn't ranked.`;
+    const body = rows.map(q => {
+      const pos = R.ranked.indexOf(q), ranked = pos >= 0, lead = ranked && pos === 0 && R.outcome === "ranked";
+      const tt = q.totals;
+      const name = `<span class="nm"><button type="button" data-go="${esc(q.id)}" aria-label="${esc(q.name)}${q.example ? ", fictional example" : ""}. Edit this quote">${esc(q.name)}</button>${exTag(q)}</span>`;
+      const status = lead ? `<span class="badge win">${CHECK} Best match</span>`
+        : ranked ? "" : `<span class="why"><b>Not ranked.</b> ${esc(q.reason)}</span>`;
+      const total = tt ? `<span class="v">${money(tt.used)}</span>${tt.basis === "early" ? `<span class="sm">with ${money(tt.discount)} early-payment discount</span>` : ""}` : NA;
+      const days = q.days != null ? `<span class="v">${q.days === 0 ? "Same day" : plural(q.days, "day")}</span>` : NA;
+      const terms = q.terms ? `<span class="v">${esc(q.terms.label)}</span>` : (q.errors.terms ? NA : `<span class="v">Not entered</span>`);
+      const score = ranked && q.scores ? `<span class="v">${q.scores[sk].toFixed(1)}</span>` : NA;
+      return `<tr role="row" class="${lead ? "lead" : ranked ? "" : "out"}">
+        <td role="cell" class="rk">${ranked ? `<span class="sr-only">Rank </span>${pos + 1}` : `<span aria-hidden="true">–</span><span class="sr-only">Not ranked</span>`}</td>
+        <th scope="row" role="rowheader">${name}${status}</th>
+        ${cell("total", "n c-total", "Total", total)}
+        ${cell("days", "n c-days", "Delivery", days)}
+        ${cell("terms", "c-terms", "Terms", terms)}
+        ${cell("score", "n c-score", scoreName, score)}
+      </tr>`;
+    }).join("");
+    $("cmp-table").innerHTML = `<table class="qt" role="table" aria-describedby="rankby">
+      <caption>${cap}</caption>
+      <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader" class="rk-h">Rank</th><th scope="col" role="columnheader">Supplier</th>${head("total", "Total cost", "n")}${head("days", "Delivery", "n")}${head("terms", "Payment terms")}${head("score", scoreName, "n")}</tr></thead>
+      <tbody role="rowgroup">${body}</tbody></table>`;
   }
 
   /* ---------- cards ---------- */
@@ -717,16 +873,18 @@ var QL = (function(){
   }
 
   let lastLive = "";
+  let changeNote = "";   // set only for the render right after a priority switch; cleared by the next change
   function update(){
     const R = QL.compare(S), o = R.order;
     renderHero(R);
+    renderTable(R);
 
     $("unit-word").textContent = S.unit || "units";
     document.querySelectorAll("#prio button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.p === o.priority)));
     document.querySelectorAll("#pay button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.pay === o.payPlan)));
     $("prio-help").textContent = o.priority === "cost" ? "Lowest eligible total wins."
       : o.priority === "speed" ? "Shortest eligible delivery wins, including same-day (0 days)."
-      : "60% cost, 40% delivery speed. See “What this comparison covers” below.";
+      : `${weightsText()}. See “What this comparison covers” below.`;
     $("pay-within-wrap").hidden = o.payPlan !== "early";
     $("pay-help").textContent = o.payPlan === "early"
       ? "A discount applies only if you pay on or before the supplier's discount deadline."
@@ -743,7 +901,7 @@ var QL = (function(){
 
     R.quotes.forEach(q => renderCard(q, R));
 
-    const live = R.outcome === "ranked" ? `Best match for your priorities: ${R.winner.name}, ${money(R.winner.totals.used)}.`
+    const live = R.outcome === "ranked" ? `Ranking by ${PNAME[o.priority]}. Best match: ${R.winner.name}, ${money(R.winner.totals.used)}.`
       : R.outcome === "single" ? `Only one eligible quote: ${R.ranked[0].name}.`
       : ($("hero-title") || {}).textContent || "";
     if (live !== lastLive){ $("live").textContent = live; lastLive = live; }
@@ -789,7 +947,22 @@ var QL = (function(){
   });
   document.addEventListener("click", e => {
     const p = e.target.closest("[data-p]"), pay = e.target.closest("[data-pay]"), rm = e.target.closest("[data-rm]"), go = e.target.closest("[data-go]");
-    if (p){ S.priority = p.dataset.p; update(); }
+    if (p){
+      const prev = QL.compare(S), from = prev.order.priority, to = p.dataset.p;
+      S.priority = to;
+      if (from !== to){
+        const next = QL.compare(S), w0 = prev.ranked[0], w1 = next.ranked[0];
+        if (w0 && w1 && (prev.outcome === "ranked") && (next.outcome === "ranked"))
+          changeNote = w0.id === w1.id
+            ? `Switching from ${PNAME[from]} to ${PNAME[to]} kept ${w1.name} as the best match.`
+            : `Switching from ${PNAME[from]} to ${PNAME[to]} changed the best match from ${w0.name} to ${w1.name}.`;
+      }
+      update(); changeNote = "";
+      if (from !== to) for (const el of [$("hero"), $("cmp").querySelector(".tbl")]){
+        if (!el) continue;
+        el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+      }
+    }
     else if (pay){ S.payPlan = pay.dataset.pay; update(); if (S.payPlan === "early") $("pay-within").focus(); }
     else if (go){
       const c = $("card-" + go.dataset.go);

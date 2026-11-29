@@ -15,6 +15,7 @@ const eslintConfig = defineConfig([
     // Class-build artifacts hosted as-is (public/demos) and raw local sources (gitignored).
     "public/demos/**",
     "portfolio-sources/**",
+    "demo-src/**",
   ]),
 ]);
 
