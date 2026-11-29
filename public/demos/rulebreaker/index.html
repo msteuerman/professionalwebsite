@@ -172,7 +172,7 @@ button:disabled{cursor:default;opacity:.4}
 .btn.next{width:100%;background:var(--ink);color:var(--bg)}
 
 /* overlays */
-.overlay{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;overflow-x:hidden;
+.overlay{position:fixed;inset:var(--barH,0px) 0 0 0;z-index:20;background:var(--bg);overflow-y:auto;overflow-x:hidden;
   background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
 .sheet{max-width:520px;margin:0 auto;min-height:100%;padding:calc(28px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
 .intro .sheet{justify-content:center;gap:26px}
@@ -234,9 +234,12 @@ button:disabled{cursor:default;opacity:.4}
 }
 @keyframes fadeStamp{0%,100%{opacity:0}10%,80%{opacity:1}}
 @keyframes fadeChip{0%,100%{opacity:0}10%,75%{opacity:1}}
+/* portfolio bar: the website chrome shared by every class demo (kept exactly as the site has it) */
+.pf-return{font:500 13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:8px 16px;background:#faf8f4;border-bottom:1px solid #e4e0d8;color:#6b6862}.pf-return a{color:#1a1a18;text-decoration:underline;text-decoration-color:#d6d1c7;text-underline-offset:3px}.pf-return a:hover{text-decoration-color:#1f5c5d}.pf-return a:focus-visible{outline:2px solid #1f5c5d;outline-offset:2px}
 </style>
 </head>
 <body>
+<nav class="pf-return" aria-label="Portfolio"><a href="/builds/#bonus-builds">&larr; Back to AI builds</a><span aria-hidden="true"> &middot; </span><a href="/">Matthew Steuerman</a></nav>
 <div id="app">
   <header class="top">
     <span class="logo" aria-label="Rulebreaker">Rule<b>breaker</b></span>
@@ -1097,13 +1100,24 @@ function practice() {
 }
 
 /* ---------- viewport (keep dock above the keyboard) ---------- */
+/* the website's portfolio bar sits above the game in normal flow; the game gets the space below it.
+   Inside the claude.ai launcher (a frame) the bar is hidden, and while the phone keyboard is up it
+   gives its room back so the board and the input keep theirs. */
+var pfBar = document.querySelector(".pf-return"), framed = true;
+try { framed = window.top !== window; } catch (e) { framed = true; }
 function fit() {
   var vv = window.visualViewport, h = vv ? vv.height : window.innerHeight;
-  document.documentElement.style.setProperty("--appH", Math.round(h) + "px");
-  el.app.style.top = (vv ? Math.max(0, vv.offsetTop) : 0) + "px";
+  var kb = document.activeElement === el.inp && h < window.innerHeight * 0.8;
+  if (pfBar) pfBar.hidden = framed || kb;
+  var bh = pfBar && !pfBar.hidden ? pfBar.offsetHeight : 0;
+  document.documentElement.style.setProperty("--barH", bh + "px");
+  document.documentElement.style.setProperty("--appH", Math.round(h - bh) + "px");
+  el.app.style.top = ((vv ? Math.max(0, vv.offsetTop) : 0) + bh) + "px";
 }
 if (window.visualViewport) { window.visualViewport.addEventListener("resize", fit); window.visualViewport.addEventListener("scroll", fit); }
 window.addEventListener("resize", fit);
+el.inp.addEventListener("focus", function () { setTimeout(fit, 60); });
+el.inp.addEventListener("blur", function () { setTimeout(fit, 60); });
 fit();
 
 /* ---------- events ---------- */
