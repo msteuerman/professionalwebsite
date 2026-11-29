@@ -107,7 +107,7 @@ export const builds: Build[] = [
         note: "read-only browser preview of the class submission, opening on the tracker sheet",
       },
       {
-        label: "September class submission (.xlsx)",
+        label: "September 10 submission (.xlsx)",
         href: "/demos/backpack-tracker/backpack-tracker-class-submission.xlsx",
         note: "editable, archived exactly as submitted on Sept. 10 (33 KB)",
         download: true,
@@ -184,7 +184,7 @@ Tuesday status
       "A 4×4 territory game against the computer. Each turn you either Charge (+2 energy, up to 6) or Claim an empty square, which costs 1 energy plus 1 for each neighboring square your opponent owns. Each side gets 12 turns; you score a point per square and a point per adjacent pair. The rules engine hands the computer its list of legal moves and it picks one at random, so it can’t cheat, and a move log explains every move.",
     links: [
       { label: "Play the game", href: "/demos/charge-and-claim/", note: "runs in the browser, no install" },
-      { label: "Run the 37 tests", href: "/demos/charge-and-claim/tests/" },
+      { label: "Run the 39 tests", href: "/demos/charge-and-claim/tests/", note: "the original 37, plus 2 for the one-point wording fix" },
     ],
     image: {
       src: "/img/builds/charge-and-claim.webp",
@@ -206,13 +206,14 @@ Tuesday status
 }`,
     },
     broke: {
-      lead: "The rules held up: I wrote the 37 tests from the rule sheet before building the interface, and all of them passed on the first run. The bug was in the interface. The move log read “Computer claimed B1 for 2 energy (1 base + 1 for a neighboring your square).” A sentence template had dropped “your” into a slot written for “computer.”",
+      lead: "The rules held up. I wrote 37 tests from the rule sheet before building the interface. All 37 passed on the first run. The bug was in the interface. The move log read “Computer claimed B1 for 2 energy (1 base + 1 for a neighboring your square).” A sentence template had dropped “your” into a slot written for “computer.”",
     },
     revision: {
       lead: "Rewrote the phrase builder so each player gets its own wording, with correct plurals, then replayed a game to confirm. The log now reads “…for being next to 1 of your squares.”",
     },
     testing: [
       "37 automated tests, run in Node and in the browser. Several play 300 to 2,000 random games to check that no impossible state ever appears.",
+      "For this portfolio I fixed a one-point move that read “+1 points” and added 2 wording tests, so the suite now has 39.",
       "A full game played by hand in Chrome, including restarting during the computer’s turn.",
       "Layout checked at 375 px wide.",
     ],
@@ -224,7 +225,7 @@ Tuesday status
       "A 343 ml, 95 mm mug generated entirely from editable code, with modeled manufacturing checks and STL export.",
     thumb: {
       src: "/img/builds/cards/mug-workbench.webp",
-      alt: "The rendered ceramic mug on a dark stage, with its 343 ml capacity, 102.3 × 82.0 × 95.0 mm dimensions and the modeled check “Manufacturable as drawn” over the viewport.",
+      alt: "The rendered ceramic mug on a dark stage, with its 343 ml capacity, 102.3 × 82.0 × 95.0 mm dimensions and the status “Passes modeled checks” over the viewport.",
       width: 960,
       height: 600,
     },
@@ -233,14 +234,14 @@ Tuesday status
     dateLabel: "Sept. 17, 2026",
     assignment: "Explore an editable, code-generated physical-product model.",
     summary:
-      "A ceramic mug generated entirely from code, with live sliders, manufacturing checks and STL export.",
+      "A ceramic mug generated entirely from code, with live sliders, modeled manufacturing checks and STL export.",
     stack: ["JavaScript", "Three.js", "STL export"],
     built:
-      "A JavaScript build() function spins a 2D profile into the body of a mug and adds a half-torus handle. Eight sliders (height, diameter, wall, base, taper, handle opening, handle thickness and glaze) are declared in the code itself, so adding a line adds a slider. The page calculates capacity, clay volume and fired weight, runs manufacturing checks such as “walls under 3 mm chip easily,” and exports an STL file for 3D printing.",
+      "A JavaScript build() function spins a 2D profile into the body of a mug and adds a half-torus handle. Seven dimension sliders and a glaze color picker are declared in the code itself, so adding a line adds a control. The page calculates capacity, clay volume and fired weight from the model, runs modeled manufacturing checks such as “walls under 3 mm chip easily,” and exports an STL file for 3D printing.",
     links: [{ label: "Open the mug workbench", href: "/demos/mug-workbench/", note: "drag the sliders or edit the code and press Run" }],
     image: {
       src: "/img/builds/mug-workbench.webp",
-      alt: "The rendered ceramic mug on a dark stage, with its 343 ml capacity, 102.3 × 82.0 × 95.0 mm dimensions and the modeled check “Manufacturable as drawn” over the viewport.",
+      alt: "The rendered ceramic mug on a dark stage, with its 343 ml capacity, 102.3 × 82.0 × 95.0 mm dimensions and the status “Passes modeled checks” over the viewport.",
       width: 1600,
       height: 1000,
     },
@@ -265,21 +266,21 @@ return g;`,
         "Fixing it, I made a real mistake: I pasted the line after the function’s closing brace. That is a syntax error (“Unexpected token ‘return’”), and it stopped the whole program from loading, not just the model.",
     },
     revision: {
-      lead: "Moved return g; back inside build() as its last line. The model rebuilt and the checks returned to “Manufacturable as drawn.” The lesson: a missing return fails quietly, while a syntax error takes down everything.",
+      lead: "Moved return g; back inside build() as its last line. The model rebuilt and the checks returned to “Manufacturable as drawn” (the status the page showed then; it now reads “Passes modeled checks”). The lesson: a missing return fails quietly, while a syntax error takes down everything.",
     },
     testing: [
       "Both errors logged with their timestamps and parameters, then a re-run with every check passing.",
-      "Checked before submission: all eight sliders work, the model builds and the console is clean.",
+      "Checked before submission: all eight controls work, the model builds and the console is clean.",
     ],
   },
   {
     slug: "quote-ledger",
     cta: "Compare quotes",
     result:
-      "Version 3 passes 73 calculation tests, after a second AI's review caught a discount being applied that nobody had earned.",
+      "Version 3 passed 73 calculation tests, after a second AI's review caught a discount being applied that nobody had earned.",
     thumb: {
       src: "/img/builds/cards/quote-ledger.webp",
-      alt: "Quote Ledger ranking fictional quotes by Balance: Brightfield Wholesale is the best match for 20,000 cups, and the trade-off box reads $365.00 more for delivery 16 days sooner.",
+      alt: "Quote Ledger ranking fictional quotes by Balance: Brightfield Wholesale is the best match for 20,000 cups, and the trade-off box reads: Brightfield costs $365 more than Keystone and delivers 16 days sooner.",
       width: 960,
       height: 600,
     },
@@ -289,14 +290,14 @@ return g;`,
     assignment:
       "Build a tool that compares prices and terms from different suppliers to help a business choose the best deal.",
     summary:
-      "A supplier-quote comparison tool. A second AI’s review found the math was wrong behind a clean interface.",
+      "Helps a business choose which supplier to order from, weighing total cost against delivery time, with payment terms and deadlines factored in.",
     stack: ["HTML", "JavaScript", "Node tests"],
     built:
-      "A single-file tool that compares supplier quotes on unit price, shipping, payment terms and delivery time, then ranks them by Cost, Speed or a 60/40 Balance. Early-payment discounts apply only if you choose to pay early, an optional “needed within” deadline filters the field, and the result is phrased as the best match for your priorities, not the best deal. The four suppliers are fictional and labeled as examples.",
+      "A single-file tool that compares supplier quotes on unit price, shipping, payment terms and delivery time, then ranks them by Cost, Speed or a 60/40 Balance. Early-payment discounts apply only if you choose to pay early, an optional “needed within” deadline filters the field, and the result is phrased as the best match for your priorities, not the best deal, with the trade-off stated once. The four suppliers are fictional and labeled as examples.",
     links: [{ label: "Open Quote Ledger", href: "/demos/quote-ledger/", note: "fictional sample quotes preloaded" }],
     image: {
       src: "/img/builds/quote-ledger.webp",
-      alt: "Quote Ledger ranking fictional quotes by Balance: Brightfield Wholesale is the best match for 20,000 cups, and the trade-off box reads $365.00 more for delivery 16 days sooner.",
+      alt: "Quote Ledger ranking fictional quotes by Balance: Brightfield Wholesale is the best match for 20,000 cups, and the trade-off box reads: Brightfield costs $365 more than Keystone and delivers 16 days sooner.",
       width: 1600,
       height: 1000,
     },
@@ -314,7 +315,7 @@ return g;`,
       lead: "Version 3 validates every input with an inline error on the field that’s wrong, leaves incomplete quotes out of the ranking, parses payment terms properly and makes the discount conditional. Browser testing then turned up eight more defects, all fixed, including an Undo button that couldn’t be reached by keyboard.",
     },
     testing: [
-      "73 automated calculation tests, run against the code inside the HTML file itself.",
+      "73 automated calculation tests at submission, run against the code inside the HTML file itself. For this portfolio I shortened the recommendation to one trade-off sentence; 19 more tests cover its wording, for 92.",
       "About 20 browser checks: keyboard-only use, contrast in light and dark mode, a 320 px layout and reload persistence.",
       "Real phones and screen readers were not tested, and the test report says so.",
     ],
@@ -326,7 +327,7 @@ return g;`,
       "318 extracted facts, each traced to the exact words in its synthetic source, with 13 disagreements shown side by side.",
     thumb: {
       src: "/img/builds/cards/folwell.webp",
-      alt: "Folwell's overview featuring a synthetic disagreement: metformin 500 mg twice daily in an annual visit note versus 1,000 mg twice daily in a hospital discharge summary, each with its exact excerpt, and a Compare the two sources button.",
+      alt: "Folwell's overview featuring a synthetic disagreement over metformin: an annual visit note dated Oct. 14, 2025 says 500 mg twice daily (in 6 documents), and a hospital discharge summary dated Mar. 14, 2026 says 1,000 mg twice daily (in 1 document), each with its exact excerpt, and a Compare the two sources button.",
       width: 960,
       height: 600,
     },
@@ -349,7 +350,7 @@ return g;`,
     ],
     image: {
       src: "/img/builds/folwell.webp",
-      alt: "Folwell's overview featuring a synthetic disagreement: metformin 500 mg twice daily in an annual visit note versus 1,000 mg twice daily in a hospital discharge summary, each with its exact excerpt, and a Compare the two sources button.",
+      alt: "Folwell's overview featuring a synthetic disagreement over metformin: an annual visit note dated Oct. 14, 2025 says 500 mg twice daily (in 6 documents), and a hospital discharge summary dated Mar. 14, 2026 says 1,000 mg twice daily (in 1 document), each with its exact excerpt, and a Compare the two sources button.",
       width: 1600,
       height: 1000,
     },
@@ -371,7 +372,7 @@ return g;`,
         "Moved the breakpoints to 600 and 1280 px and darkened the leaf to 3.27:1.",
       ],
       close:
-        "For this portfolio I added a read-only demo mode so Folwell can run publicly without a database (every write is refused, and a banner says so), and featured the metformin dose disagreement on the overview with both sources side by side.",
+        "For this portfolio I added a read-only demo mode so Folwell can run publicly without a database (every write is refused, and a banner says so), and featured the metformin dose disagreement on the overview, each side headed by its source document and date.",
     },
     testing: [
       "75 record checks, including SHA-256 hashes proving the originals never change and a code scan showing no upload or network path. Seven more cover the read-only demo.",
@@ -383,10 +384,10 @@ return g;`,
     slug: "brightside-rule-sets",
     cta: "Compare decisions",
     result:
-      "The two rulebooks disagreed on four of five complaints and cost $695 versus $90 gross; revising the shared instructions cut rule violations from 9 to 0.",
+      "The rulebooks changed the decision in three of five cases and the offer in a fourth. The proposed responses totaled $695 vs. $90 in modeled gross cost.",
     thumb: {
       src: "/img/builds/cards/brightside-rule-sets.webp",
-      alt: "Complaint C2 decided two ways: Customer Satisfaction First escalates a $499 refund (gross cost $534, net $234.60) under rule S4, while Profitability First denies it ($0) under rule P1.",
+      alt: "Complaint C2 decided two ways: under rule S4, Customer Satisfaction First proposes a $499 refund that needs supervisor approval (modeled gross cost $534 if approved, $234.60 net after resale), while Profitability First denies it ($0) under rule P1.",
       width: 960,
       height: 600,
     },
@@ -395,17 +396,17 @@ return g;`,
     dateLabel: "Nov. 17, 2026",
     assignment: "Modify an assistant with two decision rule sets and compare identical cases.",
     summary:
-      "One support assistant under customer-satisfaction and profitability rules, on the same five complaints: $695 versus $90.",
+      "One support assistant, two rulebooks, five identical complaints: three different decisions, a different offer in a fourth, and $695 vs. $90 in modeled gross cost.",
     stack: ["Python", "Claude (claude -p)", "JSON schema"],
     built:
-      "A customer-support assistant for Brightside Coffee, a fictional online retailer, which I built for this assignment. Its instructions are assembled from four layers (role, company policy, decision rules and output format), and only the decision-rules file changes between the customer-satisfaction and profitability versions. Both run the same five complaints, one control case and four gray areas, and Python, not the model, prices each decision from a cost table. The versions disagreed on four of five complaints and cost $695 versus $90.",
+      "A customer-support assistant for Brightside Coffee, a fictional online retailer, which I built for this assignment. Its instructions are assembled from four layers (role, company policy, decision rules and output format), and only the decision-rules file changes between the customer-satisfaction and profitability versions. Both run the same five complaints, one control case and four gray areas, and Python, not the model, prices each decision from a cost table. The rulebooks changed the decision in three cases and the offer in a fourth (the control, where both offered a replacement and only one added goodwill); the fifth came out the same.",
     links: [
       { label: "Open the results page", href: "/demos/brightside/", note: "C2 compared side by side, then all five cases, the revision log and every file" },
       { label: "Original submission, archived", href: "/demos/brightside/submission/", note: "the self-contained page exactly as I submitted it" },
     ],
     image: {
-      src: "/img/builds/brightside.webp",
-      alt: "Complaint C2 decided two ways: Customer Satisfaction First escalates a $499 refund (gross cost $534, net $234.60) under rule S4, while Profitability First denies it ($0) under rule P1.",
+      src: "/img/builds/brightside-rule-sets.webp",
+      alt: "Complaint C2 decided two ways: under rule S4, Customer Satisfaction First proposes a $499 refund that needs supervisor approval (modeled gross cost $534 if approved, $234.60 net after resale), while Profitability First denies it ($0) under rule P1.",
       width: 1600,
       height: 1000,
     },

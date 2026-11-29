@@ -205,13 +205,25 @@ Sept 3 assignment made this website "the home of your portfolio."
   - `py -I demo-src/backpack-tracker/build_preview.py` writes
     `public/demos/backpack-tracker/index.html` from the archived class-submission .xlsx
     (saved values only; opens on the Backpack Tracker sheet; daily summary from row 83;
-    Cover placeholders filled in the preview only; the .xlsx stays as submitted).
+    Cover placeholders filled in the preview only; the .xlsx stays as submitted). The
+    summary shows a saved zero as "0" and a blank cell as "Not entered" (`is_blank()`);
+    never let a blank fall through to 0.
   - `py -I demo-src/brightside/build_page.py` writes `public/demos/brightside/index.html`
     from the saved results (no model calls). The original self-contained submission is
-    archived byte-for-byte at `public/demos/brightside/submission/index.html`.
-  - `node demo-src/quote-ledger/tests.mjs`: the 73 calculation tests, run against the
-    hosted page's `<script id="ql-core">` (keep that block the only comparison logic).
-  - Charge & Claim keeps its own tests: `node public/demos/charge-and-claim/tests.js` (37).
+    archived byte-for-byte at `public/demos/brightside/submission/index.html`. Result
+    wording (Nov 30 pass): decision changed in 3 of 5, the offer in a 4th (C1 control,
+    goodwill only), C5 the same; $695 vs. $90 is *modeled gross cost of the proposed
+    responses*. C2's $534 is a refund proposed for supervisor approval, costed "if
+    approved" ($234.60 net after resale): all from `pending()`/`decision_label()`.
+    Regression test for the #case-cN links (headless Chrome, puppeteer-core not a site
+    dependency): `PUPPETEER_CORE=<path> node demo-src/brightside/test_case_links.mjs` (30).
+  - `node demo-src/quote-ledger/tests.mjs`: 92 tests (73 calculation tests from the class
+    version + 19 for `QL.explain`, the one-sentence trade-off), run against the hosted
+    page's `<script id="ql-core">` (keep that block the only comparison logic).
+  - Charge & Claim keeps its own tests: `node public/demos/charge-and-claim/tests.js` (39:
+    the 37 written before the UI, which the write-up keeps as the historical count, + 2
+    for move wording via the shared `format.js`). Mug Workbench's pass status reads
+    "Passes modeled checks" (was "Manufacturable as drawn"; keep that only as a quote).
 - Every locally hosted demo starts with the same return bar: `<nav class="pf-return">`
   linking to its write-up and to `/builds/` (archived originals excepted).
 - **Never invent a failure or a fix.** Every claim was confirmed with Matthew build by

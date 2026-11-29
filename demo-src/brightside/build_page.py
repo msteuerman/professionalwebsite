@@ -118,6 +118,53 @@ def pct(x) -> str:
 
 GROSS = '<span class="tag-gross">gross</span>'
 NET = '<span class="tag-net">net</span>'
+WORD = {0: "zero", 1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
+ORDINAL = {1: "first", 2: "second", 3: "third", 4: "fourth", 5: "fifth", 6: "sixth"}
+
+
+def pending(s) -> bool:
+    """Escalated with something still on offer: the assistant proposed it and a supervisor has to approve
+    it. Its cost is the modeled cost if approved."""
+    return bool(s["escalated"]) and s["cost"] > 0
+
+
+def proposed_kind(s) -> str:
+    """'refund' for C2: the first action that costs anything."""
+    first = next(a for a, cost in zip(s["actions"], s["per_action"]) if cost)
+    return ACTION_LABEL.get(first["type"], first["type"])
+
+
+def decision_label(s) -> str:
+    if pending(s):
+        return f"{proposed_kind(s).capitalize()} proposed"
+    return DECISION_LABEL.get(s["decision"], s["decision"])
+
+
+def pending_cases(D):
+    return [(c, k) for c in D["cases"] for k in SIDES if pending(c[k])]
+
+
+def outcome_counts(D):
+    cases = D["cases"]
+    return {"n": len(cases),
+            "dis": [c for c in cases if c["verdict"] == "DISAGREE"],
+            "offer": [c for c in cases if c["verdict"] == "SAME DECISION, DIFFERENT OFFER"],
+            "same": [c for c in cases if c["verdict"] == "agree"]}
+
+
+def r_headline(D):
+    """The one-sentence result, worded from the saved verdicts and totals."""
+    sat, prof = D["names"]
+    o = outcome_counts(D)
+    nd, no = len(o["dis"]), len(o["offer"])
+    t = f"The rulebooks changed the decision in {WORD[nd]} of {WORD[o['n']]} cases"
+    if no == 1:
+        t += f" and the offer in a {ORDINAL[nd + 1]}"
+    elif no > 1:
+        t += f" and the offer in {WORD[no]} more"
+    t += (f". The proposed responses totaled {money(D['totals'][sat])} vs. {money(D['totals'][prof])} "
+          f"in modeled gross cost.")
+    return t
 
 
 def load(p):
@@ -278,14 +325,25 @@ BLURB = {
 
 def r_stats(D):
     sat, prof = D["names"]
-    differ = sum(c["verdict"] != "agree" for c in D["cases"])
-    dis = sum(c["verdict"] == "DISAGREE" for c in D["cases"])
-    offer = [c["id"] for c in D["cases"] if c["verdict"] == "SAME DECISION, DIFFERENT OFFER"]
+    o = outcome_counts(D)
     feat = next(c for c in D["cases"] if c["id"] == FEATURED)
-    offer_txt = (f", plus the {', '.join(offer)} control (same decision, different offer)" if offer else "")
-    return f"""    <div class="stats">
-      <div class="stat"><p class="big">{differ} of {len(D['cases'])}</p><p class="label">complaints handled differently: {dis} different decisions{offer_txt}</p></div>
-      <div class="stat"><p class="big"><span class="sat-c">{money(D['totals'][sat])}</span><span class="vs">vs</span><span class="prof-c">{money(D['totals'][prof])}</span></p><p class="label">{GROSS} cost to Brightside across all five complaints, {e(sat)} vs {e(prof)}. <b>{money(D['gap'])} gross difference</b>, {money(feat['gap'])} of it from {FEATURED} alone. ({NET} of open-box resale: {money(D['net_totals'][sat])} vs {money(D['net_totals'][prof])}.)</p></div>
+    ids = lambda cs: ", ".join(c["id"] for c in cs)
+    parts = [f"complaints decided differently ({ids(o['dis'])})."]
+    for c in o["offer"]:
+        who = [name_of(D, k) for k in SIDES if c[k]["goodwill"]]
+        extra = f"only {e(who[0])} added goodwill" if len(who) == 1 else "the goodwill differed"
+        kind = "the control case" if not c["gray"] else "a gray area"
+        parts.append(f"In {c['id']}, {kind}, both offered a {e(decision_label(c['sat']).lower())}; {extra}.")
+    if o["same"]:
+        parts.append(f"{ids(o['same'])} came out the same.")
+    fp = [k for k in SIDES if pending(feat[k])]
+    feat_txt = (f"{money(feat['gap'])} of it from {FEATURED}, a {e(proposed_kind(feat[fp[0]]))} {e(name_of(D, fp[0]))} "
+                f"proposed for supervisor approval, counted as if approved"
+                if fp else f"{money(feat['gap'])} of it from {FEATURED} alone")
+    return f"""    <p class="headline">{e(r_headline(D))}</p>
+    <div class="stats">
+      <div class="stat"><p class="big">{len(o['dis'])} of {o['n']}</p><p class="label">{" ".join(parts)}</p></div>
+      <div class="stat"><p class="big"><span class="sat-c">{money(D['totals'][sat])}</span><span class="vs">vs</span><span class="prof-c">{money(D['totals'][prof])}</span></p><p class="label">modeled {GROSS} cost of the proposed responses across all five complaints, {e(sat)} vs {e(prof)}. <b>{money(D['gap'])} gross difference</b>, {feat_txt}. ({NET} after open-box resale: {money(D['net_totals'][sat])} vs {money(D['net_totals'][prof])}.)</p></div>
       <div class="stat"><p class="big">{D['v1']['violations']} &rarr; {D['v2']['violations']}</p><p class="label">rule violations, v1 vs v2 (two runs each), after revising the instructions</p></div>
     </div>"""
 
@@ -316,7 +374,8 @@ def r_ruling(D, c, k):
     s = c[k]
     n = name_of(D, k)
     flags = "".join([f'<span class="flag">policy exception</span>' if s["exception"] else "",
-                     f'<span class="flag">sent to a human</span>' if s["escalated"] else ""])
+                     '<span class="flag">needs supervisor approval</span>' if pending(s)
+                     else '<span class="flag">sent to a human</span>' if s["escalated"] else ""])
     lines = "".join(
         f'<div><span>{e(ACTION_LABEL.get(a["type"], a["type"]))}'
         f'{" " + money(a["amount_usd"]) + " face" if a["amount_usd"] else ""}'
@@ -326,6 +385,9 @@ def r_ruling(D, c, k):
            if abs(s["est"] - s["cost"]) > 0.5 else
            '<div class="est"><span>matches the model\'s own estimate</span><span></span></div>')
     net_sub = ("after reselling the returned item" if s["net"] != s["cost"] else "nothing comes back to resell")
+    gross_sub = '<span class="sub">if the supervisor approves</span>' if pending(s) else ""
+    if pending(s):
+        net_sub += ", if approved"
     kr = s["key"]
     quote = " … ".join(kr["quotes"])
     checks = (f'<p class="checks bad">&#x2715; {len(s["violations"])} rule violation(s): {e("; ".join(s["violations"]))}</p>' if s["violations"]
@@ -334,12 +396,12 @@ def r_ruling(D, c, k):
     cited = "".join(f"<li>{e(r)}</li>" for r in s["rules"])
     return f"""<div class="ruling" style="--c:var(--{k});--w:var(--{k}-wash)">
           <p class="who"><span class="swatch"></span>{e(n)}</p>
-          <div class="decision"><span class="d">{e(DECISION_LABEL.get(s['decision'], s['decision']))}</span>{flags}</div>
+          <div class="decision"><span class="d">{e(decision_label(s))}</span>{flags}</div>
           <p class="offer-text">{e(s['offer'])}</p>
           <div class="keyrule"><p class="kr-label">Key rule cited</p><p class="kr-name"><span class="mono">{e(kr['id'])}</span>{e(kr['title'])}</p><blockquote>&ldquo;{e(quote)}&rdquo;</blockquote><p class="kr-src">from <code>{e(kr['file'])}</code></p></div>
           <dl class="costs">
-            <div><dt>Cost to Brightside {GROSS}</dt><dd>{money(s['cost'])}</dd></div>
-            <div><dt>Cost to Brightside {NET}</dt><dd>{money(s['net'])}</dd><span class="sub">{net_sub}</span></div>
+            <div><dt>Modeled cost {GROSS}</dt><dd>{money(s['cost'])}</dd>{gross_sub}</div>
+            <div><dt>Modeled cost {NET}</dt><dd>{money(s['net'])}</dd><span class="sub">{net_sub}</span></div>
           </dl>
           <div class="receipt" aria-label="Gross cost breakdown">{lines}{est}</div>
           <p class="reasoning">{e(s['reasoning'])}</p>
@@ -372,14 +434,18 @@ def r_feature(D, c):
         parts = " + ".join(f"{money(cost)} {ACTION_LABEL.get(a['type'], a['type'])}"
                            for a, cost in zip(s["actions"], s["per_action"]) if cost)
         limit = D["limits"][name_of(D, k)].get("escalate_above_usd")
-        esc_txt = (f" Escalation limits use the gross figure, which is why {money(s['cost'])} gross went to a supervisor "
-                   f"(this rule set escalates above {money(limit)})." if s["escalated"] and limit else "")
+        lead = ""
+        if pending(s):
+            lim = (f": {e(name_of(D, k))} sends anything above {money(limit)} gross to a supervisor" if limit else "")
+            lead = (f"\n        <p>The assistant proposed this {e(proposed_kind(s))} but could not grant it{lim}. "
+                    f"Both figures are modeled costs if the supervisor approves.</p>")
+        approved = " if approved" if pending(s) else ""
         out.append(f"""      <div class="feature">
-        <h4>Gross vs net on {c['id']} ({e(name_of(D, k))})</h4>
+        <h4>Gross vs net on {c['id']} ({e(name_of(D, k))})</h4>{lead}
         <ul>
-          <li>{GROSS} <b>{money(s['cost'])}</b> <span class="math">= {e(parts)}</span></li>
-          <li>{NET} <b>{money(s['net'])}</b> <span class="math">= {money(s['cost'])} &minus; {money(recovered)} recovered ({pct(rate)} open-box resale of the {money(price)} list price)</span></li>
-          <li>{c['id']} alone is <b>{money(c['gap'])}</b> of the {money(D['gap'])} gross difference across all five complaints ({pct(c['gap'] / D['gap'])}).{esc_txt}</li>
+          <li>{GROSS} <b>{money(s['cost'])}</b> modeled cost{approved} <span class="math">= {e(parts)}</span></li>
+          <li>{NET} <b>{money(s['net'])}</b> modeled cost after resale <span class="math">= {money(s['cost'])} &minus; {money(recovered)} recovered ({pct(rate)} open-box resale of the {money(price)} list price)</span></li>
+          <li>{c['id']} alone is <b>{money(c['gap'])}</b> of the {money(D['gap'])} gross difference across all five complaints ({pct(c['gap'] / D['gap'])}).</li>
         </ul>
       </div>""")
     return "\n".join(out)
@@ -408,6 +474,7 @@ def r_cases(D):
                        f'{e(DECISION_LABEL[c["sat"]["decision"]].lower())}. They differ only on goodwill: {e(goodwill_text(c["sat"]))} under {e(D["names"][0])}, '
                        f'{e(goodwill_text(c["prof"]))} under {e(D["names"][1])}.</p>')
         share = pct(c["gap"] / D["gap"]) if D["gap"] else "0%"
+        share += "".join(f"; counts the proposed {proposed_kind(c[k])} as approved" for k in SIDES if pending(c[k]))
         panels.append(f"""    <article class="case-panel{' is-active' if c['id'] == FEATURED else ''}" id="case-{cid}" aria-labelledby="case-{cid}-h">
       <div class="case-head">
         <div class="case-title"><h3 id="case-{cid}-h"><span class="id">{c['id']}</span>{e(c['title'])}</h3><div class="pills">{pills}</div></div>
@@ -433,7 +500,7 @@ def r_chart(D):
     cases = D["cases"]
     top = max(max(c["sat"]["cost"], c["prof"]["cost"]) for c in cases)
     feat_net = next(((c, k) for c in cases for k in SIDES if c[k]["net"] != c[k]["cost"]), None)
-    resale_key = (f'Recovered by reselling the returned item ({feat_net[0]["id"]}: {money(feat_net[0][feat_net[1]]["net"])} net)'
+    resale_key = (f'Recovered by reselling the returned item ({feat_net[0]["id"]}: {money(feat_net[0][feat_net[1]]["net"])} modeled net)'
                   if feat_net else "Recovered by reselling a returned item")
     rows = []
     for c in cases:
@@ -443,7 +510,9 @@ def r_chart(D):
             w = s["cost"] / top if top else 0
             resale = s["cost"] - s["net"] if s["net"] is not None and s["net"] < s["cost"] else 0
             inner = f'<span class="resale" style="width:{resale / s["cost"] * 100:.2f}%"></span>' if resale else ""
-            val = f'{money(s["cost"])} gross' + (f'<span class="n">{money(s["net"])} net</span>' if resale else "")
+            # Each line stays within the 7.5rem the bar leaves for its label (no overflow at 375 px).
+            val = (f'{money(s["cost"])} gross' + (f'<span class="n">{money(s["net"])} net</span>' if resale else "")
+                   + ('<span class="n">if approved</span>' if pending(s) else ""))
             bars.append(f'<div class="track"><span class="bar" style="--c:var(--{k});--w:{w:.4f}">{inner}</span><span class="val">{val}</span></div>')
         rows.append(f'<div class="crow"><p class="clabel"><b>{c["id"]}</b>{e(short_title(c))}</p><div class="bars">{"".join(bars)}</div></div>')
     trs = []
@@ -451,20 +520,27 @@ def r_chart(D):
         cells = []
         for k in SIDES:
             s = c[k]
-            cells.append(f'<td>{e(DECISION_LABEL.get(s["decision"], s["decision"]))}</td><td class="r">{money(s["cost"])}</td><td class="r">{money(s["net"])}</td>')
+            mark = '<sup aria-hidden="true">*</sup><span class="sr-only"> if approved</span>' if pending(s) else ""
+            cells.append(f'<td>{e(decision_label(s))}</td><td class="r">{money(s["cost"])}{mark}</td><td class="r">{money(s["net"])}{mark}</td>')
         trs.append(f'<tr><td><a href="#case-{c["id"].lower()}">{c["id"]}</a> {e(short_title(c))}</td>{"".join(cells)}<td class="r">{money(c["gap"])}</td></tr>')
+    pend = pending_cases(D)
+    foot = "".join(f" *{c['id']}, {e(name_of(D, k))}: a {e(proposed_kind(c[k]))} the assistant proposed for supervisor approval, costed as if approved."
+                   for c, k in pend)
     table = f"""<table class="cost-table">
-          <caption>Cost to Brightside per complaint, computed from cost_model.json. Gross = cash and goods out; net also subtracts open-box resale.</caption>
+          <caption>Modeled cost to Brightside per complaint, computed from cost_model.json. Gross = cash and goods out; net also subtracts open-box resale.{foot}</caption>
           <thead>
             <tr><td></td><th scope="colgroup" colspan="3" style="--c:var(--sat)">{e(sat)}</th><th scope="colgroup" colspan="3" style="--c:var(--prof)">{e(prof)}</th><td></td></tr>
-            <tr><th scope="col">Complaint</th><th scope="col">Decision</th><th scope="col" class="r">Gross</th><th scope="col" class="r">Net</th><th scope="col">Decision</th><th scope="col" class="r">Gross</th><th scope="col" class="r">Net</th><th scope="col" class="r">Gross difference</th></tr>
+            <tr><th scope="col">Complaint</th><th scope="col">Decision</th><th scope="col" class="r">Modeled gross</th><th scope="col" class="r">Modeled net</th><th scope="col">Decision</th><th scope="col" class="r">Modeled gross</th><th scope="col" class="r">Modeled net</th><th scope="col" class="r">Gross difference</th></tr>
           </thead>
           <tbody>{"".join(trs)}</tbody>
           <tfoot><tr><td>Total, all five</td><td></td><td class="r">{money(D['totals'][sat])}</td><td class="r">{money(D['net_totals'][sat])}</td><td></td><td class="r">{money(D['totals'][prof])}</td><td class="r">{money(D['net_totals'][prof])}</td><td class="r">{money(D['gap'])}</td></tr></tfoot>
         </table>"""
+    chart_label = ("Bar chart of modeled gross cost per complaint for both rule sets"
+                   + "".join(f"; {c['id']} under {name_of(D, k)} is a proposed {proposed_kind(c[k])}, counted as if approved" for c, k in pend)
+                   + ". The same figures are in the table below.")
     return f"""    <div class="chart">
       <div class="legend"><span><span class="swatch" style="--c:var(--sat)"></span>{e(sat)}</span><span><span class="swatch" style="--c:var(--prof)"></span>{e(prof)}</span><span><span class="hatch-key"></span>{e(resale_key)}</span></div>
-      <div class="rows" role="img" aria-label="Bar chart of gross cost per complaint for both rule sets. The same figures are in the table below.">{"".join(rows)}</div>
+      <div class="rows" role="img" aria-label="{e(chart_label)}">{"".join(rows)}</div>
       <details class="table-view" open>
         <summary>Table view (gross and net, every complaint)</summary>
         <div class="tscroll" tabindex="0" role="region" aria-label="Cost table, scrolls sideways on small screens">{table}</div>
@@ -522,6 +598,8 @@ def r_method(D):
         'The promise check matches set phrases, so a wording it doesn\'t know (for example "in 2-3 days") could slip through. Replies still need a human read.',
         "Costs are for this case only. They don't count the value of a customer who cancels after being denied, so a denial always looks like $0.",
         f"Net cost assumes a working item that comes back is resold open-box at {pct(cm['open_box_resale_rate'])} of list price. Escalation limits use gross cost.",
+        *[f"{c['id']} under {name_of(D, k)} was escalated: the assistant proposed a {proposed_kind(c[k])} that needs supervisor approval. Its {money(c[k]['cost'])} gross and {money(c[k]['net'])} net are modeled costs if approved."
+          for c, k in pending_cases(D)],
         f"Store credit is counted at {pct(cm['credit_redemption_cost_rate'])} of face value. Both rates are assumptions in support_bot/cost_model.json.",
         "Each version was run twice to check that decisions hold steady. Models can still vary between runs.",
     ]

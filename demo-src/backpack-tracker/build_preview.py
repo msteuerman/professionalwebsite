@@ -5,7 +5,8 @@
 Reads the archived class submission (public/demos/backpack-tracker/backpack-tracker-class-submission.xlsx)
 with openpyxl and writes public/demos/backpack-tracker/index.html:
   - a daily summary (Tuesday / Wednesday target, packed, remaining, boxes, status) taken straight from the
-    workbook's saved values, with the cell each figure comes from;
+    workbook's saved values, with the cell each figure comes from (a saved zero reads "0", a blank cell
+    reads "Not entered" -- a blank is never treated as zero);
   - every visible sheet rendered as a table (cached values, fills, fonts, merges, column widths), opening on
     the Backpack Tracker sheet.
 
@@ -65,8 +66,16 @@ DAYS = [
 ]
 
 
+NOT_ENTERED = "Not entered"
+
+
+def is_blank(v):
+    # A cell with no saved value (openpyxl gives None, or "" for a formula that returned ""). Never a zero.
+    return v is None or (isinstance(v, str) and v.strip() == "")
+
+
 def num(v):
-    return None if v is None or v == "" else v
+    return None if is_blank(v) else v
 
 
 def inactive_schools(name_rng, active_rng):
@@ -79,7 +88,7 @@ def status_label(raw, target):
     # The workbook's own rule: a day with a zero target reads "n/a" (no delivery), not "Done".
     if raw == "n/a" or target == 0:
         return "No delivery"
-    return raw or "–"
+    return NOT_ENTERED if is_blank(raw) else raw
 
 
 days = []
@@ -91,16 +100,36 @@ for label, t, p, r, b, s, names, actives in DAYS:
     })
 
 week = tr["B4"].value
-week_label = week.strftime("%b %d, %Y").replace(" 0", " ") if hasattr(week, "strftime") else str(week)
-weekly_total = tr["F4"].value
-overall = tr["F5"].value
-prepared = tr["B5"].value
+week_label = week.strftime("%b %d, %Y").replace(" 0", " ") if hasattr(week, "strftime") else (NOT_ENTERED if is_blank(week) else str(week))
+weekly_total = num(tr["F4"].value)
+overall = NOT_ENTERED if is_blank(tr["F5"].value) else tr["F5"].value
+prepared = NOT_ENTERED if is_blank(tr["B5"].value) else tr["B5"].value
 mrms = [(tr.cell(r, 1).value, tr.cell(r, 2).value, tr.cell(r, 3).value) for r in range(28, 32)]
-mrms_items = [f"{n} ({int(c)} case{'s' if c != 1 else ''})" for n, c, a in mrms if n and a is True and c]
+
+
+def plain_n(v):
+    # Summary numbers: a saved zero reads "0"; a blank cell reads "Not entered" (never 0, never a dash).
+    if is_blank(v):
+        return NOT_ENTERED
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return str(v)  # e.g. an Excel error value such as #REF!, shown as saved
+    if isinstance(v, float) and not v.is_integer():
+        return f"{v:,.2f}"
+    return f"{int(v):,}"
 
 
 def fmt_n(v):
-    return "–" if v == 0 else ("" if v is None else f"{v:,}")
+    text = html.escape(plain_n(v))
+    return f'<span class="ne">{text}</span>' if is_blank(v) else text
+
+
+def case_count(c):
+    if is_blank(c):
+        return "cases not entered"
+    return f"{plain_n(c)} case{'' if c == 1 else 's'}"
+
+
+mrms_items = [f"{n} ({case_count(c)})" for n, c, a in mrms if isinstance(n, str) and n.strip() and a is True]
 
 
 def badge(text):
@@ -130,10 +159,10 @@ summary = f"""
 <section class="summary" aria-labelledby="sum-h">
   <h2 id="sum-h" class="sr-only">Shift summary</h2>
   <p class="week">Delivery week of <strong>{html.escape(week_label)}</strong> · prepared by {html.escape(str(prepared))} ·
-  weekly backpack total <strong>{weekly_total:,}</strong> · overall shift status {badge(overall)}</p>
+  weekly backpack total <strong>{fmt_n(weekly_total)}</strong> · overall shift status {badge(overall)}</p>
   <div class="days">{''.join(cards)}</div>
-  <p class="note">Maury River Middle is delivered as whole cases, tracked separately and never counted as backpacks: {html.escape(", ".join(mrms_items))}.
-  Legend: <strong>–</strong> zero · blank = nothing entered · ☐ = school inactive this week · “No delivery” = a day with a zero target.</p>
+  <p class="note">Maury River Middle is delivered as whole cases, tracked separately and never counted as backpacks{": " + html.escape(", ".join(mrms_items)) if mrms_items else ""}.
+  Legend: <strong>0</strong> = a saved zero · “Not entered” = a blank cell · “No delivery” = a day with a zero target. In the sheets below, cells show what Excel shows: its number format displays zero as – and ☐ is an unticked box.</p>
 </section>"""
 
 
@@ -231,9 +260,20 @@ tabs = "".join(
     f'<button role="tab" id="t{i}" aria-controls="p{i}" aria-selected="{str(i == start).lower()}" tabindex="{0 if i == start else -1}">{html.escape(ws.title)}</button>'
     for i, ws in enumerate(sheets)
 )
+def filled_placeholders(ws):
+    return any(isinstance(c.value, str) and any(k in c.value for k in PLACEHOLDERS) for row in ws.iter_rows() for c in row)
+
+
+def panel_note(ws):
+    # Quiet, and only under the sheet it concerns: the preview fills the Cover's template placeholders.
+    if not filled_placeholders(ws):
+        return ""
+    return '<p class="panel-note">Name and course are filled in on this preview; the submitted file still shows the template placeholders.</p>'
+
+
 panels = "".join(
     f'<section role="tabpanel" id="p{i}" aria-labelledby="t{i}" tabindex="0"{"" if i == start else " hidden"}>'
-    f'<div class="scroll">{sheet_html(ws)}</div></section>'
+    f'<div class="scroll">{sheet_html(ws)}</div>{panel_note(ws)}</section>'
     for i, ws in enumerate(sheets)
 )
 
@@ -258,7 +298,6 @@ h1 {{ font:400 clamp(1.6rem,1rem + 2vw,2.2rem)/1.15 Georgia, serif; margin:6px 0
 .downloads {{ display:flex; flex-wrap:wrap; gap:12px 22px; align-items:center; margin:4px 0 6px; font-size:14px; }}
 .btn {{ display:inline-flex; align-items:center; gap:8px; background:var(--accent); color:#fff; text-decoration:none; padding:10px 16px; font-weight:500; }}
 .btn:hover {{ background:var(--ink); }}
-.dl-note {{ color:var(--muted); font-size:13px; }}
 a {{ color:var(--ink); text-underline-offset:4px; text-decoration-color:#cfc9bd; }}
 a:hover {{ text-decoration-color:var(--accent); }}
 :focus-visible {{ outline:2px solid var(--accent); outline-offset:2px; }}
@@ -271,6 +310,8 @@ a:hover {{ text-decoration-color:var(--accent); }}
 .day dl {{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:12px 0 6px; }}
 .day dt {{ font-size:12px; color:var(--muted); }}
 .day dd {{ margin:2px 0 0; font-size:1.4rem; font-variant-numeric:tabular-nums; font-weight:600; }}
+.ne {{ color:var(--muted); font-weight:500; }}
+.day dd .ne {{ font-size:1rem; }}
 .badge {{ display:inline-block; font-size:12px; font-weight:600; padding:2px 8px; border-radius:2px; }}
 .inactive {{ font-size:13px; color:#4a4741; margin:4px 0 0; }}
 .src {{ font-size:12px; color:var(--muted); margin:6px 0 0; }}
@@ -283,6 +324,7 @@ a:hover {{ text-decoration-color:var(--accent); }}
 [role=tabpanel] {{ padding:0 0 40px; }}
 .scroll {{ overflow:auto; background:#fff; border:1px solid var(--rule); border-top:none; max-height:80vh; }}
 table {{ border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }}
+.panel-note {{ font-size:12px; color:var(--muted); margin:8px 0 0; }}
 td {{ border:1px solid #ecebe7; padding:4px 8px; white-space:nowrap; vertical-align:top; color:#1a1a18; }}
 </style></head>
 <body>
@@ -293,10 +335,8 @@ td {{ border:1px solid #ecebe7; padding:4px 8px; white-space:nowrap; vertical-al
   <h1>Backpack Packing Shift Tracker <span class="readonly">Read-only preview</span></h1>
   <p class="lede">The Campus Kitchen shift tracker from my September class submission, rendered from the workbook's saved values so it opens in any browser. To use the formulas, dropdowns and checkboxes, download it and open it in Excel.</p>
   <div class="downloads">
-    <a class="btn" href="{SUBMISSION_HREF}" download>Download the editable workbook (.xlsx) <span aria-hidden="true">&darr;</span></a>
-    <span class="dl-note">September 10 class submission, archived as submitted (its Cover still has two unfilled placeholders; this preview fills them in).</span>
-    <a href="{IN_USE_HREF}" download>Download the 2026–27 workbook in use</a>
-    <span class="dl-note">the later version I run each week</span>
+    <a class="btn" href="{SUBMISSION_HREF}" download>September 10 submission (.xlsx)</a>
+    <a href="{IN_USE_HREF}" download>2026–27 workbook in use (.xlsx)</a>
   </div>
 </header>
 {summary}

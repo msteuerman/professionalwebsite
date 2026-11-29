@@ -19,6 +19,7 @@
 
   const G  = window.ChargeClaim;     // rules
   const AI = window.ChargeClaimAI;   // opponent
+  const F  = window.ChargeClaimFormat; // shared wording ("1 point" vs "2 points")
 
   // How long the computer pretends to think before moving (milliseconds).
   const COMPUTER_DELAY_MS = 900;
@@ -91,7 +92,7 @@
   }
 
   function name(player) { return player === G.HUMAN ? 'You' : 'Computer'; }
-  function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
+  const plural = F.plural;
 
   // Everything the page needs to know about claiming square i, from the
   // human's point of view, using only the rules engine.
@@ -134,7 +135,7 @@
 
   function costBreakdown(p) {
     return '1 base' + (p.neighbors > 0
-      ? ' + ' + p.neighbors + ' for ' + (p.neighbors === 1 ? 'a computer square' : p.neighbors + ' computer squares') + ' beside it'
+      ? ' + ' + p.neighbors + ' for ' + (p.neighbors === 1 ? 'a computer square' : plural(p.neighbors, 'computer square')) + ' beside it'
       : '');
   }
   function gainBreakdown(p) {
@@ -160,7 +161,7 @@
     let breakdown = '1 base';
     if (n > 0) {
       const beside = record.player === G.HUMAN
-        ? n + ' computer square' + (n === 1 ? '' : 's')
+        ? plural(n, 'computer square')
         : n + ' of your squares';
       breakdown += ' + ' + n + ' for being next to ' + beside;
     }
@@ -173,7 +174,7 @@
     const who = record.player === G.HUMAN ? 'You' : 'Computer';
     if (record.type === 'charge') return who + ' charged to ' + record.energyAfter + ' energy.';
     return who + ' claimed ' + G.cellLabel(record.index) + ' for ' + record.cost + ' energy' +
-      (gain ? ' (+' + gain + ' points)' : '') + '.';
+      (gain ? ' (' + F.signedPoints(gain) + ')' : '') + '.';
   }
 
   function addLog(record, why) {
@@ -215,10 +216,10 @@
           '<span class="gain">+' + p.gain + '</span>';
         let text = label + ', empty. ';
         if (p.affordable) {
-          text += 'Claim for ' + p.cost + ' energy (' + costBreakdown(p) + '), +' + p.gain +
-            ' points (' + gainBreakdown(p) + ').';
+          text += 'Claim for ' + p.cost + ' energy (' + costBreakdown(p) + '), ' + F.signedPoints(p.gain) +
+            ' (' + gainBreakdown(p) + ').';
         } else {
-          text += shortfall(p) + ' Would add ' + p.gain + ' points.';
+          text += shortfall(p) + ' Would add ' + plural(p.gain, 'point') + '.';
         }
         if (!humanTurn && !state.over) text += ' Wait for your turn.';
         btn.setAttribute('aria-label', text);
@@ -308,13 +309,13 @@
     const p = claimPreview(i);
     if (p.affordable) {
       panel.classList.add('ok');
-      els.previewTitle.textContent = label + ' · costs ' + p.cost + ' · +' + p.gain + ' points';
+      els.previewTitle.textContent = label + ' · costs ' + p.cost + ' · ' + F.signedPoints(p.gain);
       els.previewBody.textContent = 'Cost: ' + costBreakdown(p) + '. Points: ' + gainBreakdown(p) +
         ', score ' + (p.totalAfter - p.gain) + ' → ' + p.totalAfter + '. Energy ' + p.energy + ' → ' + (p.energy - p.cost) + '.';
     } else {
       panel.classList.add('blocked');
       els.previewTitle.textContent = label + ' · can’t afford yet';
-      els.previewBody.textContent = shortfall(p) + ' Cost: ' + costBreakdown(p) + '. Would add +' + p.gain +
+      els.previewBody.textContent = shortfall(p) + ' Cost: ' + costBreakdown(p) + '. Would add ' + F.signedPoints(p.gain) +
         ' (' + gainBreakdown(p) + ').' + (G.canCharge(state, G.HUMAN) ? ' Charge first for +2.' : '');
     }
     if (!isHumanTurn() && !state.over) els.previewBody.textContent += ' (Wait for your turn.)';
@@ -332,6 +333,7 @@
       $('score-detail-' + p).textContent = breakdownText(breakdown);
       $('turns-' + p).textContent = G.turnsRemaining(state, p);
       $('mini-score-' + p).textContent = breakdown.total;
+      $('mini-unit-' + p).textContent = F.pointsUnit(breakdown.total);
       $('mini-energy-' + p).textContent = state.energy[p];
       const pips = $('pips-' + p);
       pips.innerHTML = '';

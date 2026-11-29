@@ -1,6 +1,6 @@
 // Repeatable calculation tests for Quote-Ledger-v3.html.
 // Loads the <script id="ql-core"> block straight out of the HTML file (the exact code the page runs), so there's no copy to drift.
-// Run from this folder:  node Quote-Ledger-v3-tests.mjs            (add --md for a Markdown table)
+// Run from the repo root:  node demo-src/quote-ledger/tests.mjs   (add --md for a Markdown table)
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
@@ -202,6 +202,72 @@ const allFinite = R => {
   const scenarios = [sample(), sample({priority:"speed"}), sample({payPlan:"early", payWithin:"10"}), sample({need:"1"}), sample({need:"999999999"}),
     {need:"3", suppliers:[sup("a", "0.001", "0", "", "0"), sup("b", "999999", "0", "100/0 net 0", "3650")], payPlan:"early", payWithin:"0"}];
   check("T73", "Robustness", "All totals/scores finite and non-negative across stress scenarios", true, () => scenarios.every(s => allFinite(QL.compare(s))));
+}
+
+// ---------- 13. Recommendation sentences (QL.explain, generated from the inputs) ----------
+{
+  const X = s => { const x = QL.explain(QL.compare(s)); return x && [x.lead, x.detail]; };
+  check("T74", "Explain", "Balance default: trade-off once, then the runner-up margin (narrowly, 88.5 to 87.2)",
+        ["Brightfield costs $365 more than Keystone and delivers 16 days sooner.",
+         "Brightfield narrowly beats Harborline on balance score, 88.5 to 87.2."],
+        () => X(sample({priority:"balanced"})));
+  check("T75", "Explain", "Cost default: cheaper-but-slower trade-off vs the fastest, plain “beats” on total",
+        ["Keystone costs $365 less than Brightfield but delivers 16 days later.",
+         "Keystone beats Mesa on total cost, $1,535 to $1,790."],
+        () => X(sample({priority:"cost"})));
+  check("T76", "Explain", "Speed default: trade-off vs the lowest total, plain “beats” on delivery",
+        ["Brightfield costs $365 more than Keystone and delivers 16 days sooner.",
+         "Brightfield beats Harborline on delivery time, 5 days to 7 days."],
+        () => X(sample({priority:"speed"})));
+  check("T77", "Explain", "Sentences follow the inputs: Keystone shipping $95 → $195 shrinks the gap to $265",
+        "Brightfield costs $265 more than Keystone and delivers 16 days sooner.",
+        () => { const s = sample(); s.suppliers[2].ship = "195"; return QL.explain(QL.compare(s)).lead; });
+  check("T78", "Explain", "Cost tie broken by delivery: no trade-off, tie explained with the day gap",
+        ["No trade-off: no eligible quote costs less or delivers sooner than Second.",
+         "Second and First tie on total cost at $110; Second ranks first because it delivers 2 days sooner."],
+        () => X({need:"100", priority:"cost", suppliers:[sup("First", 1, 10, "", 5), sup("Second", 1, 10, "", 3)]}));
+  check("T79", "Explain", "Speed tie broken by total, singular day (no “1 days”)",
+        ["No trade-off: no eligible quote costs less or delivers sooner than Cheaper.",
+         "Cheaper and Pricier tie on delivery time at 1 day; Cheaper ranks first because its total is $100 lower."],
+        () => X({need:"100", priority:"speed", suppliers:[sup("Pricier", 2, 0, "", 1), sup("Cheaper", 1, 0, "", 1)]}));
+  check("T80", "Explain", "Balance score tie decided by entry order",
+        ["No trade-off: no eligible quote costs less or delivers sooner than X.",
+         "X and Y tie on balance score at 100.0; X ranks first because it was entered first."],
+        () => X({need:"100", priority:"balanced", suppliers:[sup("X", 1, 0, "", 2), sup("Y", 1, 0, "", 2)]}));
+  check("T81", "Explain", "Cheaper-and-faster winner: “No trade-off”, runner-up line still shown in Balance",
+        ["No trade-off: Alpha has both the lowest total and the fastest delivery.",
+         "Alpha beats Beta on balance score, 100.0 to 50.0."],
+        () => X({need:"100", priority:"balanced", suppliers:[sup("Alpha", 1, 0, "", 2), sup("Beta", 2, 0, "", 4)]}));
+  check("T82", "Explain", "Two quotes in Speed mode: the runner-up line is dropped rather than repeat the trade-off",
+        ["Fast costs $50 more than Slow and delivers 1 day sooner.", null],
+        () => X({need:"100", priority:"speed", suppliers:[sup("Slow", 1, 0, "", 3), sup("Fast", 1.5, 0, "", 2)]}));
+  check("T83", "Explain", "Cost margin under 2% → “narrowly beats”",
+        "A narrowly beats B on total cost, $1,000 to $1,010.",
+        () => QL.explain(QL.compare({need:"100", priority:"cost", suppliers:[sup("Fast", 20, 0, "", 1), sup("A", 10, 0, "", 5), sup("B", 10.1, 0, "", 5)]})).detail);
+  check("T84", "Explain", "Single eligible (needed within 5): one quote, the other three named as missing the deadline",
+        ["Brightfield Wholesale is the only eligible quote, so there's no trade-off to weigh.", "3 quotes miss your 5-day deadline."],
+        () => X(sample({neededWithin:"5"})));
+  check("T85", "Explain", "Single complete quote with nothing excluded → prompt to add another",
+        ["Solo is the only eligible quote, so there's no trade-off to weigh.", "Add at least one more complete quote to compare."],
+        () => X({need:"100", suppliers:[sup("Solo", 1, 0, "", 3)]}));
+  check("T86", "Explain", "None eligible (needed within 3): names the quickest late quote",
+        ["No quote can deliver within 3 days.", "The quickest complete quote is Brightfield Wholesale at 5 days. Allow more time or add another supplier."],
+        () => X(sample({neededWithin:"3"})));
+  check("T87", "Explain", "None eligible, same-day deadline plus an incomplete quote",
+        ["No complete quote offers same-day delivery.", "The quickest complete quote is Late at 1 day. Allow more time or add another supplier. 1 quote is incomplete."],
+        () => X({need:"5", neededWithin:"0", suppliers:[sup("Late", 1, 0, "", 1), sup("Broken", 1, "", "", 0)]}));
+  check("T88", "Explain", "None eligible because every quote is incomplete",
+        ["No complete quotes yet.", "Each quote needs a price per unit, shipping (type 0 if it's free) and delivery days (0 for same-day). Payment terms are optional. 2 quotes are incomplete: see the notes on their cards."],
+        () => X({need:"100", suppliers:[sup("A", 1, "", "", 2), sup("B", "", 0, "", 2)]}));
+  check("T91", "Explain", "Short names only when the first word is unique; cents kept when the amount isn't whole",
+        ["Brightfield Wholesale costs $36.50 more than Brightfield Direct and delivers 2 days sooner.", null],
+        () => X({need:"100", priority:"speed", suppliers:[sup("Brightfield Wholesale", 1.365, 0, "", 3), sup("Brightfield Direct", 1, 0, "", 5)]}));
+  check("T92", "Explain", "A one-word supplier name is used as entered",
+        "Acme costs $10 more than Bolt and delivers 1 day sooner.",
+        () => QL.explain(QL.compare({need:"100", priority:"speed", suppliers:[sup("Acme", 1.1, 0, "", 2), sup("Bolt", 1, 0, "", 3)]})).lead);
+  check("T89", "Explain", "Order error → no sentences", null, () => QL.explain(QL.compare(sample({need:"0"}))));
+  check("T90", "Explain", "Explaining never changes the ranking", true,
+        () => { const R = QL.compare(sample()); const before = order(R); QL.explain(R); return JSON.stringify(order(R)) === JSON.stringify(before) && R.winner.name === "Brightfield Wholesale"; });
 }
 
 // ---------- output ----------

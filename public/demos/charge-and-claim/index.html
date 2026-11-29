@@ -29,8 +29,8 @@
         <!-- Compact scoreboard for narrow screens, where the player cards sit below the board.
              Hidden from assistive tech because the player cards carry the same numbers. -->
         <div class="mini-score" aria-hidden="true">
-          <span class="mini human"><span class="mini-mark"></span>You <b id="mini-score-human">0</b> pts · ⚡<b id="mini-energy-human">3</b></span>
-          <span class="mini computer"><span class="mini-mark"></span>CPU <b id="mini-score-computer">0</b> pts · ⚡<b id="mini-energy-computer">3</b></span>
+          <span class="mini human"><span class="mini-mark"></span>You <b id="mini-score-human">0</b> <span><span id="mini-unit-human">pts</span> · ⚡</span><b id="mini-energy-human">3</b></span>
+          <span class="mini computer"><span class="mini-mark"></span>CPU <b id="mini-score-computer">0</b> <span><span id="mini-unit-computer">pts</span> · ⚡</span><b id="mini-energy-computer">3</b></span>
         </div>
       </div>
 
@@ -125,6 +125,7 @@
   <!-- Order matters: rules first, then the opponent, then the page logic. -->
   <script src="game.js"></script>
   <script src="ai.js"></script>
+  <script src="format.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

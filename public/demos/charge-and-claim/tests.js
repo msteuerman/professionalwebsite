@@ -14,6 +14,7 @@
   const isNode = typeof module === 'object' && module.exports;
   const G  = isNode ? require('./game.js') : root.ChargeClaim;
   const AI = isNode ? require('./ai.js')   : root.ChargeClaimAI;
+  const F  = isNode ? require('./format.js') : root.ChargeClaimFormat;
   const H = G.HUMAN, C = G.COMPUTER;
 
   /* ---------- Tiny test harness ---------- */
@@ -378,6 +379,28 @@
 
   test('the computer refuses an empty action list', () => {
     assertThrows(() => AI.chooseComputerAction(G.newGame(), []));
+  });
+
+  /* ======================= 9. Move wording ======================= */
+
+  test('wording: 1 point is singular, other counts are plural', () => {
+    assertEqual(F.signedPoints(1), '+1 point');
+    assertEqual(F.signedPoints(3), '+3 points');
+    assertEqual(F.plural(1, 'square'), '1 square');
+    assertEqual(F.plural(0, 'pair'), '0 pairs');
+    assertEqual(F.plural(2, 'computer square'), '2 computer squares');
+    assertEqual(F.pointsUnit(1), 'pt');
+    assertEqual(F.pointsUnit(0), 'pts');
+  });
+
+  test('regression: claiming B2 on an empty board reads "+1 point"; claims beside your own squares read "+N points"', () => {
+    // The page used to say "+1 points" for the opening claim.
+    const gain = (s, i) => G.score(G.applyAction(s, { type: 'claim', index: i }), H) - G.score(s, H);
+    assertEqual(F.signedPoints(gain(G.newGame(), 5)), '+1 point', 'B2 opener');
+    // Human already owns B2 (5); A2 (4) adds 1 square + 1 pair.
+    assertEqual(F.signedPoints(gain(stateFrom('.... / .H.. / .... / ....'), 4)), '+2 points', 'A2 beside B2');
+    // Human owns A1 (0) and B2 (5); B1 (1) touches both: 1 square + 2 pairs.
+    assertEqual(F.signedPoints(gain(stateFrom('H... / .H.. / .... / ....'), 1)), '+3 points', 'B1 beside A1 and B2');
   });
 
   /* ---------- Report ---------- */

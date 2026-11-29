@@ -234,6 +234,7 @@
     text-align: right;
   }
   .param input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); margin: 0; min-height: 22px; }
+  .param .cue { grid-column: 1 / -1; margin: 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
   .param input[type="color"] {
     grid-column: 1 / -1;
     width: 100%;
@@ -733,7 +734,7 @@ return {
     if (p.handle > 0 && p.handle < 30) out.push({ level: "warn", text: "Handle opening under 30 mm will not fit two fingers." });
     if (p.handle + p.handleThick >= p.height) out.push({ level: "error", text: "Handle is taller than the mug; its ends leave the body." });
     if (p.taper < -8)          out.push({ level: "warn",  text: "Strong inward taper traps the mould; slip casting needs draft." });
-    if (out.length === 0)      out.push({ level: "ok",    text: "Manufacturable as drawn." });
+    if (out.length === 0)      out.push({ level: "ok",    text: "Passes modeled checks." });
     return out;
   },
 };
@@ -1187,6 +1188,11 @@ return {
     return g ? g.name : 'Other';
   }
 
+  // A one-line cue under a slider, by param key. Shown only if that slider exists in the code.
+  const PARAM_CUES = {
+    wall: 'Try increasing the wall thickness and watch the capacity change.',
+  };
+
   function paramRow(pr) {
     const type = pr.type || 'range';
     const row = document.createElement('div');
@@ -1214,6 +1220,14 @@ return {
       input.addEventListener('input', () => { values[pr.key] = parseFloat(input.value); fmt(); queueRebuild(); });
       row.appendChild(out);
       row.appendChild(input);
+      if (PARAM_CUES[pr.key]) {
+        const cue = document.createElement('p');
+        cue.className = 'cue';
+        cue.id = input.id + '-cue';
+        cue.textContent = PARAM_CUES[pr.key];
+        input.setAttribute('aria-describedby', cue.id);
+        row.appendChild(cue);
+      }
     } else if (type === 'color') {
       const out = document.createElement('output');
       const input = document.createElement('input');
@@ -1567,6 +1581,9 @@ return {
 
   // ---------- Boot ----------
   setCodeOpen(window.matchMedia('(min-width: 1180px)').matches, false);
+  // Every run saves the code, so a visitor who opened an earlier version still has its default
+  // saved. If that saved code is the earlier default unedited, load the current default instead.
+  if (typeof saved.code === 'string' && saved.code.trim() === DEFAULT_CODE.replace('"Passes modeled checks."', '"Manufacturable as drawn."')) saved.code = DEFAULT_CODE;
   $('code').value = (typeof saved.code === 'string' && saved.code.trim()) ? saved.code : DEFAULT_CODE;
   if (saved.values && typeof saved.values === 'object') values = saved.values;
   makeGrid();

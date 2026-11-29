@@ -76,6 +76,8 @@ section { display: grid; gap: 22px; min-width: 0; scroll-margin-top: 16px; }
 
 /* ---------- headline ---------- */
 header { display: grid; gap: 22px; }
+.headline { font-size: 1.2rem; font-weight: 600; line-height: 1.4; max-width: 62ch; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px 28px; margin-top: 6px; }
 .stat { padding-top: 10px; border-top: 2px solid var(--ink); display: grid; gap: 6px; align-content: start; }
 .stat .big { font-family: var(--font-display); font-size: clamp(2rem, 4.4vw, 2.6rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; font-variant-numeric: tabular-nums; }
@@ -188,7 +190,7 @@ header { display: grid; gap: 22px; }
 .val { font-family: var(--font-mono); font-size: 12px; line-height: 1.25; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .val .n { color: var(--muted); display: block; }
 details.table-view > summary { cursor: pointer; font-size: 14px; font-weight: 500; color: var(--muted); }
-.tscroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+.tscroll { position: relative; overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
 details.table-view .tscroll { margin-top: 10px; }
 table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
 caption { text-align: left; font-size: 13px; color: var(--muted); padding: 0 10px 8px; caption-side: top; }
@@ -279,7 +281,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     <h1>Same Complaint, Two Rulebooks</h1>
     <p class="lede">One AI support assistant, one company policy, five customer complaints. The only thing that changes is the decision rules it follows. Here is what each version decided, what it would cost the company, and what had to be fixed after the first run.</p>
 <!--@stats-->
-    <p class="next-line"><a class="go" href="#compare">See it on one complaint: C2, the late espresso-machine return &darr;</a><a class="prof-link" href="#for-professor">Grading this? Checklist, revision log and every file &darr;</a></p>
+    <p class="next-line"><a class="go" href="#case-c2">See it on one complaint: C2, the late espresso-machine return &darr;</a><a class="prof-link" href="#for-professor">Grading this? Checklist, revision log and every file &darr;</a></p>
   </header>
 
   <section id="compare" aria-labelledby="compare-h">
@@ -428,18 +430,38 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   });
   var initial = tabs.findIndex(function (t) { return t.getAttribute("aria-selected") === "true"; });
   select(initial < 0 ? 0 : initial);
-  function fromHash(scroll) {
-    var id = decodeURIComponent(location.hash.slice(1));
-    var i = panels.findIndex(function (p) { return p.id === id; });
+  function indexOf(id) { return panels.findIndex(function (p) { return p.id === id; }); }
+  /* Bring the tab strip and the top of the active panel into view; move focus to the selected tab. */
+  function reveal(i) {
+    document.getElementById("case-tabs").scrollIntoView({ block: "start" });
+    tabs[i].focus({ preventScroll: true });
+  }
+  function fromHash() {
+    var i = indexOf(decodeURIComponent(location.hash.slice(1)));
     if (i < 0) return;
     select(i);
-    if (scroll) {
-      document.getElementById("case-tabs").scrollIntoView({ block: "start" });
-      tabs[i].focus({ preventScroll: true });
-    }
+    reveal(i);
   }
-  fromHash(true);
-  addEventListener("hashchange", function () { fromHash(true); });
+  /* Any in-page link to a complaint (#case-c2 in the headline, the cost table, the no-JS jump list)
+     selects it through the same logic as its tab, records it in the URL so Back returns to the
+     previous complaint, and scrolls it into view. Enter on a focused link fires this click too. */
+  document.addEventListener("click", function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest ? e.target.closest('a[href^="#case-"]') : null;
+    if (!a) return;
+    var id = a.getAttribute("href").slice(1), i = indexOf(id);
+    if (i < 0) return;
+    e.preventDefault();
+    if (location.hash !== "#" + id) {
+      if (history.pushState) history.pushState(null, "", "#" + id);
+      else { location.hash = id; return; }
+    }
+    select(i);
+    reveal(i);
+  });
+  fromHash();
+  addEventListener("popstate", fromHash);
+  addEventListener("hashchange", fromHash);
 })();
 </script>
 </body>

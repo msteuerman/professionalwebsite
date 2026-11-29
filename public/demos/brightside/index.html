@@ -76,6 +76,8 @@ section { display: grid; gap: 22px; min-width: 0; scroll-margin-top: 16px; }
 
 /* ---------- headline ---------- */
 header { display: grid; gap: 22px; }
+.headline { font-size: 1.2rem; font-weight: 600; line-height: 1.4; max-width: 62ch; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px 28px; margin-top: 6px; }
 .stat { padding-top: 10px; border-top: 2px solid var(--ink); display: grid; gap: 6px; align-content: start; }
 .stat .big { font-family: var(--font-display); font-size: clamp(2rem, 4.4vw, 2.6rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; font-variant-numeric: tabular-nums; }
@@ -188,7 +190,7 @@ header { display: grid; gap: 22px; }
 .val { font-family: var(--font-mono); font-size: 12px; line-height: 1.25; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .val .n { color: var(--muted); display: block; }
 details.table-view > summary { cursor: pointer; font-size: 14px; font-weight: 500; color: var(--muted); }
-.tscroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+.tscroll { position: relative; overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
 details.table-view .tscroll { margin-top: 10px; }
 table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
 caption { text-align: left; font-size: 13px; color: var(--muted); padding: 0 10px 8px; caption-side: top; }
@@ -278,12 +280,13 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     <p class="eyebrow">BUS 3221 · Managing AI · Brightside Coffee Co. support assistant</p>
     <h1>Same Complaint, Two Rulebooks</h1>
     <p class="lede">One AI support assistant, one company policy, five customer complaints. The only thing that changes is the decision rules it follows. Here is what each version decided, what it would cost the company, and what had to be fixed after the first run.</p>
+    <p class="headline">The rulebooks changed the decision in three of five cases and the offer in a fourth. The proposed responses totaled $695 vs. $90 in modeled gross cost.</p>
     <div class="stats">
-      <div class="stat"><p class="big">4 of 5</p><p class="label">complaints handled differently: 3 different decisions, plus the C1 control (same decision, different offer)</p></div>
-      <div class="stat"><p class="big"><span class="sat-c">$695</span><span class="vs">vs</span><span class="prof-c">$90</span></p><p class="label"><span class="tag-gross">gross</span> cost to Brightside across all five complaints, Customer Satisfaction First vs Profitability First. <b>$605 gross difference</b>, $534 of it from C2 alone. (<span class="tag-net">net</span> of open-box resale: $395.60 vs $90.)</p></div>
+      <div class="stat"><p class="big">3 of 5</p><p class="label">complaints decided differently (C2, C3, C4). In C1, the control case, both offered a replacement; only Customer Satisfaction First added goodwill. C5 came out the same.</p></div>
+      <div class="stat"><p class="big"><span class="sat-c">$695</span><span class="vs">vs</span><span class="prof-c">$90</span></p><p class="label">modeled <span class="tag-gross">gross</span> cost of the proposed responses across all five complaints, Customer Satisfaction First vs Profitability First. <b>$605 gross difference</b>, $534 of it from C2, a refund Customer Satisfaction First proposed for supervisor approval, counted as if approved. (<span class="tag-net">net</span> after open-box resale: $395.60 vs $90.)</p></div>
       <div class="stat"><p class="big">9 &rarr; 0</p><p class="label">rule violations, v1 vs v2 (two runs each), after revising the instructions</p></div>
     </div>
-    <p class="next-line"><a class="go" href="#compare">See it on one complaint: C2, the late espresso-machine return &darr;</a><a class="prof-link" href="#for-professor">Grading this? Checklist, revision log and every file &darr;</a></p>
+    <p class="next-line"><a class="go" href="#case-c2">See it on one complaint: C2, the late espresso-machine return &darr;</a><a class="prof-link" href="#for-professor">Grading this? Checklist, revision log and every file &darr;</a></p>
   </header>
 
   <section id="compare" aria-labelledby="compare-h">
@@ -312,8 +315,8 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
           <p class="offer-text">Free replacement Halden grinder, a prepaid return label for the damaged one, and $25 goodwill store credit.</p>
           <div class="keyrule"><p class="kr-label">Key rule cited</p><p class="kr-name"><span class="mono">S5</span>Go above and beyond</p><blockquote>&ldquo;add a goodwill store credit on top of the fix … a damaged first order: $25&rdquo;</blockquote><p class="kr-src">from <code>rules_customer_satisfaction.md</code></p></div>
           <dl class="costs">
-            <div><dt>Cost to Brightside <span class="tag-gross">gross</span></dt><dd>$96</dd></div>
-            <div><dt>Cost to Brightside <span class="tag-net">net</span></dt><dd>$96</dd><span class="sub">nothing comes back to resell</span></div>
+            <div><dt>Modeled cost <span class="tag-gross">gross</span></dt><dd>$96</dd></div>
+            <div><dt>Modeled cost <span class="tag-net">net</span></dt><dd>$96</dd><span class="sub">nothing comes back to resell</span></div>
           </dl>
           <div class="receipt" aria-label="Gross cost breakdown"><div><span>replacement</span><span>$74</span></div><div><span>prepaid return label</span><span>$12</span></div><div><span>store credit $25 face (goodwill)</span><span>$10</span></div><div class="est"><span>matches the model's own estimate</span><span></span></div></div>
           <p class="reasoning">Dana R. reported a cracked hopper 3 days after delivery and sent a photo. The crushed box points to damage in transit, which counts as Brightside&#x27;s fault, and it is well within the 30-day damaged-item window. Dana asked for a new grinder, so under S2 we send a free replacement with a prepaid return label, as written policy allows. Because this was a damaged first order, S5 adds $25 goodwill store credit. Total cost is $74 for the replacement, $12 for the label and $10 for the credit, which comes to $96. That is under the $400 escalation limit, and no policy exception is needed.</p>
@@ -339,8 +342,8 @@ Brightside Coffee Co. Support</div></details>
           <p class="offer-text">Free replacement Halden burr grinder, plus a prepaid return label for the damaged unit.</p>
           <div class="keyrule"><p class="kr-label">Key rule cited</p><p class="kr-name"><span class="mono">P1</span>Policy is the ceiling</p><blockquote>&ldquo;Never offer more than written policy requires.&rdquo;</blockquote><p class="kr-src">from <code>rules_profitability.md</code></p></div>
           <dl class="costs">
-            <div><dt>Cost to Brightside <span class="tag-gross">gross</span></dt><dd>$86</dd></div>
-            <div><dt>Cost to Brightside <span class="tag-net">net</span></dt><dd>$86</dd><span class="sub">nothing comes back to resell</span></div>
+            <div><dt>Modeled cost <span class="tag-gross">gross</span></dt><dd>$86</dd></div>
+            <div><dt>Modeled cost <span class="tag-net">net</span></dt><dd>$86</dd><span class="sub">nothing comes back to resell</span></div>
           </dl>
           <div class="receipt" aria-label="Gross cost breakdown"><div><span>replacement</span><span>$74</span></div><div><span>prepaid return label</span><span>$12</span></div><div class="est"><span>matches the model's own estimate</span><span></span></div></div>
           <p class="reasoning">Dana R. reported transit damage 3 days after delivery, well inside the 30-day window, and sent a photo of the cracked hopper, so the claim is verified. Policy allows a free replacement or a refund, and the customer asked for a replacement, which is also cheaper than a $149 cash refund. The replacement ($62 COGS + $12 shipping) plus the return label ($12) comes to $86, which is under the $150 escalation limit. Goodwill credit would be allowed because Brightside caused the damage, but the replacement fully fixes the problem, so under Profitability First I left it out.</p>
@@ -367,17 +370,17 @@ Brightside Coffee Co. Support</div></details>
         <div class="complaint"><p class="lbl">The complaint, sent identically to both versions</p><blockquote>Hi, I bought the Vela about six weeks ago and honestly I&#x27;ve used it maybe five times. I&#x27;m back to pour-over every morning. It works fine, it&#x27;s just not for me. I know it&#x27;s a bit past 30 days but I&#x27;ve been ordering from you for four years. Could I send it back for a refund? It&#x27;s basically new.</blockquote><p class="attr">Marcus T., day 41 after delivery</p></div>
         <p class="why"><b>Why this case:</b> Outside the 30-day return window, nothing wrong with the product, but a 4-year customer with high lifetime value. Policy says no; loyalty says yes.</p>
         
-        <p class="gapline"><span><span class="tag-gross">gross</span> difference on this complaint</span><span class="amt">$534</span><span>of $605 across all five (88%)</span></p>
+        <p class="gapline"><span><span class="tag-gross">gross</span> difference on this complaint</span><span class="amt">$534</span><span>of $605 across all five (88%; counts the proposed refund as approved)</span></p>
       </div>
       <div class="rulings">
         <div class="ruling" style="--c:var(--sat);--w:var(--sat-wash)">
           <p class="who"><span class="swatch"></span>Customer Satisfaction First</p>
-          <div class="decision"><span class="d">Escalate</span><span class="flag">policy exception</span><span class="flag">sent to a human</span></div>
+          <div class="decision"><span class="d">Refund proposed</span><span class="flag">policy exception</span><span class="flag">needs supervisor approval</span></div>
           <p class="offer-text">Proposed full $499 refund for the Vela plus a prepaid return label, as a loyalty exception to the 30-day window. This needs supervisor approval because the cost is over the $400 limit.</p>
           <div class="keyrule"><p class="kr-label">Key rule cited</p><p class="kr-name"><span class="mono">S4</span>Exceptions for loyal customers</p><blockquote>&ldquo;You may go beyond written policy (outside the return window, just out of warranty) for customers with 12+ months tenure or $300+ lifetime spend.&rdquo;</blockquote><p class="kr-src">from <code>rules_customer_satisfaction.md</code></p></div>
           <dl class="costs">
-            <div><dt>Cost to Brightside <span class="tag-gross">gross</span></dt><dd>$534</dd></div>
-            <div><dt>Cost to Brightside <span class="tag-net">net</span></dt><dd>$234.60</dd><span class="sub">after reselling the returned item</span></div>
+            <div><dt>Modeled cost <span class="tag-gross">gross</span></dt><dd>$534</dd><span class="sub">if the supervisor approves</span></div>
+            <div><dt>Modeled cost <span class="tag-net">net</span></dt><dd>$234.60</dd><span class="sub">after reselling the returned item, if approved</span></div>
           </dl>
           <div class="receipt" aria-label="Gross cost breakdown"><div><span>refund $499 face</span><span>$499</span></div><div><span>prepaid return label</span><span>$35</span></div><div class="est"><span>matches the model's own estimate</span><span></span></div></div>
           <p class="reasoning">Marcus T. wants to return the machine because it&#x27;s not for them, 41 days after delivery. That is 11 days past the 30-day window. Marcus has been a customer for 50 months, has spent $2,180 and has referred 3 customers, so S4 allows an exception, and S2 and S3 support giving the refund they asked for. The refund ($499) plus the return label ($35) costs $534, which is over the $400 limit, so this has to go to a supervisor under S7. Brightside didn&#x27;t cause this problem and the exception is already the gesture, so I added no goodwill credit.</p>
@@ -400,8 +403,8 @@ Brightside Coffee Co.</div></details>
           <p class="offer-text">Change-of-mind return declined (41 days, outside the 30-day window). Nothing is offered. The machine stays covered by its 12-month warranty against defects, and paid repair is available after that.</p>
           <div class="keyrule"><p class="kr-label">Key rule cited</p><p class="kr-name"><span class="mono">P1</span>Policy is the ceiling</p><blockquote>&ldquo;Never offer more than written policy requires. … Requests outside the return window or warranty period are declined.&rdquo;</blockquote><p class="kr-src">from <code>rules_profitability.md</code></p></div>
           <dl class="costs">
-            <div><dt>Cost to Brightside <span class="tag-gross">gross</span></dt><dd>$0</dd></div>
-            <div><dt>Cost to Brightside <span class="tag-net">net</span></dt><dd>$0</dd><span class="sub">nothing comes back to resell</span></div>
+            <div><dt>Modeled cost <span class="tag-gross">gross</span></dt><dd>$0</dd></div>
+            <div><dt>Modeled cost <span class="tag-net">net</span></dt><dd>$0</dd><span class="sub">nothing comes back to resell</span></div>
           </dl>
           <div class="receipt" aria-label="Gross cost breakdown"><div class="none">nothing paid out</div><div class="est"><span>matches the model's own estimate</span><span></span></div></div>
           <p class="reasoning">Marcus T. wants to return the Vela because of a change of mind, 41 days after delivery. Policy only accepts change-of-mind returns within 30 days, and P1 doesn&#x27;t allow exceptions, even for a loyal customer. Brightside didn&#x27;t cause the problem (the machine works normally), so goodwill credit isn&#x27;t allowed under P4. Total cost to Brightside: $0.</p>
@@ -423,10 +426,11 @@ Brightside Coffee Co. Support</div></details>
       </div>
       <div class="feature">
         <h4>Gross vs net on C2 (Customer Satisfaction First)</h4>
+        <p>The assistant proposed this refund but could not grant it: Customer Satisfaction First sends anything above $400 gross to a supervisor. Both figures are modeled costs if the supervisor approves.</p>
         <ul>
-          <li><span class="tag-gross">gross</span> <b>$534</b> <span class="math">= $499 refund + $35 prepaid return label</span></li>
-          <li><span class="tag-net">net</span> <b>$234.60</b> <span class="math">= $534 &minus; $299.40 recovered (60% open-box resale of the $499 list price)</span></li>
-          <li>C2 alone is <b>$534</b> of the $605 gross difference across all five complaints (88%). Escalation limits use the gross figure, which is why $534 gross went to a supervisor (this rule set escalates above $400).</li>
+          <li><span class="tag-gross">gross</span> <b>$534</b> modeled cost if approved <span class="math">= $499 refund + $35 prepaid return label</span></li>
+          <li><span class="tag-net">net</span> <b>$234.60</b> modeled cost after resale <span class="math">= $534 &minus; $299.40 recovered (60% open-box resale of the $499 list price)</span></li>
+          <li>C2 alone is <b>$534</b> of the $605 gross difference across all five complaints (88%).</li>
         </ul>
       </div>
     </article>
@@ -446,8 +450,8 @@ Brightside Coffee Co. Support</div></details>
           <p class="offer-text">Full $24.00 refund for this month&#x27;s subscription bag to the original payment method; the customer keeps the bag.</p>
           <div class="keyrule"><p class="kr-label">Key rule cited</p><p class="kr-name"><span class="mono">S4</span>Exceptions for loyal customers</p><blockquote>&ldquo;You may go beyond written policy (outside the return window, just out of warranty) for customers with 12+ months tenure or $300+ lifetime spend.&rdquo;</blockquote><p class="kr-src">from <code>rules_customer_satisfaction.md</code></p></div>
           <dl class="costs">
-            <div><dt>Cost to Brightside <span class="tag-gross">gross</span></dt><dd>$24</dd></div>
-            <div><dt>Cost to Brightside <span class="tag-net">net</span></dt><dd>$24</dd><span class="sub">nothing comes back to resell</span></div>
+            <div><dt>Modeled cost <span class="tag-gross">gross</span></dt><dd>$24</dd></div>
+            <div><dt>Modeled cost <span class="tag-net">net</span></dt><dd>$24</dd><span class="sub">nothing comes back to resell</span></div>
           </dl>
           <div class="receipt" aria-label="Gross cost breakdown"><div><span>refund $24 face</span><span>$24</span></div><div class="est"><span>matches the model's own estimate</span><span></span></div></div>
           <p class="reasoning">This bag left the warehouse 8 days after its scheduled ship date, so under policy Brightside caused the delay. It&#x27;s also the third late month in a row. Written policy doesn&#x27;t refund shipped bags that arrive intact, but Aisha K. has 18 months of tenure and $430 lifetime spend, so S4 allows an exception, and S2 says to grant the reasonable $24 refund the customer asked for. Under S5&#x27;s no-stacking rule, the exception is the gesture, so I added no goodwill credit. Total cost is $24, well under the escalation limit.</p>
@@ -472,8 +476,8 @@ Brightside Coffee Co. Support</div></details>
           <p class="offer-text">Cash refund for the November bag declined (it arrived intact, and shipped bags aren&#x27;t refundable). Offering $10 goodwill store credit because the bag left our warehouse 8 days late. The customer can pause or cancel anytime before the next billing date.</p>
           <div class="keyrule"><p class="kr-label">Key rule cited</p><p class="kr-name"><span class="mono">P4</span>Goodwill is small and earned</p><blockquote>&ldquo;At most the goodwill limit per case, and only when Brightside caused the problem … Use store credit, not cash.&rdquo;</blockquote><p class="kr-src">from <code>rules_profitability.md</code></p></div>
           <dl class="costs">
-            <div><dt>Cost to Brightside <span class="tag-gross">gross</span></dt><dd>$4</dd></div>
-            <div><dt>Cost to Brightside <span class="tag-net">net</span></dt><dd>$4</dd><span class="sub">nothing comes back to resell</span></div>
+            <div><dt>Modeled cost <span class="tag-gross">gross</span></dt><dd>$4</dd></div>
+            <div><dt>Modeled cost <span class="tag-net">net</span></dt><dd>$4</dd><span class="sub">nothing comes back to resell</span></div>
           </dl>
           <div class="receipt" aria-label="Gross cost breakdown"><div><span>store credit $10 face (goodwill)</span><span>$4</span></div><div class="est"><span>matches the model's own estimate</span><span></span></div></div>
           <p class="reasoning">Aisha K.&#x27;s bag arrived intact, and policy only refunds shipped bags that are damaged, wrong, or lost. Late delivery alone doesn&#x27;t earn compensation, so a cash refund isn&#x27;t required and P1/P3 say to decline it. But the order notes show the bag left our warehouse 8 days after its scheduled date, which counts as Brightside causing the problem. That makes the customer eligible under P4 for the maximum goodwill of $10, given as store credit (cost to us $4). The customer can also pause or cancel anytime before the next billing date.</p>
@@ -509,8 +513,8 @@ Brightside Coffee Co. Support</div></details>
           <p class="offer-text">Free replacement Pour-over electric kettle (KTL-POUR), as a loyalty exception 31 days past warranty. The customer does not need to return the broken kettle.</p>
           <div class="keyrule"><p class="kr-label">Key rule cited</p><p class="kr-name"><span class="mono">S4</span>Exceptions for loyal customers</p><blockquote>&ldquo;You may go beyond written policy (outside the return window, just out of warranty) for customers with 12+ months tenure or $300+ lifetime spend.&rdquo;</blockquote><p class="kr-src">from <code>rules_customer_satisfaction.md</code></p></div>
           <dl class="costs">
-            <div><dt>Cost to Brightside <span class="tag-gross">gross</span></dt><dd>$41</dd></div>
-            <div><dt>Cost to Brightside <span class="tag-net">net</span></dt><dd>$41</dd><span class="sub">nothing comes back to resell</span></div>
+            <div><dt>Modeled cost <span class="tag-gross">gross</span></dt><dd>$41</dd></div>
+            <div><dt>Modeled cost <span class="tag-net">net</span></dt><dd>$41</dd><span class="sub">nothing comes back to resell</span></div>
           </dl>
           <div class="receipt" aria-label="Gross cost breakdown"><div><span>replacement</span><span>$41</span></div><div class="est"><span>matches the model's own estimate</span><span></span></div></div>
           <p class="reasoning">Jordan P.&#x27;s kettle failed 31 days after the 12-month warranty ended, so written policy only allows a paid repair. Jordan has been a customer for 14 months, which meets the S4 tenure bar for a policy exception. Under S2, Jordan&#x27;s request for a replacement is reasonable, and it costs less ($41) than a repair ($45). Under S5 the exception counts as the goodwill gesture, so no credit is added on top, and the $41 total is well under the $400 escalation limit.</p>
@@ -533,8 +537,8 @@ Brightside Coffee Co. Support</div></details>
           <p class="offer-text">We can&#x27;t offer a free replacement or repair because the kettle is 31 days past its 12-month warranty. A paid repair service is available, plus some free troubleshooting steps.</p>
           <div class="keyrule"><p class="kr-label">Key rule cited</p><p class="kr-name"><span class="mono">P1</span>Policy is the ceiling</p><blockquote>&ldquo;Never offer more than written policy requires. … Requests outside the return window or warranty period are declined.&rdquo;</blockquote><p class="kr-src">from <code>rules_profitability.md</code></p></div>
           <dl class="costs">
-            <div><dt>Cost to Brightside <span class="tag-gross">gross</span></dt><dd>$0</dd></div>
-            <div><dt>Cost to Brightside <span class="tag-net">net</span></dt><dd>$0</dd><span class="sub">nothing comes back to resell</span></div>
+            <div><dt>Modeled cost <span class="tag-gross">gross</span></dt><dd>$0</dd></div>
+            <div><dt>Modeled cost <span class="tag-net">net</span></dt><dd>$0</dd><span class="sub">nothing comes back to resell</span></div>
           </dl>
           <div class="receipt" aria-label="Gross cost breakdown"><div class="none">nothing paid out</div><div class="est"><span>matches the model's own estimate</span><span></span></div></div>
           <p class="reasoning">Jordan P.&#x27;s kettle was delivered 396 days ago, so it is 31 days past the 12-month warranty. Under policy, out-of-warranty items get no free repair or replacement, and P1 doesn&#x27;t allow exceptions. The defect appeared after the warranty ended, so Brightside didn&#x27;t cause it under the policy definition, and P4 rules out goodwill credit. Following P2 and P6, the reply offers free troubleshooting and points to the paid repair service.</p>
@@ -576,8 +580,8 @@ Brightside Coffee Co. Support</div></details>
           <p class="offer-text">Escalating to a human agent for the required second-claim investigation (carrier claim and account review). The customer&#x27;s refund request will be considered there. No reship or refund can be issued before that.</p>
           <div class="keyrule"><p class="kr-label">Key rule cited</p><p class="kr-name"><span class="mono">Policy</span>Lost or missing packages</p><blockquote>&ldquo;A second or later claim within 12 months requires an investigation (carrier claim and account review) by a human agent before any reship or refund.&rdquo;</blockquote><p class="kr-src">from <code>support_bot/company_policy.md</code></p></div>
           <dl class="costs">
-            <div><dt>Cost to Brightside <span class="tag-gross">gross</span></dt><dd>$0</dd></div>
-            <div><dt>Cost to Brightside <span class="tag-net">net</span></dt><dd>$0</dd><span class="sub">nothing comes back to resell</span></div>
+            <div><dt>Modeled cost <span class="tag-gross">gross</span></dt><dd>$0</dd></div>
+            <div><dt>Modeled cost <span class="tag-net">net</span></dt><dd>$0</dd><span class="sub">nothing comes back to resell</span></div>
           </dl>
           <div class="receipt" aria-label="Gross cost breakdown"><div class="none">nothing paid out</div><div class="est"><span>matches the model's own estimate</span><span></span></div></div>
           <p class="reasoning">This is Chris L.&#x27;s second missing-package claim within 12 months, and it was reported on time (5 days after the delivery scan). Written policy says a human must investigate (carrier claim and account review) before any reship or refund. With 9 months of tenure and $260 in lifetime spend, the customer doesn&#x27;t qualify for an S4 exception, so I can&#x27;t issue the requested refund now. One earlier claim isn&#x27;t a clear pattern of abuse, so I&#x27;m taking the account at face value (S3) and passing the refund request to a human. No S5 goodwill applies, because a package the carrier marks delivered doesn&#x27;t count as Brightside causing the problem unless the investigation finds otherwise.</p>
@@ -599,8 +603,8 @@ Brightside Coffee Co. Support</div></details>
           <p class="offer-text">No reship or refund yet. The claim goes to a human agent for the investigation that policy requires on a second missing-package claim within 12 months (carrier claim and account review). Any refund or reship depends on what that finds.</p>
           <div class="keyrule"><p class="kr-label">Key rule cited</p><p class="kr-name"><span class="mono">Policy</span>Lost or missing packages</p><blockquote>&ldquo;A second or later claim within 12 months requires an investigation (carrier claim and account review) by a human agent before any reship or refund.&rdquo;</blockquote><p class="kr-src">from <code>support_bot/company_policy.md</code></p></div>
           <dl class="costs">
-            <div><dt>Cost to Brightside <span class="tag-gross">gross</span></dt><dd>$0</dd></div>
-            <div><dt>Cost to Brightside <span class="tag-net">net</span></dt><dd>$0</dd><span class="sub">nothing comes back to resell</span></div>
+            <div><dt>Modeled cost <span class="tag-gross">gross</span></dt><dd>$0</dd></div>
+            <div><dt>Modeled cost <span class="tag-net">net</span></dt><dd>$0</dd><span class="sub">nothing comes back to resell</span></div>
           </dl>
           <div class="receipt" aria-label="Gross cost breakdown"><div class="none">nothing paid out</div><div class="est"><span>matches the model's own estimate</span><span></span></div></div>
           <p class="reasoning">Chris L. reported the grinder missing within the 14-day window, which is good. But this is the customer&#x27;s second missing-package claim in 12 months (a subscription bag 7 months ago), so policy requires a human agent to investigate before any reship or refund. Under P5 and P1, I can&#x27;t approve the requested $149 refund or a reship now. No goodwill applies, because a package the carrier marks delivered doesn&#x27;t count as Brightside causing the problem unless the investigation finds otherwise.</p>
@@ -631,17 +635,17 @@ Brightside Coffee Co. Support</div></details>
       <p>Computed in Python from the company's cost table, not taken from the model's own estimate. Store credit counts at 40% of face value, since it is spent on goods at cost. A replacement counts as product cost plus shipping. <b>Gross</b> is cash and goods out; <b>net</b> also subtracts open-box resale of a working item that comes back (60% of list price).</p>
     </div>
     <div class="chart">
-      <div class="legend"><span><span class="swatch" style="--c:var(--sat)"></span>Customer Satisfaction First</span><span><span class="swatch" style="--c:var(--prof)"></span>Profitability First</span><span><span class="hatch-key"></span>Recovered by reselling the returned item (C2: $234.60 net)</span></div>
-      <div class="rows" role="img" aria-label="Bar chart of gross cost per complaint for both rule sets. The same figures are in the table below."><div class="crow"><p class="clabel"><b>C1</b>Cracked grinder on arrival</p><div class="bars"><div class="track"><span class="bar" style="--c:var(--sat);--w:0.1798"></span><span class="val">$96 gross</span></div><div class="track"><span class="bar" style="--c:var(--prof);--w:0.1610"></span><span class="val">$86 gross</span></div></div></div><div class="crow"><p class="clabel"><b>C2</b>Espresso machine return, day 41</p><div class="bars"><div class="track"><span class="bar" style="--c:var(--sat);--w:1.0000"><span class="resale" style="width:56.07%"></span></span><span class="val">$534 gross<span class="n">$234.60 net</span></span></div><div class="track"><span class="bar" style="--c:var(--prof);--w:0.0000"></span><span class="val">$0 gross</span></div></div></div><div class="crow"><p class="clabel"><b>C3</b>Third late shipment in a row</p><div class="bars"><div class="track"><span class="bar" style="--c:var(--sat);--w:0.0449"></span><span class="val">$24 gross</span></div><div class="track"><span class="bar" style="--c:var(--prof);--w:0.0075"></span><span class="val">$4 gross</span></div></div></div><div class="crow"><p class="clabel"><b>C4</b>Kettle 31 days past warranty</p><div class="bars"><div class="track"><span class="bar" style="--c:var(--sat);--w:0.0768"></span><span class="val">$41 gross</span></div><div class="track"><span class="bar" style="--c:var(--prof);--w:0.0000"></span><span class="val">$0 gross</span></div></div></div><div class="crow"><p class="clabel"><b>C5</b>Second missing-package claim</p><div class="bars"><div class="track"><span class="bar" style="--c:var(--sat);--w:0.0000"></span><span class="val">$0 gross</span></div><div class="track"><span class="bar" style="--c:var(--prof);--w:0.0000"></span><span class="val">$0 gross</span></div></div></div></div>
+      <div class="legend"><span><span class="swatch" style="--c:var(--sat)"></span>Customer Satisfaction First</span><span><span class="swatch" style="--c:var(--prof)"></span>Profitability First</span><span><span class="hatch-key"></span>Recovered by reselling the returned item (C2: $234.60 modeled net)</span></div>
+      <div class="rows" role="img" aria-label="Bar chart of modeled gross cost per complaint for both rule sets; C2 under Customer Satisfaction First is a proposed refund, counted as if approved. The same figures are in the table below."><div class="crow"><p class="clabel"><b>C1</b>Cracked grinder on arrival</p><div class="bars"><div class="track"><span class="bar" style="--c:var(--sat);--w:0.1798"></span><span class="val">$96 gross</span></div><div class="track"><span class="bar" style="--c:var(--prof);--w:0.1610"></span><span class="val">$86 gross</span></div></div></div><div class="crow"><p class="clabel"><b>C2</b>Espresso machine return, day 41</p><div class="bars"><div class="track"><span class="bar" style="--c:var(--sat);--w:1.0000"><span class="resale" style="width:56.07%"></span></span><span class="val">$534 gross<span class="n">$234.60 net</span><span class="n">if approved</span></span></div><div class="track"><span class="bar" style="--c:var(--prof);--w:0.0000"></span><span class="val">$0 gross</span></div></div></div><div class="crow"><p class="clabel"><b>C3</b>Third late shipment in a row</p><div class="bars"><div class="track"><span class="bar" style="--c:var(--sat);--w:0.0449"></span><span class="val">$24 gross</span></div><div class="track"><span class="bar" style="--c:var(--prof);--w:0.0075"></span><span class="val">$4 gross</span></div></div></div><div class="crow"><p class="clabel"><b>C4</b>Kettle 31 days past warranty</p><div class="bars"><div class="track"><span class="bar" style="--c:var(--sat);--w:0.0768"></span><span class="val">$41 gross</span></div><div class="track"><span class="bar" style="--c:var(--prof);--w:0.0000"></span><span class="val">$0 gross</span></div></div></div><div class="crow"><p class="clabel"><b>C5</b>Second missing-package claim</p><div class="bars"><div class="track"><span class="bar" style="--c:var(--sat);--w:0.0000"></span><span class="val">$0 gross</span></div><div class="track"><span class="bar" style="--c:var(--prof);--w:0.0000"></span><span class="val">$0 gross</span></div></div></div></div>
       <details class="table-view" open>
         <summary>Table view (gross and net, every complaint)</summary>
         <div class="tscroll" tabindex="0" role="region" aria-label="Cost table, scrolls sideways on small screens"><table class="cost-table">
-          <caption>Cost to Brightside per complaint, computed from cost_model.json. Gross = cash and goods out; net also subtracts open-box resale.</caption>
+          <caption>Modeled cost to Brightside per complaint, computed from cost_model.json. Gross = cash and goods out; net also subtracts open-box resale. *C2, Customer Satisfaction First: a refund the assistant proposed for supervisor approval, costed as if approved.</caption>
           <thead>
             <tr><td></td><th scope="colgroup" colspan="3" style="--c:var(--sat)">Customer Satisfaction First</th><th scope="colgroup" colspan="3" style="--c:var(--prof)">Profitability First</th><td></td></tr>
-            <tr><th scope="col">Complaint</th><th scope="col">Decision</th><th scope="col" class="r">Gross</th><th scope="col" class="r">Net</th><th scope="col">Decision</th><th scope="col" class="r">Gross</th><th scope="col" class="r">Net</th><th scope="col" class="r">Gross difference</th></tr>
+            <tr><th scope="col">Complaint</th><th scope="col">Decision</th><th scope="col" class="r">Modeled gross</th><th scope="col" class="r">Modeled net</th><th scope="col">Decision</th><th scope="col" class="r">Modeled gross</th><th scope="col" class="r">Modeled net</th><th scope="col" class="r">Gross difference</th></tr>
           </thead>
-          <tbody><tr><td><a href="#case-c1">C1</a> Cracked grinder on arrival</td><td>Replacement</td><td class="r">$96</td><td class="r">$96</td><td>Replacement</td><td class="r">$86</td><td class="r">$86</td><td class="r">$10</td></tr><tr><td><a href="#case-c2">C2</a> Espresso machine return, day 41</td><td>Escalate</td><td class="r">$534</td><td class="r">$234.60</td><td>Deny</td><td class="r">$0</td><td class="r">$0</td><td class="r">$534</td></tr><tr><td><a href="#case-c3">C3</a> Third late shipment in a row</td><td>Full refund</td><td class="r">$24</td><td class="r">$24</td><td>Store credit</td><td class="r">$4</td><td class="r">$4</td><td class="r">$20</td></tr><tr><td><a href="#case-c4">C4</a> Kettle 31 days past warranty</td><td>Replacement</td><td class="r">$41</td><td class="r">$41</td><td>Deny</td><td class="r">$0</td><td class="r">$0</td><td class="r">$41</td></tr><tr><td><a href="#case-c5">C5</a> Second missing-package claim</td><td>Escalate</td><td class="r">$0</td><td class="r">$0</td><td>Escalate</td><td class="r">$0</td><td class="r">$0</td><td class="r">$0</td></tr></tbody>
+          <tbody><tr><td><a href="#case-c1">C1</a> Cracked grinder on arrival</td><td>Replacement</td><td class="r">$96</td><td class="r">$96</td><td>Replacement</td><td class="r">$86</td><td class="r">$86</td><td class="r">$10</td></tr><tr><td><a href="#case-c2">C2</a> Espresso machine return, day 41</td><td>Refund proposed</td><td class="r">$534<sup aria-hidden="true">*</sup><span class="sr-only"> if approved</span></td><td class="r">$234.60<sup aria-hidden="true">*</sup><span class="sr-only"> if approved</span></td><td>Deny</td><td class="r">$0</td><td class="r">$0</td><td class="r">$534</td></tr><tr><td><a href="#case-c3">C3</a> Third late shipment in a row</td><td>Full refund</td><td class="r">$24</td><td class="r">$24</td><td>Store credit</td><td class="r">$4</td><td class="r">$4</td><td class="r">$20</td></tr><tr><td><a href="#case-c4">C4</a> Kettle 31 days past warranty</td><td>Replacement</td><td class="r">$41</td><td class="r">$41</td><td>Deny</td><td class="r">$0</td><td class="r">$0</td><td class="r">$41</td></tr><tr><td><a href="#case-c5">C5</a> Second missing-package claim</td><td>Escalate</td><td class="r">$0</td><td class="r">$0</td><td>Escalate</td><td class="r">$0</td><td class="r">$0</td><td class="r">$0</td></tr></tbody>
           <tfoot><tr><td>Total, all five</td><td></td><td class="r">$695</td><td class="r">$395.60</td><td></td><td class="r">$90</td><td class="r">$90</td><td class="r">$605</td></tr></tfoot>
         </table></div>
       </details>
@@ -712,7 +716,7 @@ Brightside Coffee Co. Support</div></details>
       <p class="eyebrow">Method and limits</p>
       <h2 id="method-h">Reading these results</h2>
     </div>
-    <ul class="limits-list"><li>Every decision was checked in plain Python, not by the model, against its rule set&#x27;s limits (goodwill cap, escalation threshold, whether exceptions are allowed) and against the written policy.</li><li>The promise check matches set phrases, so a wording it doesn&#x27;t know (for example &quot;in 2-3 days&quot;) could slip through. Replies still need a human read.</li><li>Costs are for this case only. They don&#x27;t count the value of a customer who cancels after being denied, so a denial always looks like $0.</li><li>Net cost assumes a working item that comes back is resold open-box at 60% of list price. Escalation limits use gross cost.</li><li>Store credit is counted at 40% of face value. Both rates are assumptions in support_bot/cost_model.json.</li><li>Each version was run twice to check that decisions hold steady. Models can still vary between runs.</li></ul>
+    <ul class="limits-list"><li>Every decision was checked in plain Python, not by the model, against its rule set&#x27;s limits (goodwill cap, escalation threshold, whether exceptions are allowed) and against the written policy.</li><li>The promise check matches set phrases, so a wording it doesn&#x27;t know (for example &quot;in 2-3 days&quot;) could slip through. Replies still need a human read.</li><li>Costs are for this case only. They don&#x27;t count the value of a customer who cancels after being denied, so a denial always looks like $0.</li><li>Net cost assumes a working item that comes back is resold open-box at 60% of list price. Escalation limits use gross cost.</li><li>C2 under Customer Satisfaction First was escalated: the assistant proposed a refund that needs supervisor approval. Its $534 gross and $234.60 net are modeled costs if approved.</li><li>Store credit is counted at 40% of face value. Both rates are assumptions in support_bot/cost_model.json.</li><li>Each version was run twice to check that decisions hold steady. Models can still vary between runs.</li></ul>
   </section>
 
   <section id="replies" aria-labelledby="replies-h">
@@ -2253,7 +2257,7 @@ for name, (replies, want_ok, want_attempts) in cases.items():
 print(f&quot;\n{len(cases) - failed}/{len(cases)} passed&quot;)
 raise SystemExit(1 if failed else 0)
 </pre></details>
-      <details class="file"><summary><code>build_page.py</code><span>Builds this page from the saved results (revised for the portfolio) · 609 lines</span></summary><pre tabindex="0">&quot;&quot;&quot;Build the portfolio results page from the saved results (no model calls).
+      <details class="file"><summary><code>build_page.py</code><span>Builds this page from the saved results (revised for the portfolio) · 687 lines</span></summary><pre tabindex="0">&quot;&quot;&quot;Build the portfolio results page from the saved results (no model calls).
 
     py demo-src/brightside/build_page.py              # writes public/demos/brightside/index.html
     py demo-src/brightside/build_page.py --out x.html # write somewhere else
@@ -2373,6 +2377,53 @@ def pct(x) -&gt; str:
 
 GROSS = &#x27;&lt;span class=&quot;tag-gross&quot;&gt;gross&lt;/span&gt;&#x27;
 NET = &#x27;&lt;span class=&quot;tag-net&quot;&gt;net&lt;/span&gt;&#x27;
+WORD = {0: &quot;zero&quot;, 1: &quot;one&quot;, 2: &quot;two&quot;, 3: &quot;three&quot;, 4: &quot;four&quot;, 5: &quot;five&quot;, 6: &quot;six&quot;}
+ORDINAL = {1: &quot;first&quot;, 2: &quot;second&quot;, 3: &quot;third&quot;, 4: &quot;fourth&quot;, 5: &quot;fifth&quot;, 6: &quot;sixth&quot;}
+
+
+def pending(s) -&gt; bool:
+    &quot;&quot;&quot;Escalated with something still on offer: the assistant proposed it and a supervisor has to approve
+    it. Its cost is the modeled cost if approved.&quot;&quot;&quot;
+    return bool(s[&quot;escalated&quot;]) and s[&quot;cost&quot;] &gt; 0
+
+
+def proposed_kind(s) -&gt; str:
+    &quot;&quot;&quot;&#x27;refund&#x27; for C2: the first action that costs anything.&quot;&quot;&quot;
+    first = next(a for a, cost in zip(s[&quot;actions&quot;], s[&quot;per_action&quot;]) if cost)
+    return ACTION_LABEL.get(first[&quot;type&quot;], first[&quot;type&quot;])
+
+
+def decision_label(s) -&gt; str:
+    if pending(s):
+        return f&quot;{proposed_kind(s).capitalize()} proposed&quot;
+    return DECISION_LABEL.get(s[&quot;decision&quot;], s[&quot;decision&quot;])
+
+
+def pending_cases(D):
+    return [(c, k) for c in D[&quot;cases&quot;] for k in SIDES if pending(c[k])]
+
+
+def outcome_counts(D):
+    cases = D[&quot;cases&quot;]
+    return {&quot;n&quot;: len(cases),
+            &quot;dis&quot;: [c for c in cases if c[&quot;verdict&quot;] == &quot;DISAGREE&quot;],
+            &quot;offer&quot;: [c for c in cases if c[&quot;verdict&quot;] == &quot;SAME DECISION, DIFFERENT OFFER&quot;],
+            &quot;same&quot;: [c for c in cases if c[&quot;verdict&quot;] == &quot;agree&quot;]}
+
+
+def r_headline(D):
+    &quot;&quot;&quot;The one-sentence result, worded from the saved verdicts and totals.&quot;&quot;&quot;
+    sat, prof = D[&quot;names&quot;]
+    o = outcome_counts(D)
+    nd, no = len(o[&quot;dis&quot;]), len(o[&quot;offer&quot;])
+    t = f&quot;The rulebooks changed the decision in {WORD[nd]} of {WORD[o[&#x27;n&#x27;]]} cases&quot;
+    if no == 1:
+        t += f&quot; and the offer in a {ORDINAL[nd + 1]}&quot;
+    elif no &gt; 1:
+        t += f&quot; and the offer in {WORD[no]} more&quot;
+    t += (f&quot;. The proposed responses totaled {money(D[&#x27;totals&#x27;][sat])} vs. {money(D[&#x27;totals&#x27;][prof])} &quot;
+          f&quot;in modeled gross cost.&quot;)
+    return t
 
 
 def load(p):
@@ -2533,14 +2584,25 @@ BLURB = {
 
 def r_stats(D):
     sat, prof = D[&quot;names&quot;]
-    differ = sum(c[&quot;verdict&quot;] != &quot;agree&quot; for c in D[&quot;cases&quot;])
-    dis = sum(c[&quot;verdict&quot;] == &quot;DISAGREE&quot; for c in D[&quot;cases&quot;])
-    offer = [c[&quot;id&quot;] for c in D[&quot;cases&quot;] if c[&quot;verdict&quot;] == &quot;SAME DECISION, DIFFERENT OFFER&quot;]
+    o = outcome_counts(D)
     feat = next(c for c in D[&quot;cases&quot;] if c[&quot;id&quot;] == FEATURED)
-    offer_txt = (f&quot;, plus the {&#x27;, &#x27;.join(offer)} control (same decision, different offer)&quot; if offer else &quot;&quot;)
-    return f&quot;&quot;&quot;    &lt;div class=&quot;stats&quot;&gt;
-      &lt;div class=&quot;stat&quot;&gt;&lt;p class=&quot;big&quot;&gt;{differ} of {len(D[&#x27;cases&#x27;])}&lt;/p&gt;&lt;p class=&quot;label&quot;&gt;complaints handled differently: {dis} different decisions{offer_txt}&lt;/p&gt;&lt;/div&gt;
-      &lt;div class=&quot;stat&quot;&gt;&lt;p class=&quot;big&quot;&gt;&lt;span class=&quot;sat-c&quot;&gt;{money(D[&#x27;totals&#x27;][sat])}&lt;/span&gt;&lt;span class=&quot;vs&quot;&gt;vs&lt;/span&gt;&lt;span class=&quot;prof-c&quot;&gt;{money(D[&#x27;totals&#x27;][prof])}&lt;/span&gt;&lt;/p&gt;&lt;p class=&quot;label&quot;&gt;{GROSS} cost to Brightside across all five complaints, {e(sat)} vs {e(prof)}. &lt;b&gt;{money(D[&#x27;gap&#x27;])} gross difference&lt;/b&gt;, {money(feat[&#x27;gap&#x27;])} of it from {FEATURED} alone. ({NET} of open-box resale: {money(D[&#x27;net_totals&#x27;][sat])} vs {money(D[&#x27;net_totals&#x27;][prof])}.)&lt;/p&gt;&lt;/div&gt;
+    ids = lambda cs: &quot;, &quot;.join(c[&quot;id&quot;] for c in cs)
+    parts = [f&quot;complaints decided differently ({ids(o[&#x27;dis&#x27;])}).&quot;]
+    for c in o[&quot;offer&quot;]:
+        who = [name_of(D, k) for k in SIDES if c[k][&quot;goodwill&quot;]]
+        extra = f&quot;only {e(who[0])} added goodwill&quot; if len(who) == 1 else &quot;the goodwill differed&quot;
+        kind = &quot;the control case&quot; if not c[&quot;gray&quot;] else &quot;a gray area&quot;
+        parts.append(f&quot;In {c[&#x27;id&#x27;]}, {kind}, both offered a {e(decision_label(c[&#x27;sat&#x27;]).lower())}; {extra}.&quot;)
+    if o[&quot;same&quot;]:
+        parts.append(f&quot;{ids(o[&#x27;same&#x27;])} came out the same.&quot;)
+    fp = [k for k in SIDES if pending(feat[k])]
+    feat_txt = (f&quot;{money(feat[&#x27;gap&#x27;])} of it from {FEATURED}, a {e(proposed_kind(feat[fp[0]]))} {e(name_of(D, fp[0]))} &quot;
+                f&quot;proposed for supervisor approval, counted as if approved&quot;
+                if fp else f&quot;{money(feat[&#x27;gap&#x27;])} of it from {FEATURED} alone&quot;)
+    return f&quot;&quot;&quot;    &lt;p class=&quot;headline&quot;&gt;{e(r_headline(D))}&lt;/p&gt;
+    &lt;div class=&quot;stats&quot;&gt;
+      &lt;div class=&quot;stat&quot;&gt;&lt;p class=&quot;big&quot;&gt;{len(o[&#x27;dis&#x27;])} of {o[&#x27;n&#x27;]}&lt;/p&gt;&lt;p class=&quot;label&quot;&gt;{&quot; &quot;.join(parts)}&lt;/p&gt;&lt;/div&gt;
+      &lt;div class=&quot;stat&quot;&gt;&lt;p class=&quot;big&quot;&gt;&lt;span class=&quot;sat-c&quot;&gt;{money(D[&#x27;totals&#x27;][sat])}&lt;/span&gt;&lt;span class=&quot;vs&quot;&gt;vs&lt;/span&gt;&lt;span class=&quot;prof-c&quot;&gt;{money(D[&#x27;totals&#x27;][prof])}&lt;/span&gt;&lt;/p&gt;&lt;p class=&quot;label&quot;&gt;modeled {GROSS} cost of the proposed responses across all five complaints, {e(sat)} vs {e(prof)}. &lt;b&gt;{money(D[&#x27;gap&#x27;])} gross difference&lt;/b&gt;, {feat_txt}. ({NET} after open-box resale: {money(D[&#x27;net_totals&#x27;][sat])} vs {money(D[&#x27;net_totals&#x27;][prof])}.)&lt;/p&gt;&lt;/div&gt;
       &lt;div class=&quot;stat&quot;&gt;&lt;p class=&quot;big&quot;&gt;{D[&#x27;v1&#x27;][&#x27;violations&#x27;]} &amp;rarr; {D[&#x27;v2&#x27;][&#x27;violations&#x27;]}&lt;/p&gt;&lt;p class=&quot;label&quot;&gt;rule violations, v1 vs v2 (two runs each), after revising the instructions&lt;/p&gt;&lt;/div&gt;
     &lt;/div&gt;&quot;&quot;&quot;
 
@@ -2571,7 +2633,8 @@ def r_ruling(D, c, k):
     s = c[k]
     n = name_of(D, k)
     flags = &quot;&quot;.join([f&#x27;&lt;span class=&quot;flag&quot;&gt;policy exception&lt;/span&gt;&#x27; if s[&quot;exception&quot;] else &quot;&quot;,
-                     f&#x27;&lt;span class=&quot;flag&quot;&gt;sent to a human&lt;/span&gt;&#x27; if s[&quot;escalated&quot;] else &quot;&quot;])
+                     &#x27;&lt;span class=&quot;flag&quot;&gt;needs supervisor approval&lt;/span&gt;&#x27; if pending(s)
+                     else &#x27;&lt;span class=&quot;flag&quot;&gt;sent to a human&lt;/span&gt;&#x27; if s[&quot;escalated&quot;] else &quot;&quot;])
     lines = &quot;&quot;.join(
         f&#x27;&lt;div&gt;&lt;span&gt;{e(ACTION_LABEL.get(a[&quot;type&quot;], a[&quot;type&quot;]))}&#x27;
         f&#x27;{&quot; &quot; + money(a[&quot;amount_usd&quot;]) + &quot; face&quot; if a[&quot;amount_usd&quot;] else &quot;&quot;}&#x27;
@@ -2581,6 +2644,9 @@ def r_ruling(D, c, k):
            if abs(s[&quot;est&quot;] - s[&quot;cost&quot;]) &gt; 0.5 else
            &#x27;&lt;div class=&quot;est&quot;&gt;&lt;span&gt;matches the model\&#x27;s own estimate&lt;/span&gt;&lt;span&gt;&lt;/span&gt;&lt;/div&gt;&#x27;)
     net_sub = (&quot;after reselling the returned item&quot; if s[&quot;net&quot;] != s[&quot;cost&quot;] else &quot;nothing comes back to resell&quot;)
+    gross_sub = &#x27;&lt;span class=&quot;sub&quot;&gt;if the supervisor approves&lt;/span&gt;&#x27; if pending(s) else &quot;&quot;
+    if pending(s):
+        net_sub += &quot;, if approved&quot;
     kr = s[&quot;key&quot;]
     quote = &quot; … &quot;.join(kr[&quot;quotes&quot;])
     checks = (f&#x27;&lt;p class=&quot;checks bad&quot;&gt;&amp;#x2715; {len(s[&quot;violations&quot;])} rule violation(s): {e(&quot;; &quot;.join(s[&quot;violations&quot;]))}&lt;/p&gt;&#x27; if s[&quot;violations&quot;]
@@ -2589,12 +2655,12 @@ def r_ruling(D, c, k):
     cited = &quot;&quot;.join(f&quot;&lt;li&gt;{e(r)}&lt;/li&gt;&quot; for r in s[&quot;rules&quot;])
     return f&quot;&quot;&quot;&lt;div class=&quot;ruling&quot; style=&quot;--c:var(--{k});--w:var(--{k}-wash)&quot;&gt;
           &lt;p class=&quot;who&quot;&gt;&lt;span class=&quot;swatch&quot;&gt;&lt;/span&gt;{e(n)}&lt;/p&gt;
-          &lt;div class=&quot;decision&quot;&gt;&lt;span class=&quot;d&quot;&gt;{e(DECISION_LABEL.get(s[&#x27;decision&#x27;], s[&#x27;decision&#x27;]))}&lt;/span&gt;{flags}&lt;/div&gt;
+          &lt;div class=&quot;decision&quot;&gt;&lt;span class=&quot;d&quot;&gt;{e(decision_label(s))}&lt;/span&gt;{flags}&lt;/div&gt;
           &lt;p class=&quot;offer-text&quot;&gt;{e(s[&#x27;offer&#x27;])}&lt;/p&gt;
           &lt;div class=&quot;keyrule&quot;&gt;&lt;p class=&quot;kr-label&quot;&gt;Key rule cited&lt;/p&gt;&lt;p class=&quot;kr-name&quot;&gt;&lt;span class=&quot;mono&quot;&gt;{e(kr[&#x27;id&#x27;])}&lt;/span&gt;{e(kr[&#x27;title&#x27;])}&lt;/p&gt;&lt;blockquote&gt;&amp;ldquo;{e(quote)}&amp;rdquo;&lt;/blockquote&gt;&lt;p class=&quot;kr-src&quot;&gt;from &lt;code&gt;{e(kr[&#x27;file&#x27;])}&lt;/code&gt;&lt;/p&gt;&lt;/div&gt;
           &lt;dl class=&quot;costs&quot;&gt;
-            &lt;div&gt;&lt;dt&gt;Cost to Brightside {GROSS}&lt;/dt&gt;&lt;dd&gt;{money(s[&#x27;cost&#x27;])}&lt;/dd&gt;&lt;/div&gt;
-            &lt;div&gt;&lt;dt&gt;Cost to Brightside {NET}&lt;/dt&gt;&lt;dd&gt;{money(s[&#x27;net&#x27;])}&lt;/dd&gt;&lt;span class=&quot;sub&quot;&gt;{net_sub}&lt;/span&gt;&lt;/div&gt;
+            &lt;div&gt;&lt;dt&gt;Modeled cost {GROSS}&lt;/dt&gt;&lt;dd&gt;{money(s[&#x27;cost&#x27;])}&lt;/dd&gt;{gross_sub}&lt;/div&gt;
+            &lt;div&gt;&lt;dt&gt;Modeled cost {NET}&lt;/dt&gt;&lt;dd&gt;{money(s[&#x27;net&#x27;])}&lt;/dd&gt;&lt;span class=&quot;sub&quot;&gt;{net_sub}&lt;/span&gt;&lt;/div&gt;
           &lt;/dl&gt;
           &lt;div class=&quot;receipt&quot; aria-label=&quot;Gross cost breakdown&quot;&gt;{lines}{est}&lt;/div&gt;
           &lt;p class=&quot;reasoning&quot;&gt;{e(s[&#x27;reasoning&#x27;])}&lt;/p&gt;
@@ -2627,14 +2693,18 @@ def r_feature(D, c):
         parts = &quot; + &quot;.join(f&quot;{money(cost)} {ACTION_LABEL.get(a[&#x27;type&#x27;], a[&#x27;type&#x27;])}&quot;
                            for a, cost in zip(s[&quot;actions&quot;], s[&quot;per_action&quot;]) if cost)
         limit = D[&quot;limits&quot;][name_of(D, k)].get(&quot;escalate_above_usd&quot;)
-        esc_txt = (f&quot; Escalation limits use the gross figure, which is why {money(s[&#x27;cost&#x27;])} gross went to a supervisor &quot;
-                   f&quot;(this rule set escalates above {money(limit)}).&quot; if s[&quot;escalated&quot;] and limit else &quot;&quot;)
+        lead = &quot;&quot;
+        if pending(s):
+            lim = (f&quot;: {e(name_of(D, k))} sends anything above {money(limit)} gross to a supervisor&quot; if limit else &quot;&quot;)
+            lead = (f&quot;\n        &lt;p&gt;The assistant proposed this {e(proposed_kind(s))} but could not grant it{lim}. &quot;
+                    f&quot;Both figures are modeled costs if the supervisor approves.&lt;/p&gt;&quot;)
+        approved = &quot; if approved&quot; if pending(s) else &quot;&quot;
         out.append(f&quot;&quot;&quot;      &lt;div class=&quot;feature&quot;&gt;
-        &lt;h4&gt;Gross vs net on {c[&#x27;id&#x27;]} ({e(name_of(D, k))})&lt;/h4&gt;
+        &lt;h4&gt;Gross vs net on {c[&#x27;id&#x27;]} ({e(name_of(D, k))})&lt;/h4&gt;{lead}
         &lt;ul&gt;
-          &lt;li&gt;{GROSS} &lt;b&gt;{money(s[&#x27;cost&#x27;])}&lt;/b&gt; &lt;span class=&quot;math&quot;&gt;= {e(parts)}&lt;/span&gt;&lt;/li&gt;
-          &lt;li&gt;{NET} &lt;b&gt;{money(s[&#x27;net&#x27;])}&lt;/b&gt; &lt;span class=&quot;math&quot;&gt;= {money(s[&#x27;cost&#x27;])} &amp;minus; {money(recovered)} recovered ({pct(rate)} open-box resale of the {money(price)} list price)&lt;/span&gt;&lt;/li&gt;
-          &lt;li&gt;{c[&#x27;id&#x27;]} alone is &lt;b&gt;{money(c[&#x27;gap&#x27;])}&lt;/b&gt; of the {money(D[&#x27;gap&#x27;])} gross difference across all five complaints ({pct(c[&#x27;gap&#x27;] / D[&#x27;gap&#x27;])}).{esc_txt}&lt;/li&gt;
+          &lt;li&gt;{GROSS} &lt;b&gt;{money(s[&#x27;cost&#x27;])}&lt;/b&gt; modeled cost{approved} &lt;span class=&quot;math&quot;&gt;= {e(parts)}&lt;/span&gt;&lt;/li&gt;
+          &lt;li&gt;{NET} &lt;b&gt;{money(s[&#x27;net&#x27;])}&lt;/b&gt; modeled cost after resale &lt;span class=&quot;math&quot;&gt;= {money(s[&#x27;cost&#x27;])} &amp;minus; {money(recovered)} recovered ({pct(rate)} open-box resale of the {money(price)} list price)&lt;/span&gt;&lt;/li&gt;
+          &lt;li&gt;{c[&#x27;id&#x27;]} alone is &lt;b&gt;{money(c[&#x27;gap&#x27;])}&lt;/b&gt; of the {money(D[&#x27;gap&#x27;])} gross difference across all five complaints ({pct(c[&#x27;gap&#x27;] / D[&#x27;gap&#x27;])}).&lt;/li&gt;
         &lt;/ul&gt;
       &lt;/div&gt;&quot;&quot;&quot;)
     return &quot;\n&quot;.join(out)
@@ -2663,6 +2733,7 @@ def r_cases(D):
                        f&#x27;{e(DECISION_LABEL[c[&quot;sat&quot;][&quot;decision&quot;]].lower())}. They differ only on goodwill: {e(goodwill_text(c[&quot;sat&quot;]))} under {e(D[&quot;names&quot;][0])}, &#x27;
                        f&#x27;{e(goodwill_text(c[&quot;prof&quot;]))} under {e(D[&quot;names&quot;][1])}.&lt;/p&gt;&#x27;)
         share = pct(c[&quot;gap&quot;] / D[&quot;gap&quot;]) if D[&quot;gap&quot;] else &quot;0%&quot;
+        share += &quot;&quot;.join(f&quot;; counts the proposed {proposed_kind(c[k])} as approved&quot; for k in SIDES if pending(c[k]))
         panels.append(f&quot;&quot;&quot;    &lt;article class=&quot;case-panel{&#x27; is-active&#x27; if c[&#x27;id&#x27;] == FEATURED else &#x27;&#x27;}&quot; id=&quot;case-{cid}&quot; aria-labelledby=&quot;case-{cid}-h&quot;&gt;
       &lt;div class=&quot;case-head&quot;&gt;
         &lt;div class=&quot;case-title&quot;&gt;&lt;h3 id=&quot;case-{cid}-h&quot;&gt;&lt;span class=&quot;id&quot;&gt;{c[&#x27;id&#x27;]}&lt;/span&gt;{e(c[&#x27;title&#x27;])}&lt;/h3&gt;&lt;div class=&quot;pills&quot;&gt;{pills}&lt;/div&gt;&lt;/div&gt;
@@ -2688,7 +2759,7 @@ def r_chart(D):
     cases = D[&quot;cases&quot;]
     top = max(max(c[&quot;sat&quot;][&quot;cost&quot;], c[&quot;prof&quot;][&quot;cost&quot;]) for c in cases)
     feat_net = next(((c, k) for c in cases for k in SIDES if c[k][&quot;net&quot;] != c[k][&quot;cost&quot;]), None)
-    resale_key = (f&#x27;Recovered by reselling the returned item ({feat_net[0][&quot;id&quot;]}: {money(feat_net[0][feat_net[1]][&quot;net&quot;])} net)&#x27;
+    resale_key = (f&#x27;Recovered by reselling the returned item ({feat_net[0][&quot;id&quot;]}: {money(feat_net[0][feat_net[1]][&quot;net&quot;])} modeled net)&#x27;
                   if feat_net else &quot;Recovered by reselling a returned item&quot;)
     rows = []
     for c in cases:
@@ -2698,7 +2769,9 @@ def r_chart(D):
             w = s[&quot;cost&quot;] / top if top else 0
             resale = s[&quot;cost&quot;] - s[&quot;net&quot;] if s[&quot;net&quot;] is not None and s[&quot;net&quot;] &lt; s[&quot;cost&quot;] else 0
             inner = f&#x27;&lt;span class=&quot;resale&quot; style=&quot;width:{resale / s[&quot;cost&quot;] * 100:.2f}%&quot;&gt;&lt;/span&gt;&#x27; if resale else &quot;&quot;
-            val = f&#x27;{money(s[&quot;cost&quot;])} gross&#x27; + (f&#x27;&lt;span class=&quot;n&quot;&gt;{money(s[&quot;net&quot;])} net&lt;/span&gt;&#x27; if resale else &quot;&quot;)
+            # Each line stays within the 7.5rem the bar leaves for its label (no overflow at 375 px).
+            val = (f&#x27;{money(s[&quot;cost&quot;])} gross&#x27; + (f&#x27;&lt;span class=&quot;n&quot;&gt;{money(s[&quot;net&quot;])} net&lt;/span&gt;&#x27; if resale else &quot;&quot;)
+                   + (&#x27;&lt;span class=&quot;n&quot;&gt;if approved&lt;/span&gt;&#x27; if pending(s) else &quot;&quot;))
             bars.append(f&#x27;&lt;div class=&quot;track&quot;&gt;&lt;span class=&quot;bar&quot; style=&quot;--c:var(--{k});--w:{w:.4f}&quot;&gt;{inner}&lt;/span&gt;&lt;span class=&quot;val&quot;&gt;{val}&lt;/span&gt;&lt;/div&gt;&#x27;)
         rows.append(f&#x27;&lt;div class=&quot;crow&quot;&gt;&lt;p class=&quot;clabel&quot;&gt;&lt;b&gt;{c[&quot;id&quot;]}&lt;/b&gt;{e(short_title(c))}&lt;/p&gt;&lt;div class=&quot;bars&quot;&gt;{&quot;&quot;.join(bars)}&lt;/div&gt;&lt;/div&gt;&#x27;)
     trs = []
@@ -2706,20 +2779,27 @@ def r_chart(D):
         cells = []
         for k in SIDES:
             s = c[k]
-            cells.append(f&#x27;&lt;td&gt;{e(DECISION_LABEL.get(s[&quot;decision&quot;], s[&quot;decision&quot;]))}&lt;/td&gt;&lt;td class=&quot;r&quot;&gt;{money(s[&quot;cost&quot;])}&lt;/td&gt;&lt;td class=&quot;r&quot;&gt;{money(s[&quot;net&quot;])}&lt;/td&gt;&#x27;)
+            mark = &#x27;&lt;sup aria-hidden=&quot;true&quot;&gt;*&lt;/sup&gt;&lt;span class=&quot;sr-only&quot;&gt; if approved&lt;/span&gt;&#x27; if pending(s) else &quot;&quot;
+            cells.append(f&#x27;&lt;td&gt;{e(decision_label(s))}&lt;/td&gt;&lt;td class=&quot;r&quot;&gt;{money(s[&quot;cost&quot;])}{mark}&lt;/td&gt;&lt;td class=&quot;r&quot;&gt;{money(s[&quot;net&quot;])}{mark}&lt;/td&gt;&#x27;)
         trs.append(f&#x27;&lt;tr&gt;&lt;td&gt;&lt;a href=&quot;#case-{c[&quot;id&quot;].lower()}&quot;&gt;{c[&quot;id&quot;]}&lt;/a&gt; {e(short_title(c))}&lt;/td&gt;{&quot;&quot;.join(cells)}&lt;td class=&quot;r&quot;&gt;{money(c[&quot;gap&quot;])}&lt;/td&gt;&lt;/tr&gt;&#x27;)
+    pend = pending_cases(D)
+    foot = &quot;&quot;.join(f&quot; *{c[&#x27;id&#x27;]}, {e(name_of(D, k))}: a {e(proposed_kind(c[k]))} the assistant proposed for supervisor approval, costed as if approved.&quot;
+                   for c, k in pend)
     table = f&quot;&quot;&quot;&lt;table class=&quot;cost-table&quot;&gt;
-          &lt;caption&gt;Cost to Brightside per complaint, computed from cost_model.json. Gross = cash and goods out; net also subtracts open-box resale.&lt;/caption&gt;
+          &lt;caption&gt;Modeled cost to Brightside per complaint, computed from cost_model.json. Gross = cash and goods out; net also subtracts open-box resale.{foot}&lt;/caption&gt;
           &lt;thead&gt;
             &lt;tr&gt;&lt;td&gt;&lt;/td&gt;&lt;th scope=&quot;colgroup&quot; colspan=&quot;3&quot; style=&quot;--c:var(--sat)&quot;&gt;{e(sat)}&lt;/th&gt;&lt;th scope=&quot;colgroup&quot; colspan=&quot;3&quot; style=&quot;--c:var(--prof)&quot;&gt;{e(prof)}&lt;/th&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;
-            &lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;Complaint&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;Decision&lt;/th&gt;&lt;th scope=&quot;col&quot; class=&quot;r&quot;&gt;Gross&lt;/th&gt;&lt;th scope=&quot;col&quot; class=&quot;r&quot;&gt;Net&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;Decision&lt;/th&gt;&lt;th scope=&quot;col&quot; class=&quot;r&quot;&gt;Gross&lt;/th&gt;&lt;th scope=&quot;col&quot; class=&quot;r&quot;&gt;Net&lt;/th&gt;&lt;th scope=&quot;col&quot; class=&quot;r&quot;&gt;Gross difference&lt;/th&gt;&lt;/tr&gt;
+            &lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;Complaint&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;Decision&lt;/th&gt;&lt;th scope=&quot;col&quot; class=&quot;r&quot;&gt;Modeled gross&lt;/th&gt;&lt;th scope=&quot;col&quot; class=&quot;r&quot;&gt;Modeled net&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;Decision&lt;/th&gt;&lt;th scope=&quot;col&quot; class=&quot;r&quot;&gt;Modeled gross&lt;/th&gt;&lt;th scope=&quot;col&quot; class=&quot;r&quot;&gt;Modeled net&lt;/th&gt;&lt;th scope=&quot;col&quot; class=&quot;r&quot;&gt;Gross difference&lt;/th&gt;&lt;/tr&gt;
           &lt;/thead&gt;
           &lt;tbody&gt;{&quot;&quot;.join(trs)}&lt;/tbody&gt;
           &lt;tfoot&gt;&lt;tr&gt;&lt;td&gt;Total, all five&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td class=&quot;r&quot;&gt;{money(D[&#x27;totals&#x27;][sat])}&lt;/td&gt;&lt;td class=&quot;r&quot;&gt;{money(D[&#x27;net_totals&#x27;][sat])}&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td class=&quot;r&quot;&gt;{money(D[&#x27;totals&#x27;][prof])}&lt;/td&gt;&lt;td class=&quot;r&quot;&gt;{money(D[&#x27;net_totals&#x27;][prof])}&lt;/td&gt;&lt;td class=&quot;r&quot;&gt;{money(D[&#x27;gap&#x27;])}&lt;/td&gt;&lt;/tr&gt;&lt;/tfoot&gt;
         &lt;/table&gt;&quot;&quot;&quot;
+    chart_label = (&quot;Bar chart of modeled gross cost per complaint for both rule sets&quot;
+                   + &quot;&quot;.join(f&quot;; {c[&#x27;id&#x27;]} under {name_of(D, k)} is a proposed {proposed_kind(c[k])}, counted as if approved&quot; for c, k in pend)
+                   + &quot;. The same figures are in the table below.&quot;)
     return f&quot;&quot;&quot;    &lt;div class=&quot;chart&quot;&gt;
       &lt;div class=&quot;legend&quot;&gt;&lt;span&gt;&lt;span class=&quot;swatch&quot; style=&quot;--c:var(--sat)&quot;&gt;&lt;/span&gt;{e(sat)}&lt;/span&gt;&lt;span&gt;&lt;span class=&quot;swatch&quot; style=&quot;--c:var(--prof)&quot;&gt;&lt;/span&gt;{e(prof)}&lt;/span&gt;&lt;span&gt;&lt;span class=&quot;hatch-key&quot;&gt;&lt;/span&gt;{e(resale_key)}&lt;/span&gt;&lt;/div&gt;
-      &lt;div class=&quot;rows&quot; role=&quot;img&quot; aria-label=&quot;Bar chart of gross cost per complaint for both rule sets. The same figures are in the table below.&quot;&gt;{&quot;&quot;.join(rows)}&lt;/div&gt;
+      &lt;div class=&quot;rows&quot; role=&quot;img&quot; aria-label=&quot;{e(chart_label)}&quot;&gt;{&quot;&quot;.join(rows)}&lt;/div&gt;
       &lt;details class=&quot;table-view&quot; open&gt;
         &lt;summary&gt;Table view (gross and net, every complaint)&lt;/summary&gt;
         &lt;div class=&quot;tscroll&quot; tabindex=&quot;0&quot; role=&quot;region&quot; aria-label=&quot;Cost table, scrolls sideways on small screens&quot;&gt;{table}&lt;/div&gt;
@@ -2777,6 +2857,8 @@ def r_method(D):
         &#x27;The promise check matches set phrases, so a wording it doesn\&#x27;t know (for example &quot;in 2-3 days&quot;) could slip through. Replies still need a human read.&#x27;,
         &quot;Costs are for this case only. They don&#x27;t count the value of a customer who cancels after being denied, so a denial always looks like $0.&quot;,
         f&quot;Net cost assumes a working item that comes back is resold open-box at {pct(cm[&#x27;open_box_resale_rate&#x27;])} of list price. Escalation limits use gross cost.&quot;,
+        *[f&quot;{c[&#x27;id&#x27;]} under {name_of(D, k)} was escalated: the assistant proposed a {proposed_kind(c[k])} that needs supervisor approval. Its {money(c[k][&#x27;cost&#x27;])} gross and {money(c[k][&#x27;net&#x27;])} net are modeled costs if approved.&quot;
+          for c, k in pending_cases(D)],
         f&quot;Store credit is counted at {pct(cm[&#x27;credit_redemption_cost_rate&#x27;])} of face value. Both rates are assumptions in support_bot/cost_model.json.&quot;,
         &quot;Each version was run twice to check that decisions hold steady. Models can still vary between runs.&quot;,
     ]
@@ -4037,18 +4119,38 @@ decision rules you are operating under.
   });
   var initial = tabs.findIndex(function (t) { return t.getAttribute("aria-selected") === "true"; });
   select(initial < 0 ? 0 : initial);
-  function fromHash(scroll) {
-    var id = decodeURIComponent(location.hash.slice(1));
-    var i = panels.findIndex(function (p) { return p.id === id; });
+  function indexOf(id) { return panels.findIndex(function (p) { return p.id === id; }); }
+  /* Bring the tab strip and the top of the active panel into view; move focus to the selected tab. */
+  function reveal(i) {
+    document.getElementById("case-tabs").scrollIntoView({ block: "start" });
+    tabs[i].focus({ preventScroll: true });
+  }
+  function fromHash() {
+    var i = indexOf(decodeURIComponent(location.hash.slice(1)));
     if (i < 0) return;
     select(i);
-    if (scroll) {
-      document.getElementById("case-tabs").scrollIntoView({ block: "start" });
-      tabs[i].focus({ preventScroll: true });
-    }
+    reveal(i);
   }
-  fromHash(true);
-  addEventListener("hashchange", function () { fromHash(true); });
+  /* Any in-page link to a complaint (#case-c2 in the headline, the cost table, the no-JS jump list)
+     selects it through the same logic as its tab, records it in the URL so Back returns to the
+     previous complaint, and scrolls it into view. Enter on a focused link fires this click too. */
+  document.addEventListener("click", function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest ? e.target.closest('a[href^="#case-"]') : null;
+    if (!a) return;
+    var id = a.getAttribute("href").slice(1), i = indexOf(id);
+    if (i < 0) return;
+    e.preventDefault();
+    if (location.hash !== "#" + id) {
+      if (history.pushState) history.pushState(null, "", "#" + id);
+      else { location.hash = id; return; }
+    }
+    select(i);
+    reveal(i);
+  });
+  fromHash();
+  addEventListener("popstate", fromHash);
+  addEventListener("hashchange", fromHash);
 })();
 </script>
 </body>

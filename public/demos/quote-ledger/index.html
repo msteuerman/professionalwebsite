@@ -95,8 +95,7 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .change::before{content:"";flex:none;width:8px;height:8px;margin-top:6px;border-radius:50%;background:var(--tint)}
 .trade{margin-top:8px;padding:12px 14px;border-radius:14px;background:var(--fill);display:grid;gap:3px;max-width:70ch}
 .trade .tk{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--label2)}
-.trade .th{font-size:19px;font-weight:700;letter-spacing:-.015em;line-height:1.25}
-.trade .tb{font-size:14px;color:var(--label2)}
+.trade .th{font-size:19px;font-weight:700;letter-spacing:-.015em;line-height:1.25;text-wrap:pretty}
 .hero .acts{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:6px;font-size:15px;font-weight:600}
 .hero .acts a,.edit-link{color:var(--tint);text-decoration:none;border-radius:6px}
 .hero .acts a:hover,.edit-link:hover{text-decoration:underline}
@@ -107,7 +106,7 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .hero .kicker svg{vertical-align:-3px;margin-right:6px}
 .hero .kicker.muted{color:var(--label2)}
 .hero .kicker .tag{color:var(--orange);font-weight:600}
-.hero .who{font-size:clamp(26px,4.4vw,34px);font-weight:700;letter-spacing:-.02em;line-height:1.15;overflow-wrap:anywhere}
+.hero .who{font-size:clamp(26px,4.4vw,34px);font-weight:700;letter-spacing:-.02em;line-height:1.15;overflow-wrap:anywhere;text-wrap:balance}
 .hero .fact{font-size:19px}
 .hero .reason{font-size:15px;color:var(--label);max-width:66ch}
 .hero .basis{font-size:13px;color:var(--label2);max-width:66ch}
@@ -572,6 +571,112 @@ var QL = (function(){
     return res;
   }
 
+  // ---------- Plain-language summary of a compare() result ----------
+  // Reads compare() output only; it never re-ranks or re-scores. Returns {lead, detail} (detail may be null),
+  // or null when an order error blocks the recommendation.
+  //   ranked: lead = the trade-off (winner vs the lowest total or, if the winner is the lowest total, vs the fastest);
+  //           detail = how the winner beats the runner-up on the ranking measure.
+  //   single / none-qualify / no-complete: lead = headline, detail = why.
+  // "Narrowly" is used only when the margin over the runner-up is under NARROW (2%): less than 2 points of
+  // balance score (scores run 0–100), or less than 2% of the runner-up's total cost or delivery days.
+  const NARROW = 0.02;
+  const daysText = d => d === 0 ? "same day" : plural(d, "day");
+  const deadlineText = d => d === 0 ? "same-day deadline" : `${d}-day deadline`;
+  const upper1 = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const totalOf = q => q.totals.used, daysOf = q => q.days;
+  // Lowest by primary, then secondary, then entry order.
+  const lowest = (list, primary, secondary) => list.reduce((m, q) => (primary(q) - primary(m) || secondary(q) - secondary(m) || q.index - m.index) < 0 ? q : m);
+
+  // In the trade-off and runner-up sentences, whole-dollar amounts drop the cents ("$365") and each supplier
+  // goes by the first word of its name when no other quote's name starts with that word ("Brightfield").
+  const amt = c => c % 100 === 0 ? money(c).replace(/\.00$/, "") : money(c);
+  function shortNames(quotes){
+    const first = q => (q.name || "").trim().split(/\s+/)[0];
+    const counts = new Map();
+    quotes.forEach(q => { const k = first(q).toLowerCase(); counts.set(k, (counts.get(k) || 0) + 1); });
+    return q => { const f = first(q); return f.length >= 3 && f !== q.name.trim() && counts.get(f.toLowerCase()) === 1 ? f : q.name; };
+  }
+
+  function tradeoffLine(a, ranked, nm){
+    const others = ranked.filter(q => q !== a);
+    const minTotal = Math.min(...ranked.map(totalOf)), minDays = Math.min(...ranked.map(daysOf));
+    if (a.totals.used > minTotal){
+      const c = lowest(others.filter(q => q.totals.used === minTotal), daysOf, totalOf), dd = c.days - a.days;
+      const tail = dd > 0 ? ` and delivers ${plural(dd, "day")} sooner.` : dd < 0 ? ` and delivers ${plural(-dd, "day")} later.` : ", with the same delivery time.";
+      return {partner:c, text:`${nm(a)} costs ${amt(a.totals.used - c.totals.used)} more than ${nm(c)}${tail}`};
+    }
+    if (a.days > minDays){
+      const f = lowest(others.filter(q => q.days === minDays), totalOf, daysOf), saved = f.totals.used - a.totals.used;
+      const later = plural(a.days - f.days, "day");
+      return {partner:f, text: saved > 0 ? `${nm(a)} costs ${amt(saved)} less than ${nm(f)} but delivers ${later} later.`
+                                          : `${nm(a)} costs the same as ${nm(f)} but delivers ${later} later.`};
+    }
+    const strict = others.every(q => q.totals.used > a.totals.used && q.days > a.days);
+    return {partner:null, text: strict ? `No trade-off: ${nm(a)} has both the lowest total and the fastest delivery.`
+                                       : `No trade-off: no eligible quote costs less or delivers sooner than ${nm(a)}.`};
+  }
+
+  function runnerUpLine(R, partner, nm){
+    const a = R.winner, b = R.ranked[1], p = R.order.priority;
+    if (R.tie){
+      const on = R.tie.on, by = R.tie.brokenBy;
+      const at = on === "total" ? `total cost at ${amt(a.totals.used)}`
+               : on === "delivery" ? `delivery time at ${daysText(a.days)}`
+               : `balance score at ${a.scores.balance.toFixed(1)}`;
+      const because = by === "total" ? `its total is ${amt(b.totals.used - a.totals.used)} lower`
+                    : by === "delivery" ? `it delivers ${plural(b.days - a.days, "day")} sooner`
+                    : by === "score" ? "its balance score is higher"
+                    : "it was entered first";
+      return `${nm(a)} and ${nm(b)} tie on ${at}; ${nm(a)} ranks first because ${because}.`;
+    }
+    if (p === "balanced"){
+      const sa = a.scores.balance, sb = b.scores.balance;
+      let fa = sa.toFixed(1), fb = sb.toFixed(1);
+      if (fa === fb){ fa = sa.toFixed(2); fb = sb.toFixed(2); }
+      if (fa === fb) return `${nm(a)} narrowly beats ${nm(b)} on balance score, by less than 0.01 points.`;
+      return `${nm(a)} ${sa - sb < 100 * NARROW ? "narrowly beats" : "beats"} ${nm(b)} on balance score, ${fa} to ${fb}.`;
+    }
+    if (b === partner) return null;   // the trade-off line already compares these two quotes
+    if (p === "cost"){
+      const word = b.totals.used - a.totals.used < NARROW * b.totals.used ? "narrowly beats" : "beats";
+      return `${nm(a)} ${word} ${nm(b)} on total cost, ${amt(a.totals.used)} to ${amt(b.totals.used)}.`;
+    }
+    const word = b.days - a.days < NARROW * b.days ? "narrowly beats" : "beats";
+    return `${nm(a)} ${word} ${nm(b)} on delivery time, ${daysText(a.days)} to ${daysText(b.days)}.`;
+  }
+
+  function explain(R){
+    if (!R) return null;
+    const o = R.order;
+    if (R.outcome === "ranked"){
+      const nm = shortNames(R.quotes);
+      const t = tradeoffLine(R.winner, R.ranked, nm);
+      return {lead:t.text, detail:runnerUpLine(R, t.partner, nm)};
+    }
+    const late = R.quotes.filter(q => q.status === "late"), inc = R.quotes.filter(q => q.status === "incomplete");
+    const incText = n => `${plural(n, "quote")} ${n === 1 ? "is" : "are"} incomplete`;
+    if (R.outcome === "single"){
+      const q = R.ranked[0], parts = [];
+      if (late.length) parts.push(`${plural(late.length, "quote")} ${late.length === 1 ? "misses" : "miss"} your ${deadlineText(o.deadline)}`);
+      if (inc.length) parts.push(incText(inc.length));
+      return {lead:`${q.name} is the only eligible quote, so there's no trade-off to weigh.`,
+              detail: parts.length ? upper1(parts.join(" and ")) + "." : "Add at least one more complete quote to compare."};
+    }
+    if (R.outcome === "none-qualify"){
+      const quick = lowest(late, daysOf, daysOf), which = inc.length ? "complete quote" : "quote";
+      return {lead: o.deadline === 0 ? `No ${which} offers same-day delivery.` : `No ${which} can deliver within ${plural(o.deadline, "day")}.`,
+              detail:`The quickest complete quote is ${quick.name} at ${plural(quick.days, "day")}. Allow more time or add another supplier.`
+                     + (inc.length ? ` ${upper1(incText(inc.length))}.` : "")};
+    }
+    if (R.outcome === "no-complete"){
+      const n = inc.length;
+      return {lead: R.quotes.length ? "No complete quotes yet." : "Add a supplier quote to start.",
+              detail:"Each quote needs a price per unit, shipping (type 0 if it's free) and delivery days (0 for same-day). Payment terms are optional."
+                     + (n ? ` ${incText(n)}: see the notes on ${n === 1 ? "its card" : "their cards"}.` : "")};
+    }
+    return null;
+  }
+
   let seq = 0;
   const uid = () => "q" + Date.now().toString(36) + (seq++).toString(36);
   const blankSupplier = () => ({id:uid(), example:false, name:"", price:"", ship:"", terms:"", days:""});
@@ -601,8 +706,8 @@ var QL = (function(){
     };
   }
 
-  return {parseNumber, parseTerms, assessOrder, assessQuote, rank, compare, sanitizeState, sampleState,
-          blankSupplier, exampleSuppliers, money, plural, SPECS, WEIGHTS, EXAMPLES};
+  return {parseNumber, parseTerms, assessOrder, assessQuote, rank, compare, explain, sanitizeState, sampleState,
+          blankSupplier, exampleSuppliers, money, plural, SPECS, WEIGHTS, EXAMPLES, NARROW};
 })();
 </script>
 
@@ -634,12 +739,8 @@ var QL = (function(){
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
 
   /* ---------- helpers ---------- */
-  const deltaCost = (a, b) => { const d = a.totals.used - b.totals.used; return d > 0 ? `costs ${money(d)} more` : d < 0 ? `costs ${money(-d)} less` : "costs the same"; };
-  const deltaDays = (a, b) => { const d = a.days - b.days; return d < 0 ? `delivers ${plural(-d, "day")} sooner` : d > 0 ? `delivers ${plural(d, "day")} later` : "has the same delivery time"; };
   const deliveryText = d => d === 0 ? "same-day delivery" : `delivers in ${plural(d, "day")}`;
   const termsOf = q => q.terms ? q.terms.label : "terms not entered";
-  const tieWords = {total:"total", delivery:"delivery time", score:"balance score", entry:"entry order"};
-  const tieBecause = {total:"its total is lower", delivery:"it delivers sooner", entry:"it was entered first", score:"its balance score is higher"};
   const exTag = q => q.example ? '<span class="ex">Example</span>' : "";
   const FIELD_LABELS = {price:"Price per unit", ship:"Shipping", terms:"Payment terms", days:"Delivery days"};
 
@@ -649,7 +750,6 @@ var QL = (function(){
   const PNAME = {cost:"Cost", balanced:"Balance", speed:"Speed"};
   const weightsText = () => `${Math.round(QL.WEIGHTS.cost * 100)}% cost, ${Math.round(QL.WEIGHTS.speed * 100)}% speed`;
   const PDESC = p => p === "cost" ? "Lowest eligible total wins" : p === "speed" ? "Shortest eligible delivery wins" : weightsText();
-  const daysShort = d => d === 0 ? "same day" : plural(d, "day");
   function rankByLine(R){
     const o = R.order, p = o.priority;
     const parts = [`${int(o.qty)} ${esc(S.unit || "units")}`,
@@ -658,27 +758,9 @@ var QL = (function(){
     return `<p class="rankby" id="rankby"><span class="rb-key">Ranking by ${PNAME[p]}</span><span class="rb-desc">${PDESC(p)}</span><span class="rb-for">For ${parts.join(" · ")}</span></p>`
       + (changeNote ? `<p class="change">${esc(changeNote)}</p>` : "");
   }
-  // The recommendation's trade-off against the lowest total (or, when it is the lowest total, against the fastest quote).
-  // Returns null whenever the numbers don't show a genuine cost-for-speed trade.
-  function tradeoff(R){
-    if (R.outcome !== "ranked") return null;
-    const a = R.winner, c = R.cheapest, f = R.fastest;
-    if (a !== c){
-      const more = a.totals.used - c.totals.used, sooner = c.days - a.days;
-      if (more > 0 && sooner > 0) return {
-        head: `${money(more)} more for delivery ${plural(sooner, "day")} sooner`,
-        body: `${a.name} costs ${money(a.totals.used)} and delivers in ${daysShort(a.days)}. The lowest total, ${c.name}, costs ${money(c.totals.used)} but takes ${daysShort(c.days)}.`};
-      return null;
-    }
-    if (a !== f){
-      const saved = f.totals.used - a.totals.used, later = a.days - f.days;
-      if (saved > 0 && later > 0) return {
-        head: `${money(saved)} saved for delivery ${plural(later, "day")} later`,
-        body: `${a.name} costs ${money(a.totals.used)} and delivers in ${daysShort(a.days)}. The fastest, ${f.name}, delivers in ${daysShort(f.days)} but costs ${money(f.totals.used)}.`};
-      return null;
-    }
-    return {head: "No trade-off", body: `${a.name} has both the lowest eligible total and the fastest delivery.`};
-  }
+  // The trade-off and runner-up sentences come from QL.explain (pure, tested); this only lays them out.
+  const tradeBox = x => `<div class="trade" id="tradeoff"><p class="tk">The trade-off</p><p class="th num">${esc(x.lead)}</p></div>`
+    + (x.detail ? `<p class="reason" id="insight">${esc(x.detail)}</p>` : "");
 
   /* ---------- hero ---------- */
   function renderHero(R){
@@ -691,17 +773,9 @@ var QL = (function(){
     };
     if (R.outcome === "need") return empty(esc(o.errors.need), "Totals and the ranking need a quantity that's a whole number, 1 or more.", true);
     if (R.outcome === "order") return empty("Fix the highlighted order details.", esc(o.errors.neededWithin || o.errors.payWithin), true);
-    if (R.outcome === "no-complete"){
-      const inc = R.quotes.filter(q => q.status === "incomplete").length;
-      return empty(R.quotes.length ? "No complete quotes yet." : "Add a supplier quote to start.",
-        "Each quote needs a price per unit, shipping (type 0 if it's free) and delivery days (0 for same-day). Payment terms are optional."
-        + (inc ? ` ${plural(inc, "quote")} ${inc === 1 ? "is" : "are"} incomplete: see the notes on ${inc === 1 ? "its card" : "their cards"}.` : ""), false);
-    }
-    if (R.outcome === "none-qualify"){
-      const late = R.quotes.filter(q => q.status === "late").sort((a, b) => a.days - b.days || a.index - b.index);
-      return empty(`No quote can deliver within ${plural(o.deadline, "day")}.`,
-        `The quickest complete quote is ${esc(late[0].name)} at ${plural(late[0].days, "day")}. Allow more time or add another supplier.`, true);
-    }
+    const x = QL.explain(R);
+    if (R.outcome === "no-complete") return empty(esc(x.lead), esc(x.detail), false);
+    if (R.outcome === "none-qualify") return empty(esc(x.lead), esc(x.detail), true);
 
     const basis = o.payPlan === "early"
       ? `Totals include early-payment discounts where you qualify by paying within ${plural(o.payDay, "day")}. Discounts apply to merchandise only.`
@@ -713,36 +787,17 @@ var QL = (function(){
       H.innerHTML = `${ctx}<div class="kicker muted">Only one eligible quote${q.example ? ' <span class="tag">· Fictional example</span>' : ""}</div>
         <div class="who" id="hero-title">${esc(q.name)}</div>
         <div class="fact num">${money(q.totals.used)} for ${int(o.qty)} ${unit} · ${deliveryText(q.days)} · ${esc(termsOf(q))}</div>
-        <p class="reason">A single quote can't show whether it's the best available. Add at least one more complete quote to compare.</p>
+        ${tradeBox(x)}
         <p class="basis">${basis}</p>${heroActs}`;
       return;
     }
 
-    const a = R.winner, b = R.ranked[1], p = o.priority;
-    let reason;
-    if (p === "cost"){
-      reason = `Lowest eligible total. Next lowest: ${esc(b.name)} at ${money(b.totals.used)}, which ${deltaCost(b, a).replace("costs ", "is ")} and ${deltaDays(b, a)}.`;
-    } else if (p === "speed"){
-      reason = `Shortest eligible delivery time (${a.days === 0 ? "same day" : plural(a.days, "day")}). Next fastest: ${esc(b.name)}, which ${deltaDays(b, a)} and ${deltaCost(b, a)}.`;
-    } else {
-      reason = `Highest balance score: ${a.scores.balance.toFixed(1)} of 100, vs ${b.scores.balance.toFixed(1)} for ${esc(b.name)}.`;
-      const c = R.cheapest, f = R.fastest;
-      if (c === a) reason += " It also has the lowest eligible total.";
-      else reason += ` Compared with the lowest total (${esc(c.name)}), it ${deltaCost(a, c)} and ${deltaDays(a, c)}.`;
-      if (f !== a && f !== c) reason += ` Compared with the fastest (${esc(f.name)}), it ${deltaCost(a, f)} and ${deltaDays(a, f)}.`;
-      else if (f === a && c !== a) reason += " It is also the fastest eligible quote.";
-    }
-    if (R.tie){
-      reason += ` Tied with ${esc(R.tie.with.name)} on ${tieWords[R.tie.on]}; ${esc(a.name)} is listed first because ${tieBecause[R.tie.brokenBy]}.`;
-    }
-
-    const t = tradeoff(R);
+    const a = R.winner;
     H.className = "hero";
     H.innerHTML = `${ctx}<div class="kicker">${CHECK} Best match for your priorities${a.example ? ' <span class="tag">· Fictional example</span>' : ""}</div>
       <div class="who" id="hero-title">${esc(a.name)}</div>
       <div class="fact num">${money(a.totals.used)} for ${int(o.qty)} ${unit} · ${deliveryText(a.days)} · ${esc(termsOf(a))}</div>
-      ${t ? `<div class="trade" id="tradeoff"><p class="tk">The trade-off</p><p class="th num">${esc(t.head)}</p><p class="tb">${esc(t.body)}</p></div>` : ""}
-      <p class="reason">${reason}</p>
+      ${tradeBox(x)}
       <p class="basis">${basis}</p>${heroActs}`;
   }
   const heroActs = `<p class="acts"><a href="#cmp">Compare all quotes &darr;</a><a href="#edit-quotes">Edit quotes &darr;</a></p>`;
