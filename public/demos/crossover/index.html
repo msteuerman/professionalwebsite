@@ -225,9 +225,15 @@ button{cursor:pointer}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+/* ---------- portfolio bar (the website's own chrome, copied exactly; hidden when framed) ---------- */
+.pf-return{font:500 13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:8px 16px;background:#faf8f4;border-bottom:1px solid #e4e0d8;color:#6b6862}.pf-return a{color:#1a1a18;text-decoration:underline;text-decoration-color:#d6d1c7;text-underline-offset:3px}.pf-return a:hover{text-decoration-color:#1f5c5d}.pf-return a:focus-visible{outline:2px solid #1f5c5d;outline-offset:2px}
+.pf-return[hidden]{display:none}
+.intro{top:var(--pf,0px)}
 </style>
 </head>
 <body>
+<nav class="pf-return" aria-label="Portfolio"><a href="/builds/#bonus-builds">&larr; Back to AI builds</a><span aria-hidden="true"> &middot; </span><a href="/">Matthew Steuerman</a></nav>
+<script data-pf>(function () { var n = document.querySelector('.pf-return'); try { if (window.self !== window.top) n.hidden = true; } catch (e) { n.hidden = true; } })();</script>
 <div class="wrap" id="app">
   <header class="top">
     <h1 class="brand"><span class="x" aria-hidden="true">&times;</span>CROSSOVER</h1>
@@ -295,7 +301,7 @@ button{cursor:pointer}
   <div class="sfoot"><span id="sLeft"></span><span>Typos &amp; plurals OK</span></div>
 </form>
 
-<div class="intro" id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="introH">
+<div class="intro" id="intro" hidden role="dialog" aria-labelledby="introH">
   <div class="intro-in">
     <div class="demo" aria-hidden="true"><i></i><i></i><i class="g"></i><i></i><i class="g"></i><i></i><i class="g"></i><i></i><i></i></div>
     <h1 id="introH">CROSSOVER</h1>
@@ -1764,8 +1770,18 @@ function renderIntro() {
 function introButtons() {
   return [$('mode3'), $('mode4'), $('introBack')].filter(function (b) { return !b.hidden; });
 }
+/* The start screen is fixed; it begins under the portfolio bar while that is on screen. */
+function pfBar() { try { return document.querySelector('.pf-return'); } catch (e) { return null; } }
+function pfLinks() { var n = pfBar(); return n && !n.hidden ? Array.prototype.slice.call(n.querySelectorAll('a')) : []; }
+function fitIntro() {
+  var n = pfBar(), top = n && !n.hidden ? Math.max(0, n.getBoundingClientRect().bottom) : 0;
+  document.documentElement.style.setProperty('--pf', top + 'px');
+}
+window.addEventListener('scroll', fitIntro, {passive: true});
+window.addEventListener('resize', fitIntro);
 function showIntro(canBack) {
   closeSheet(true);
+  fitIntro();
   renderIntro();
   $('introBack').hidden = !canBack;
   $('intro').hidden = false;
@@ -1851,12 +1867,13 @@ $('helpBtn').addEventListener('click', toBoards);
 $('mode3').addEventListener('click', function () { pickMode('3'); });
 $('mode4').addEventListener('click', function () { pickMode('4'); });
 $('introBack').addEventListener('click', hideIntro);
-$('intro').addEventListener('keydown', function (ev) {
-  if (ev.key === 'Escape') { ev.preventDefault(); if (!$('introBack').hidden) hideIntro(); return; }
+document.addEventListener('keydown', function (ev) {
+  if ($('intro').hidden) return;
+  if (ev.key === 'Escape') { if ($('intro').contains(document.activeElement)) { ev.preventDefault(); if (!$('introBack').hidden) hideIntro(); } return; }
   if (ev.key !== 'Tab') return;
-  var f = introButtons(), i = f.indexOf(document.activeElement);   // keep focus on the start screen
+  var f = pfLinks().concat(introButtons()), i = f.indexOf(document.activeElement);   // the bar's links + the start screen, never the board behind it
   ev.preventDefault();
-  f[(i + (ev.shiftKey ? f.length - 1 : 1)) % f.length].focus();
+  f[i < 0 ? (ev.shiftKey ? f.length - 1 : 0) : (i + (ev.shiftKey ? f.length - 1 : 1)) % f.length].focus();
 });
 
 /* Boot: a daily board whose clock is running (or ran out while away) comes
