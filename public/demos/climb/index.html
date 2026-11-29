@@ -94,12 +94,15 @@ button { cursor: pointer; }
     repeating-linear-gradient(174deg, transparent 0 52px, rgba(238, 242, 234, 0.025) 52px 54px, transparent 54px 97px),
     linear-gradient(180deg, rgba(0, 0, 0, 0.25), transparent 30%, transparent 70%, rgba(0, 0, 0, 0.3));
   background-size: 23px 23px, 100% 290px, 100% 100%;
-  background-position: 0 0, 0 0, 0 0;
-  transition: background-position 0.24s cubic-bezier(0.2, 0.85, 0.25, 1); }
+  background-position: 0 0, 0 0, 0 0; }
+/* Slides run only while .moving is on (a timer takes it off), so the route always comes to rest in place,
+   even when the browser draws no frames for a while (a hidden tab, a busy phone). */
+.wall.moving { transition: background-position 0.24s cubic-bezier(0.2, 0.85, 0.25, 1); }
 .rope { position: absolute; left: var(--rope-x); top: 0; bottom: 0; width: 2px; margin-left: -1px; background: repeating-linear-gradient(180deg, rgba(238, 242, 234, 0.26) 0 9px, transparent 9px 15px); }
 .rope-done { position: absolute; left: var(--rope-x); top: var(--now); bottom: 0; width: 3px; margin-left: -1.5px; background: var(--tape); opacity: 0.85; }
 .route { position: absolute; left: 0; right: 0; top: var(--now); height: 0; }
-.row { position: absolute; left: 0; right: 0; top: calc(var(--row) / -2); height: var(--row); display: flex; align-items: center; transition: transform 0.24s cubic-bezier(0.2, 0.85, 0.25, 1.06), opacity 0.15s; will-change: transform; }
+.row { position: absolute; left: 0; right: 0; top: calc(var(--row) / -2); height: var(--row); display: flex; align-items: center; will-change: transform; }
+.wall.moving .row { transition: transform 0.24s cubic-bezier(0.2, 0.85, 0.25, 1.06), opacity 0.15s; }
 .row .rn { position: absolute; left: 0; width: calc(var(--rope-x) - 22px); text-align: right; font: 700 23px/1 var(--f-num); color: var(--chalk-2); font-variant-numeric: tabular-nums; }
 .row .hold { position: absolute; left: var(--rope-x); top: 50%; width: var(--hw, 26px); height: var(--hh, 20px); transform: translate(-50%, -50%) rotate(var(--hr, 0deg)); background: var(--hold); border-radius: var(--hs, 50%); box-shadow: inset -3px -4px 0 rgba(0, 0, 0, 0.22), 0 2px 0 rgba(0, 0, 0, 0.35); }
 .row .w { margin-left: calc(var(--rope-x) + 30px); flex: 1; min-width: 0; font: 600 21px/1 var(--f-cond); letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -121,7 +124,7 @@ button { cursor: pointer; }
 .climber.hop { animation: hop 0.25s cubic-bezier(0.3, 1.5, 0.5, 1); }
 @keyframes hop { 0% { box-shadow: 0 0 0 0 rgba(212, 246, 90, 0.9); transform: translateY(14px); } 100% { box-shadow: 0 0 0 6px rgba(212, 246, 90, 0.16); transform: none; } }
 .now { position: absolute; left: calc(var(--rope-x) + 26px); right: 12px; top: var(--now); transform: translateY(-50%); display: flex; align-items: center; gap: 14px; pointer-events: none; z-index: 1; }
-.now-num { font: 900 clamp(112px, 34vw, 172px)/0.78 var(--f-num); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--chalk); padding-top: 0.06em; }
+.now-num { font: 900 clamp(112px, 34vw, 132px)/0.78 var(--f-num); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--chalk); padding-top: 0.06em; }
 .now-num.drop { animation: drop 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.25); }
 @keyframes drop { from { opacity: 0; transform: translateY(-38%); } to { opacity: 1; transform: none; } }
 .now-lbl { display: flex; flex-direction: column; gap: 4px; font: 600 15px/1.1 var(--f-cond); letter-spacing: 0.14em; text-transform: uppercase; color: var(--chalk-2); min-width: 0; }
@@ -495,11 +498,11 @@ N.produceMore = "Taro|Sloe|Yuzu|Acai=Acai berry|Goji=Goji berry|Chard=Swiss char
    Rotation order is the day order. The first seven keep the days they always had. */
 var DEFS = [
   {id: 'countries', name: 'Countries', noun: 'country', nouns: 'countries', lists: [LL.countries, X.countries], famous: LL.famCountries + '|England|Scotland|Wales|Taiwan|USA|UAE|Chad|Mali|Togo|America|Britain|Great Britain|Holland|Burma|Czech Republic', plurals: false},
-  {id: 'animals', name: 'Animals', noun: 'animal', nouns: 'animals', lists: [LL.animals, X.animals], famous: LL.famAnimals + '|Ram|Ewe|Pug|Lamb|Bull|Puppy|Kitten|Poodle|Beagle|Labrador|Bulldog|Chihuahua|Dalmatian|Rottweiler|Bald eagle|Golden retriever|German shepherd|Mountain lion|Snow leopard|Bearded dragon|Spider monkey|Great white shark|Humpback whale|Tasmanian devil|Hammerhead shark|Black widow|Hermit crab|Sea cucumber|Prairie dog|Honey badger|Grizzly bear|Killer whale|Praying mantis|Electric eel|Saint Bernard|Border collie|Water buffalo|Emperor penguin|Horseshoe crab|Bottlenose dolphin|Siberian tiger|African elephant|Koala bear|Grizzly|Hammerhead|Great white|Humpback|Labrador retriever', plurals: true},
+  {id: 'animals', name: 'Animals', noun: 'animal', nouns: 'animals', lists: [LL.animals, X.animals], famous: LL.famAnimals + '|Ant|Ape|Hen|Elk|Fly|Ram|Ewe|Pug|Lamb|Bull|Puppy|Kitten|Poodle|Beagle|Labrador|Bulldog|Chihuahua|Dalmatian|Rottweiler|Bald eagle|Golden retriever|German shepherd|Mountain lion|Snow leopard|Bearded dragon|Spider monkey|Great white shark|Humpback whale|Tasmanian devil|Hammerhead shark|Black widow|Hermit crab|Sea cucumber|Prairie dog|Honey badger|Grizzly bear|Killer whale|Praying mantis|Electric eel|Saint Bernard|Border collie|Water buffalo|Emperor penguin|Horseshoe crab|Bottlenose dolphin|Siberian tiger|African elephant|Koala bear|Grizzly|Hammerhead|Great white|Humpback|Labrador retriever', plurals: true},
   {id: 'food', name: 'Food & Drink', noun: 'food or drink', nouns: 'foods and drinks', lists: [X.food], famous: K.food, plurals: true},
   {id: 'cities', name: 'World Cities', noun: 'city', nouns: 'cities', lists: [X.cities, LL.capitals, LL.statecaps], famous: X.citiesFamous + '|New York|Vegas|Washington|Washington DC|Saigon|Bombay|Kiev|NYC|LA|Reno|Pisa|Kobe|Albuquerque|Tallahassee|Indianapolis|Jacksonville|Salt Lake City|Oklahoma City|Atlantic City', plurals: false},
   {id: 'body', name: 'Body Parts', noun: 'body part', nouns: 'body parts', lists: [X.body], famous: K.body, plurals: true},
-  {id: 'sports', name: 'Sports & Games', noun: 'sport or game', nouns: 'sports and games', lists: [X.sports], famous: K.sports, plurals: false},
+  {id: 'sports', name: 'Sports & Games', noun: 'sport or game', nouns: 'sports and games', lists: [X.sports], famous: K.sports + '|Rummy|Craps|Bocce|Zumba', plurals: false},
   {id: 'jobs', name: 'Jobs', noun: 'job', nouns: 'jobs', lists: [X.jobs], famous: K.jobs + '|Archaeologist|Meteorologist|Choreographer|Dermatologist|Window cleaner', plurals: true},
   {id: 'colors', name: 'Colors', noun: 'color', nouns: 'colors', lists: [N.colors, N.colorsMore], famous: N.colors, plain: /^(light|dark|bright|pastel|neon|pale|deep)./, plurals: false},
   {id: 'clothing', name: 'Clothing', noun: 'clothing item', nouns: 'clothing items', lists: [N.clothing, N.clothingMore], famous: N.clothing + '|Puffer jacket|Bomber jacket|Dressing gown|Flannel shirt', plurals: true},
@@ -509,7 +512,7 @@ var DEFS = [
 ];
 /* A climb starts on the lowest rung with at least START_KNOWN well-known answers (abbreviations don't count),
    and the wall ends below the first rung with fewer than TOP_KNOWN, so every rung has answers people know. */
-var STEP_MS = 20000, MIN_START = 3, MAX_LEN = 15, MIN_PER_RUNG = 3, START_KNOWN = 8, TOP_KNOWN = 5, MISS_MS = 2000;
+var STEP_MS = 20000, MIN_START = 3, MAX_LEN = 15, MIN_PER_RUNG = 3, START_KNOWN = 10, TOP_KNOWN = 5, MISS_MS = 2000;
 var DAY1 = Date.UTC(2026, 10, 22);
 var IRREG = {mouse: ['mice'], dormouse: ['dormice'], titmouse: ['titmice'], louse: ['lice'], goose: ['geese'], ox: ['oxen'], muskox: ['muskoxen'],
   octopus: ['octopi'], hippopotamus: ['hippopotami'], foot: ['feet'], tooth: ['teeth'], wisdomtooth: ['wisdomteeth'], cactus: ['cacti'],
@@ -958,7 +961,11 @@ function buildRoute() {
 function layoutRoute() {
   var cs = getComputedStyle(document.documentElement);
   var ROW = parseFloat(cs.getPropertyValue('--row')) || 56, GAP = parseFloat(cs.getPropertyValue('--gap')) || 74;
-  var rows = $('route').children;
+  var rows = $('route').children, wall = $('wall');
+  /* slides on before anything moves; off again once they're done */
+  wall.classList.add('moving'); void wall.offsetWidth;
+  clearTimeout(wall.t_moving);
+  wall.t_moving = setTimeout(function () { wall.classList.remove('moving'); }, 320);
   for (var i = 0; i < rows.length; i++) {
     var el = rows[i], L = +el.getAttribute('data-r'), y;
     if (L < S.rung) y = (S.rung - L - 1) * ROW + GAP; else if (L > S.rung) y = -((L - S.rung - 1) * ROW + GAP); else y = 0;
@@ -968,6 +975,13 @@ function layoutRoute() {
     el.classList.toggle('top', L === S.cat.maxRung);
   }
   $('wall').style.backgroundPosition = '0 ' + ((S.rung - S.cat.start) * ROW) + 'px, 0 ' + ((S.rung - S.cat.start) * ROW) + 'px, 0 0';
+}
+/* Adds a motion class, restarting it, and takes it off after ms: once the time is up the element shows
+   its resting state, whether or not the animation ever got frames to play in. */
+function briefly(el, cls, ms) {
+  clearTimeout(el['t_' + cls]);
+  el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+  el['t_' + cls] = setTimeout(function () { el.classList.remove(cls); }, ms);
 }
 function rowEl(L) { return $('route').querySelector('[data-r="' + L + '"]'); }
 function updPts() { setCtx('<b>' + S.points + '</b> pts'); }
@@ -1015,7 +1029,7 @@ function submit() {
   var row = rowEl(S.rung);
   row.querySelector('.w').textContent = r.word;
   row.querySelector('.pts').textContent = '+' + S.rung;
-  row.classList.add('done', 'fresh');
+  row.classList.add('done'); briefly(row, 'fresh', 360);
   var w = $('why'); w.className = 'why good';
   w.textContent = r.how === 'typo' || r.how === 'plural' ? 'Counted as ' + U(r.word) + '.' : '';
   /* the box is clear and focused straight away: the next rung takes typing at once */
@@ -1031,18 +1045,18 @@ function skip() {
   S.answers.push({len: S.rung, skip: true, pts: 0});
   var row = rowEl(S.rung);
   row.querySelector('.w').textContent = 'Skipped';
-  row.classList.add('skip', 'fresh');
+  row.classList.add('skip'); briefly(row, 'fresh', 360);
   $('btn-skip').disabled = true; $('skip-left').textContent = 'used';
   $('why').textContent = ''; $('why').className = 'why';
   $('inp').focus();
   climb();
 }
 function climb() {
-  var c = $('climber'); c.classList.remove('hop'); void c.offsetWidth; c.classList.add('hop');
+  briefly($('climber'), 'hop', 300);
   if (S.rung >= S.cat.maxRung) { finish('summit'); return; }
   S.rung++;
   layoutRoute();
-  var num = $('now-num'); num.textContent = S.rung; num.classList.remove('drop'); void num.offsetWidth; num.classList.add('drop');
+  var num = $('now-num'); num.textContent = S.rung; briefly(num, 'drop', 260);
   $('inp-label').textContent = nameIt(S.rung);
   var hint = updHint();
   updCount();
