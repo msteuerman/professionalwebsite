@@ -1,0 +1,1212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Climb</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=Big+Shoulders+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --rock: #101519;
+  --rock-2: #161d22;
+  --rock-3: #0b0f12;
+  --chalk: #eef2ea;
+  --chalk-2: #b8c2bf;
+  --dim: #8a979d;
+  --line: rgba(238, 242, 234, 0.14);
+  --hold: #ff6b2c;
+  --tape: #d4f65a;
+  --tape-ink: #141a06;
+  --bad: #ff5b4a;
+  --row: 56px;
+  --gap: 74px;
+  --now: 46%;
+  --rope-x: 60px;
+  --app-h: 100vh;
+  --f-num: 'Big Shoulders Display', 'Arial Narrow', Impact, sans-serif;
+  --f-cond: 'Barlow Condensed', 'Arial Narrow', 'Roboto Condensed', sans-serif;
+  --f-body: 'Barlow', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  color-scheme: dark;
+}
+@supports (height: 100dvh) { :root { --app-h: 100dvh; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--rock); }
+body { color: var(--chalk); font-family: var(--f-body); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus { outline: none; }
+:focus-visible { outline: 3px solid var(--tape); outline-offset: 3px; }
+.btn.main:focus-visible { outline-color: var(--chalk); }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+#app { height: var(--app-h); max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; position: relative; overflow: hidden; background: var(--rock); }
+@media (min-width: 600px) { #app { border-left: 1px solid var(--line); border-right: 1px solid var(--line); } }
+
+/* top bar */
+.top { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top)); border-bottom: 1px solid var(--line); min-height: 48px; }
+.mark { display: flex; align-items: flex-end; gap: 9px; font: 900 23px/1 var(--f-num); letter-spacing: 0.1em; text-transform: uppercase; }
+.mark .bars { display: flex; align-items: flex-end; gap: 2px; height: 17px; }
+.mark .bars i { display: block; width: 4px; background: var(--tape); }
+.mark .bars i:nth-child(1) { height: 6px; } .mark .bars i:nth-child(2) { height: 11px; } .mark .bars i:nth-child(3) { height: 17px; }
+.ctx { font: 600 15px/1.1 var(--f-cond); letter-spacing: 0.08em; text-transform: uppercase; color: var(--chalk-2); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ctx b { color: var(--tape); font-family: var(--f-num); font-size: 20px; letter-spacing: 0.02em; }
+
+.screen { display: none; flex: 1; min-height: 0; flex-direction: column; }
+.screen.on { display: flex; }
+
+/* buttons */
+.btn { min-height: 54px; padding: 0 20px; border: 2px solid var(--chalk); border-radius: 3px; background: transparent; font: 700 19px/1 var(--f-cond); letter-spacing: 0.06em; text-transform: uppercase; display: inline-flex; align-items: center; justify-content: center; gap: 10px; transition: transform 0.12s, background-color 0.15s; touch-action: manipulation; }
+.btn:active { transform: translateY(1px); }
+.btn.main { background: var(--tape); border-color: var(--tape); color: var(--tape-ink); min-height: 64px; font-size: 23px; }
+.btn.quiet { border-color: var(--line); color: var(--chalk-2); }
+.btn[disabled] { opacity: 0.38; cursor: default; }
+.btn small { font: 600 14px/1 var(--f-cond); letter-spacing: 0.04em; opacity: 0.75; }
+.link { background: none; border: 0; padding: 10px 4px; font: 600 17px/1 var(--f-cond); letter-spacing: 0.06em; text-transform: uppercase; color: var(--chalk-2); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line); }
+
+/* ---------- start ---------- */
+#s-start { position: relative; overflow: hidden; }
+.ghost { position: absolute; right: -6px; top: 0; bottom: 0; display: flex; flex-direction: column-reverse; justify-content: flex-start; align-items: flex-end; padding: 12px 12px 0 0; pointer-events: none; }
+.ghost span { font: 900 74px/0.9 var(--f-num); color: transparent; -webkit-text-stroke: 1.5px rgba(238, 242, 234, 0.09); }
+.ghost span.lit { -webkit-text-stroke: 0; color: rgba(212, 246, 90, 0.2); }
+.start-body { position: relative; margin-top: auto; padding: 24px 16px calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; }
+.kicker { margin: 0; font: 600 16px/1.2 var(--f-cond); letter-spacing: 0.12em; text-transform: uppercase; color: var(--chalk-2); }
+.kicker em { font-style: normal; color: var(--tape); }
+.cat-name { margin: 0; font: 900 clamp(64px, 19vw, 104px)/0.86 var(--f-num); text-transform: uppercase; letter-spacing: 0.005em; overflow-wrap: anywhere; }
+.cat-name.long { font-size: clamp(46px, 13.5vw, 84px); }
+.best { margin: 0; font: 600 16px/1.2 var(--f-cond); letter-spacing: 0.12em; text-transform: uppercase; color: var(--chalk-2); }
+.best b { font: 900 24px/1 var(--f-num); letter-spacing: 0.02em; color: var(--tape); vertical-align: -2px; }
+.rule { margin: 4px 0 0; font: 500 22px/1.3 var(--f-body); max-width: 24em; }
+.rule b { font-weight: 700; color: var(--tape); }
+.fine { margin: 0; font: 600 15px/1.3 var(--f-cond); letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+.start-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.start-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.start-row .btn { flex: 1 1 140px; }
+.done-note { margin: 0; padding: 14px 0 4px; border-top: 1px solid var(--line); font: 500 19px/1.35 var(--f-body); }
+.done-note b { font: 900 30px/1 var(--f-num); color: var(--tape); }
+
+/* ---------- play ---------- */
+.wall { flex: 1; min-height: 0; position: relative; overflow: hidden; background-color: var(--rock);
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(238, 242, 234, 0.055) 0 1px, transparent 1.6px),
+    repeating-linear-gradient(174deg, transparent 0 52px, rgba(238, 242, 234, 0.025) 52px 54px, transparent 54px 97px),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.25), transparent 30%, transparent 70%, rgba(0, 0, 0, 0.3));
+  background-size: 23px 23px, 100% 290px, 100% 100%;
+  background-position: 0 0, 0 0, 0 0;
+  transition: background-position 0.24s cubic-bezier(0.2, 0.85, 0.25, 1); }
+.rope { position: absolute; left: var(--rope-x); top: 0; bottom: 0; width: 2px; margin-left: -1px; background: repeating-linear-gradient(180deg, rgba(238, 242, 234, 0.26) 0 9px, transparent 9px 15px); }
+.rope-done { position: absolute; left: var(--rope-x); top: var(--now); bottom: 0; width: 3px; margin-left: -1.5px; background: var(--tape); opacity: 0.85; }
+.route { position: absolute; left: 0; right: 0; top: var(--now); height: 0; }
+.row { position: absolute; left: 0; right: 0; top: calc(var(--row) / -2); height: var(--row); display: flex; align-items: center; transition: transform 0.24s cubic-bezier(0.2, 0.85, 0.25, 1.06), opacity 0.15s; will-change: transform; }
+.row .rn { position: absolute; left: 0; width: calc(var(--rope-x) - 22px); text-align: right; font: 700 23px/1 var(--f-num); color: var(--chalk-2); font-variant-numeric: tabular-nums; }
+.row .hold { position: absolute; left: var(--rope-x); top: 50%; width: var(--hw, 26px); height: var(--hh, 20px); transform: translate(-50%, -50%) rotate(var(--hr, 0deg)); background: var(--hold); border-radius: var(--hs, 50%); box-shadow: inset -3px -4px 0 rgba(0, 0, 0, 0.22), 0 2px 0 rgba(0, 0, 0, 0.35); }
+.row .w { margin-left: calc(var(--rope-x) + 30px); flex: 1; min-width: 0; font: 600 21px/1 var(--f-cond); letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .pts { flex: none; padding: 0 16px 0 10px; font: 700 16px/1 var(--f-cond); letter-spacing: 0.04em; color: var(--tape); }
+.row.ahead .hold { background: transparent; box-shadow: none; border: 2px solid rgba(238, 242, 234, 0.2); }
+.row.ahead .rn { color: transparent; -webkit-text-stroke: 1px rgba(238, 242, 234, 0.4); }
+.row.ahead .w, .row.ahead .pts { visibility: hidden; }
+.row.ahead.top .w { visibility: visible; color: var(--dim); font-size: 16px; letter-spacing: 0.16em; }
+.row.cur { opacity: 0; }
+.row.skip .hold { background: transparent; box-shadow: none; border: 2px dashed var(--hold); }
+.row.skip .w { color: var(--dim); }
+.row.done .rn { color: var(--chalk); }
+.row.fresh .hold { animation: pop 0.3s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.row.fresh .w { animation: slidein 0.2s ease-out both; }
+@keyframes pop { 0% { transform: translate(-50%, -50%) scale(0.1) rotate(var(--hr, 0deg)); } 60% { transform: translate(-50%, -50%) scale(1.35) rotate(var(--hr, 0deg)); } 100% { transform: translate(-50%, -50%) scale(1) rotate(var(--hr, 0deg)); } }
+@keyframes slidein { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+
+.climber { position: absolute; left: var(--rope-x); top: var(--now); width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--chalk); box-shadow: 0 0 0 6px rgba(212, 246, 90, 0.16); z-index: 2; }
+.climber.hop { animation: hop 0.25s cubic-bezier(0.3, 1.5, 0.5, 1); }
+@keyframes hop { 0% { box-shadow: 0 0 0 0 rgba(212, 246, 90, 0.9); transform: translateY(14px); } 100% { box-shadow: 0 0 0 6px rgba(212, 246, 90, 0.16); transform: none; } }
+.now { position: absolute; left: calc(var(--rope-x) + 26px); right: 12px; top: var(--now); transform: translateY(-50%); display: flex; align-items: center; gap: 14px; pointer-events: none; z-index: 1; }
+.now-num { font: 900 clamp(112px, 34vw, 172px)/0.78 var(--f-num); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--chalk); padding-top: 0.06em; }
+.now-num.drop { animation: drop 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.25); }
+@keyframes drop { from { opacity: 0; transform: translateY(-38%); } to { opacity: 1; transform: none; } }
+.now-lbl { display: flex; flex-direction: column; gap: 4px; font: 600 15px/1.1 var(--f-cond); letter-spacing: 0.14em; text-transform: uppercase; color: var(--chalk-2); min-width: 0; }
+.now-lbl strong { font: 700 25px/1 var(--f-cond); letter-spacing: 0.06em; color: var(--chalk); }
+.now-lbl em { font: 600 13px/1.1 var(--f-cond); letter-spacing: 0.14em; color: var(--dim); }
+.now-lbl em.rare { color: var(--chalk-2); }
+.now.fall { animation: fall 0.75s cubic-bezier(0.5, 0, 0.9, 0.5) forwards; }
+@keyframes fall { 0% { transform: translateY(-50%); } 15% { transform: translateY(-50%) translateX(-6px); } 30% { transform: translateY(-50%) translateX(5px); opacity: 1; } 100% { transform: translateY(80%) rotate(7deg); opacity: 0; } }
+.now.summit .now-num { color: var(--tape); }
+.now.summit .now-lbl { display: none; }
+.secs { position: absolute; right: 16px; top: 10px; font: 700 34px/1 var(--f-num); color: var(--chalk-2); font-variant-numeric: tabular-nums; z-index: 2; }
+.secs small { font: 600 13px/1 var(--f-cond); letter-spacing: 0.1em; margin-left: 2px; }
+#s-play.low .secs { color: var(--bad); }
+#s-play.low .now-num { animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 50% { color: #ffd1cb; } }
+
+.miss { position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 4; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 16px 16px 16px calc(var(--rope-x) + 26px); background: rgba(11, 15, 18, 0.92); cursor: pointer; animation: missin 0.18s ease-out both; }
+.miss-k { margin: 0; font: 600 16px/1.25 var(--f-cond); letter-spacing: 0.12em; text-transform: uppercase; color: var(--chalk-2); }
+.miss-k b { color: var(--bad); font-weight: 700; }
+.miss ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.miss li { font: 700 clamp(26px, 8.5vw, 40px)/1.05 var(--f-cond); letter-spacing: 0.04em; text-transform: uppercase; color: var(--chalk); overflow-wrap: anywhere; animation: slidein 0.3s ease-out both; }
+.miss li:nth-child(2) { animation-delay: 0.08s; }
+.miss li:nth-child(3) { animation-delay: 0.16s; }
+.miss-bar { height: 3px; max-width: 220px; background: rgba(238, 242, 234, 0.12); }
+.miss-bar i { display: block; height: 100%; background: var(--tape); transform-origin: 0 50%; animation: missbar 2s linear forwards; }
+@keyframes missin { from { opacity: 0; } to { opacity: 1; } }
+@keyframes missbar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+.dock { flex: none; background: var(--rock-2); border-top: 1px solid var(--line); padding: 0 16px calc(10px + env(safe-area-inset-bottom)); position: relative; }
+.tbar { height: 6px; margin: 0 -16px; background: rgba(238, 242, 234, 0.08); overflow: hidden; }
+.tbar i { display: block; height: 100%; background: var(--chalk); transform-origin: 0 50%; }
+#s-play.low .tbar i { background: var(--bad); }
+.why { margin: 0; min-height: 34px; padding: 9px 0 5px; font: 600 17px/1.2 var(--f-body); color: var(--bad); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.why.good { color: var(--tape); }
+.entry { display: flex; gap: 8px; }
+.entry.shake { animation: shake 0.34s; }
+@keyframes shake { 20% { transform: translateX(-9px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+.field { position: relative; flex: 1; min-width: 0; }
+.field input { width: 100%; height: 60px; padding: 0 118px 0 14px; border: 2px solid rgba(238, 242, 234, 0.22); border-radius: 4px; background: var(--rock-3); font: 600 25px/1 var(--f-body); letter-spacing: 0.04em; text-transform: uppercase; caret-color: var(--tape); }
+.field input::placeholder { color: rgba(238, 242, 234, 0.5); text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 19px; }
+.field input:focus { border-color: var(--chalk-2); }
+.field input:focus-visible { outline: 3px solid var(--tape); outline-offset: 1px; }
+.entry.ok .field input { border-color: var(--tape); }
+.cnt { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font: 700 17px/1 var(--f-cond); letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); pointer-events: none; white-space: nowrap; }
+.cnt b { font: 900 25px/1 var(--f-num); letter-spacing: 0; color: var(--chalk-2); margin-right: 3px; vertical-align: -2px; }
+.cnt.match b, .cnt.match { color: var(--tape); }
+.cnt.over b { color: var(--bad); }
+.go { flex: none; width: 64px; height: 60px; border: 0; border-radius: 4px; background: var(--tape); color: var(--tape-ink); font: 900 22px/1 var(--f-num); letter-spacing: 0.06em; }
+.acts { display: flex; gap: 10px; margin-top: 10px; }
+.acts .btn { flex: 1; min-height: 50px; font-size: 18px; }
+
+/* ---------- end ---------- */
+#s-end { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.end { padding: 18px 16px calc(28px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 18px; }
+.summit-h { margin: 0; display: flex; align-items: flex-end; gap: 14px; font: 900 clamp(60px, 18vw, 96px)/0.84 var(--f-num); letter-spacing: 0.02em; text-transform: uppercase; color: var(--chalk); animation: drop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.25) both; }
+.summit-h .flag { position: relative; flex: none; width: 4px; height: 0.84em; background: var(--chalk-2); }
+.summit-h .flag::after { content: ''; position: absolute; left: 4px; top: 0; border-left: 0.44em solid var(--tape); border-top: 0.17em solid transparent; border-bottom: 0.17em solid transparent; }
+.hero { display: flex; align-items: flex-end; gap: 14px; }
+.hero-num { font: 900 clamp(124px, 40vw, 190px)/0.76 var(--f-num); letter-spacing: -0.02em; color: var(--tape); }
+.hero-lbl { padding-bottom: 6px; font: 700 24px/1.05 var(--f-cond); letter-spacing: 0.06em; text-transform: uppercase; }
+.hero-lbl small { display: block; margin-top: 8px; font: 600 15px/1.25 var(--f-cond); letter-spacing: 0.08em; color: var(--chalk-2); }
+.stats { display: grid; grid-template-columns: 1fr 1.6fr; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.stat { padding: 12px 0; }
+.stat + .stat { padding-left: 16px; border-left: 1px solid var(--line); }
+.stat .k { font: 600 13px/1 var(--f-cond); letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
+.stat .v { margin-top: 6px; font: 900 34px/1 var(--f-num); }
+.stat .v span { font: 600 16px/1.2 var(--f-cond); letter-spacing: 0.04em; color: var(--chalk-2); }
+.stamp { display: inline-block; margin-top: 12px; padding: 6px 10px 5px; border: 2px solid var(--tape); border-radius: 3px; color: var(--tape); font: 700 16px/1 var(--f-cond); letter-spacing: 0.14em; text-transform: uppercase; transform: rotate(-5deg); animation: stamp 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) 0.25s both; }
+@keyframes stamp { from { opacity: 0; transform: rotate(-5deg) scale(1.8); } to { opacity: 1; transform: rotate(-5deg) scale(1); } }
+.e-miss { margin: 0; padding: 12px 14px; border-left: 3px solid var(--tape); background: var(--rock-2); font: 500 18px/1.4 var(--f-body); color: var(--chalk-2); }
+.e-miss b { color: var(--chalk); font-weight: 700; }
+.crowd { display: flex; flex-direction: column; gap: 10px; }
+.cw { display: flex; flex-direction: column; gap: 3px; }
+.cw-r { display: grid; grid-template-columns: 30px minmax(0, 1fr) 84px; align-items: center; gap: 10px; min-height: 22px; }
+.cw-n { text-align: right; font: 700 19px/1 var(--f-num); color: var(--chalk-2); font-variant-numeric: tabular-nums; }
+.cw-r.top .cw-n { font: 700 13px/1 var(--f-cond); letter-spacing: 0.08em; text-transform: uppercase; }
+.cw-b { height: 14px; background: rgba(238, 242, 234, 0.05); }
+.cw-b i { display: block; height: 100%; min-width: 2px; background: rgba(238, 242, 234, 0.34); }
+.cw-p { font: 600 14px/1 var(--f-cond); letter-spacing: 0.06em; text-transform: uppercase; color: var(--chalk-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cw-r.below .cw-b i { background: rgba(238, 242, 234, 0.16); }
+.cw-r.below .cw-n, .cw-r.below .cw-p { color: var(--dim); }
+.cw-r.me .cw-b i { background: var(--tape); }
+.cw-r.me .cw-n, .cw-r.me .cw-p { color: var(--tape); }
+.cw-cap { margin: 0; font: 500 15px/1.3 var(--f-body); color: var(--chalk-2); }
+.proto { margin: 0; font: 500 12px/1.3 var(--f-cond); letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+.sec-h { margin: 0; font: 600 13px/1 var(--f-cond); letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }
+.log { list-style: none; margin: 0; padding: 0; position: relative; }
+.log::before { content: ''; position: absolute; left: 48px; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--tape); opacity: 0.6; }
+.log li { position: relative; display: flex; align-items: baseline; gap: 10px; padding: 9px 0 9px 78px; min-height: 44px; border-bottom: 1px solid rgba(238, 242, 234, 0.06); }
+.log .rn { position: absolute; left: 0; top: 10px; width: 28px; text-align: right; font: 700 22px/1 var(--f-num); color: var(--chalk); }
+.log .hold { position: absolute; left: 48px; top: 22px; width: var(--hw, 22px); height: var(--hh, 16px); transform: translate(-50%, -50%) rotate(var(--hr, 0deg)); background: var(--hold); border-radius: var(--hs, 50%); }
+.log .w { flex: 1; min-width: 0; font: 600 20px/1.15 var(--f-cond); letter-spacing: 0.05em; text-transform: uppercase; overflow-wrap: anywhere; }
+.log .pts { font: 700 16px/1 var(--f-cond); color: var(--tape); }
+.log li.skip .hold { background: var(--rock); border: 2px dashed var(--hold); }
+.log li.skip .w { color: var(--dim); }
+.log li.fell { display: block; padding-top: 10px; padding-bottom: 14px; }
+.log li.fell::after { content: ''; position: absolute; left: 47px; top: 0; height: 50%; width: 4px; background: var(--rock); }
+.log li.fell .rn { color: var(--bad); }
+.log li.fell .hold { background: var(--rock); border: 2px solid var(--bad); z-index: 1; }
+.log li.fell .w { color: var(--bad); display: block; }
+.log li.top .rn, .log li.top .w { color: var(--tape); }
+.could { margin: 6px 0 0; font: 500 17px/1.4 var(--f-body); color: var(--chalk-2); }
+.could b { color: var(--chalk); font-weight: 600; }
+.share { border: 2px solid var(--line); border-radius: 4px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.share pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 600 17px/1.4 var(--f-cond); letter-spacing: 0.03em; color: var(--chalk); user-select: text; -webkit-user-select: text; }
+.end-actions { display: flex; flex-direction: column; gap: 10px; }
+.end-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.end-row .btn { flex: 1 1 150px; }
+
+@media (max-height: 600px) {
+  :root { --row: 46px; --gap: 58px; }
+  .now-num { font-size: clamp(88px, 26vw, 120px); }
+  .secs { font-size: 28px; }
+  .field input, .go { height: 54px; }
+  .acts .btn { min-height: 44px; }
+  .why { min-height: 28px; padding: 6px 0 4px; font-size: 15px; }
+  .ghost span { font-size: 54px; }
+}
+@media (max-height: 460px) {
+  :root { --row: 40px; --gap: 48px; --now: 50%; }
+  .now-num { font-size: 84px; }
+  .now-lbl strong { font-size: 20px; }
+  .acts { margin-top: 6px; }
+  .acts .btn { min-height: 40px; font-size: 16px; }
+}
+@media (max-width: 360px) {
+  :root { --rope-x: 50px; }
+  .field input { padding-right: 102px; font-size: 22px; }
+  .go { width: 56px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="mark" aria-label="Climb"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>Climb</div>
+    <div class="ctx" id="ctx" aria-live="off"></div>
+  </header>
+
+  <section id="s-start" class="screen on" aria-labelledby="st-cat">
+    <div class="ghost" id="ghost" aria-hidden="true"></div>
+    <div class="start-body">
+      <p class="kicker" id="st-kicker"></p>
+      <h1 class="cat-name" id="st-cat"></h1>
+      <p class="rule" id="st-rule"></p>
+      <p class="fine">20 seconds a rung &middot; one skip &middot; spaces and hyphens don&rsquo;t count</p>
+      <p class="best" id="st-best" hidden></p>
+      <p class="done-note" id="st-done" hidden></p>
+      <div class="start-actions">
+        <button class="btn main" id="btn-start" type="button">Start climbing</button>
+        <div class="start-row">
+          <button class="btn quiet" id="btn-see" type="button" hidden>See today&rsquo;s climb</button>
+          <button class="btn quiet" id="btn-free" type="button">Free play</button>
+          <button class="btn quiet" id="btn-snext" type="button" hidden>Next day &rsaquo;</button>
+          <button class="btn quiet" id="btn-stoday" type="button" hidden>Back to today</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s-play" class="screen" aria-label="Climb in progress">
+    <div class="wall" id="wall">
+      <div class="rope" aria-hidden="true"></div>
+      <div class="rope-done" aria-hidden="true"></div>
+      <div class="route" id="route" aria-hidden="true"></div>
+      <div class="climber" id="climber" aria-hidden="true"></div>
+      <div class="now" id="now">
+        <div class="now-num" id="now-num" aria-hidden="true">3</div>
+        <div class="now-lbl" aria-hidden="true"><strong>letters</strong><span id="now-noun">animal</span><em id="now-hint"></em></div>
+      </div>
+      <div class="secs" id="secs" aria-hidden="true">20<small>s</small></div>
+      <div class="miss" id="miss" aria-hidden="true" hidden></div>
+      <p class="sr" id="sr-status" aria-live="polite"></p>
+    </div>
+    <div class="dock">
+      <div class="tbar" aria-hidden="true"><i id="tfill"></i></div>
+      <p class="why" id="why" aria-live="assertive"></p>
+      <form class="entry" id="entry" autocomplete="off" novalidate>
+        <div class="field">
+          <label class="sr" for="inp" id="inp-label">Your answer</label>
+          <input id="inp" type="text" inputmode="text" enterkeyhint="go" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="Type an answer">
+          <span class="cnt" id="cnt" aria-live="off"></span>
+        </div>
+        <button class="go" id="btn-go" type="submit" aria-label="Submit answer">GO</button>
+      </form>
+      <div class="acts">
+        <button class="btn quiet" id="btn-skip" type="button">Skip rung <small id="skip-left">1 left</small></button>
+        <button class="btn quiet" id="btn-done" type="button">I&rsquo;m done</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="s-end" class="screen" aria-label="Result">
+    <div class="end">
+      <p class="kicker" id="e-kicker"></p>
+      <p class="e-miss" id="e-miss" hidden></p>
+      <h1 class="summit-h" id="e-summit" hidden><span class="flag" aria-hidden="true"></span>Summit</h1>
+      <div class="hero">
+        <div class="hero-num" id="e-h">0</div>
+        <div class="hero-lbl" id="e-lbl">letters high<small id="e-how"></small></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="k">Points</div><div class="v" id="e-pts">0</div></div>
+        <div class="stat"><div class="k">Today&rsquo;s crowd</div><div class="v" id="e-pct"></div></div>
+      </div>
+      <p class="best" id="e-streak" hidden></p>
+      <div class="crowd">
+        <h2 class="sec-h">Where the crowd fell</h2>
+        <p class="cw-cap">Share of climbers who fell on each rung.</p>
+        <div class="cw" id="e-wall" role="img"></div>
+        <p class="proto">Prototype: the crowd is simulated</p>
+      </div>
+      <h2 class="sec-h">Your route</h2>
+      <ol class="log" id="e-log"></ol>
+      <div class="share">
+        <pre id="e-share"></pre>
+        <button class="btn main" id="btn-share" type="button">Copy result</button>
+      </div>
+      <div class="end-actions">
+        <div class="end-row">
+          <button class="btn" id="btn-enext" type="button">Free play &rsaquo;</button>
+          <button class="btn quiet" id="btn-etoday" type="button" hidden>Back to today</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+'use strict';
+
+/* ================= CONTENT =================
+   "|" separates answers, "=" separates aliases (other accepted names).
+   Every name and alias counts its own letters; plurals count as the singular. */
+
+/* Reused, vetted catalogues from last-letter.html (countries, capitals, US state capitals, animals). */
+var LL = {
+ countries: "Afghanistan|Albania|Algeria|Andorra|Angola|Antigua and Barbuda=Antigua|Argentina|Armenia|Australia|Austria|Azerbaijan|Bahamas|Bahrain|Bangladesh|Barbados|Belarus|Belgium|Belize|Benin|Bhutan|Bolivia|Bosnia and Herzegovina=Bosnia|Botswana|Brazil|Brunei|Bulgaria|Burkina Faso|Burundi|Cambodia|Cameroon|Canada|Cape Verde=Cabo Verde|Central African Republic|Chad|Chile|China|Colombia|Comoros|Costa Rica|Croatia|Cuba|Cyprus|Czechia=Czech Republic|Democratic Republic of the Congo=DRC=DR Congo=Congo-Kinshasa|Denmark|Djibouti|Dominica|Dominican Republic|East Timor=Timor-Leste|Ecuador|Egypt|El Salvador|Equatorial Guinea|Eritrea|Estonia|Eswatini=Swaziland|Ethiopia|Fiji|Finland|France|Gabon|Gambia|Georgia|Germany|Ghana|Greece|Grenada|Guatemala|Guinea|Guinea-Bissau|Guyana|Haiti|Honduras|Hungary|Iceland|India|Indonesia|Iran|Iraq|Ireland|Israel|Italy|Ivory Coast=C\u00f4te d'Ivoire|Jamaica|Japan|Jordan|Kazakhstan|Kenya|Kiribati|Kuwait|Kyrgyzstan|Laos|Latvia|Lebanon|Lesotho|Liberia|Libya|Liechtenstein|Lithuania|Luxembourg|Madagascar|Malawi|Malaysia|Maldives|Mali|Malta|Marshall Islands|Mauritania|Mauritius|Mexico|Micronesia=Federated States of Micronesia|Moldova|Monaco|Mongolia|Montenegro|Morocco|Mozambique|Myanmar=Burma|Namibia|Nauru|Nepal|Netherlands=Holland|New Zealand|Nicaragua|Niger|Nigeria|North Korea|North Macedonia=Macedonia|Norway|Oman|Pakistan|Palau|Palestine=State of Palestine|Panama|Papua New Guinea|Paraguay|Peru|Philippines|Poland|Portugal|Qatar|Republic of the Congo=Congo=Congo-Brazzaville|Romania|Russia=Russian Federation|Rwanda|Saint Kitts and Nevis=Saint Kitts|Saint Lucia|Saint Vincent and the Grenadines=Saint Vincent|Samoa|San Marino|S\u00e3o Tom\u00e9 and Pr\u00edncipe|Saudi Arabia|Senegal|Serbia|Seychelles|Sierra Leone|Singapore|Slovakia|Slovenia|Solomon Islands|Somalia|South Africa|South Korea|South Sudan|Spain|Sri Lanka|Sudan|Suriname|Sweden|Switzerland|Syria|Tajikistan|Tanzania|Thailand|Togo|Tonga|Trinidad and Tobago|Tunisia|Turkey=T\u00fcrkiye|Turkmenistan|Tuvalu|Uganda|Ukraine|United Arab Emirates=UAE|United Kingdom=UK=Great Britain=Britain|United States=USA=US=United States of America=America|Uruguay|Uzbekistan|Vanuatu|Vatican City=Vatican=Holy See|Venezuela|Vietnam=Viet Nam|Yemen|Zambia|Zimbabwe",
+ capitals: "Kabul|Tirana=Tirane|Algiers|Andorra la Vella|Luanda|Saint John's|Buenos Aires|Yerevan|Canberra|Vienna|Baku|Nassau|Manama|Dhaka|Bridgetown|Minsk|Brussels|Belmopan|Porto-Novo|Thimphu|Sucre|La Paz|Sarajevo|Gaborone|Bras\u00edlia|Bandar Seri Begawan|Sofia|Ouagadougou|Gitega|Phnom Penh|Yaound\u00e9|Ottawa|Praia|Bangui|N'Djamena|Santiago|Beijing|Bogot\u00e1|Moroni|Brazzaville|Kinshasa|San Jos\u00e9|Zagreb|Havana|Nicosia|Prague|Copenhagen|Djibouti|Roseau|Santo Domingo|Dili|Quito|Cairo|San Salvador|Malabo|Asmara|Tallinn|Mbabane|Addis Ababa|Suva|Helsinki|Paris|Libreville|Banjul|Tbilisi|Berlin|Accra|Athens|Saint George's|Guatemala City|Conakry|Bissau|Georgetown|Port-au-Prince|Tegucigalpa|Budapest|Reykjav\u00edk|New Delhi|Jakarta|Tehran|Baghdad|Dublin|Jerusalem|Rome|Yamoussoukro|Kingston|Tokyo|Amman|Astana|Nairobi|South Tarawa=Tarawa|Kuwait City|Bishkek|Vientiane|Riga|Beirut|Maseru|Monrovia|Tripoli|Vaduz|Vilnius|Luxembourg|Antananarivo|Lilongwe|Kuala Lumpur|Mal\u00e9|Bamako|Valletta|Majuro|Nouakchott|Port Louis|Mexico City|Palikir|Chi\u0219in\u0103u|Monaco|Ulaanbaatar=Ulan Bator|Podgorica|Rabat|Maputo|Naypyidaw=Nay Pyi Taw|Windhoek|Yaren|Kathmandu|Amsterdam|Wellington|Managua|Niamey|Abuja|Pyongyang|Skopje|Oslo|Muscat|Islamabad|Ngerulmud|Panama City|Port Moresby|Asunci\u00f3n|Lima|Manila|Warsaw|Lisbon|Doha|Bucharest|Moscow|Kigali|Basseterre|Castries|Kingstown|Apia|San Marino|S\u00e3o Tom\u00e9|Riyadh|Dakar|Belgrade|Victoria|Freetown|Singapore|Bratislava|Ljubljana|Honiara|Mogadishu|Pretoria|Cape Town|Bloemfontein|Seoul|Juba|Madrid|Sri Jayawardenepura Kotte=Kotte|Colombo|Khartoum|Paramaribo|Stockholm|Bern=Berne|Damascus|Dushanbe|Dodoma|Bangkok|Lom\u00e9|Nuku'alofa|Port of Spain|Tunis|Ankara|Ashgabat|Funafuti|Kampala|Kyiv=Kiev|Abu Dhabi|London|Washington, D.C.=Washington DC=Washington|Montevideo|Tashkent|Port Vila|Vatican City|Caracas|Hanoi|Sanaa=Sana'a|Lusaka|Harare",
+ statecaps: "Montgomery|Juneau|Phoenix|Little Rock|Sacramento|Denver|Hartford|Dover|Tallahassee|Atlanta|Honolulu|Boise|Springfield|Indianapolis|Des Moines|Topeka|Frankfort|Baton Rouge|Augusta|Annapolis|Boston|Lansing|Saint Paul|Jackson|Jefferson City|Helena|Lincoln|Carson City|Concord|Trenton|Santa Fe|Albany|Raleigh|Bismarck|Columbus|Oklahoma City|Salem|Harrisburg|Providence|Columbia|Pierre|Nashville|Austin|Salt Lake City|Montpelier|Richmond|Olympia|Charleston|Madison|Cheyenne",
+ animals: "Aardvark|Albatross|Alligator|Alpaca|Anaconda|Anchovy|Angelfish|Anglerfish|Ant|Anteater|Antelope|Ape|Aphid|Armadillo|Axolotl|Baboon|Badger|Barracuda|Bass|Bat|Bear|Beaver|Bee|Beetle|Beluga|Bison|Blackbird|Bluebird|Blue jay|Blue whale|Boa=Boa constrictor|Boar|Bobcat|Bonobo|Buffalo|Bumblebee|Butterfly|Buzzard|Caiman|Camel|Canary|Capybara|Caracal|Cardinal|Caribou|Carp|Cassowary|Cat|Caterpillar|Catfish|Centipede|Chameleon|Cheetah|Chickadee|Chicken|Chimpanzee=Chimp|Chinchilla|Chipmunk|Cicada|Clam|Clownfish|Coati|Cobra|Cockatiel|Cockatoo|Cockroach|Cod|Condor|Cormorant|Cougar|Cow|Coyote|Crab|Crane|Cricket|Crocodile|Crow|Cuckoo|Cuttlefish|Deer|Dingo|Dodo|Dog|Dolphin|Donkey|Dormouse|Dove|Dragonfly|Duck|Dugong|Eagle|Earthworm|Earwig|Eel|Egret|Elephant|Elk|Emu|Ermine|Falcon|Ferret|Finch|Firefly|Flamingo|Flea|Flounder|Fly|Fox|Frog|Gazelle|Gecko|Gerbil|Gibbon|Gila monster|Giraffe|Gnat|Gnu|Goat|Goldfinch|Goldfish|Goose|Gopher|Gorilla|Grasshopper|Grizzly bear|Grouper|Grouse|Guinea pig|Gull|Guppy|Haddock|Halibut|Hamster|Hare|Hawk|Hedgehog|Hen|Heron|Herring|Hippopotamus=Hippo|Hornet|Horse|Hummingbird|Hyena|Ibex|Ibis|Iguana|Impala|Jackal|Jackdaw|Jaguar|Jay|Jellyfish|Kangaroo|Katydid|Kestrel|Kingfisher|Kinkajou|Kite|Kiwi|Koala|Koi|Komodo dragon|Kookaburra|Krill|Ladybug=Ladybird|Lamprey|Lark|Leech|Lemming|Lemur|Leopard|Lion|Lionfish|Lizard|Llama|Lobster|Locust|Loon|Louse|Lovebird|Lynx|Macaw|Mackerel|Magpie|Mallard|Mamba|Manatee|Mandrill|Manta ray|Mantis=Praying mantis|Marlin|Marmot|Marten|Martin|Meerkat|Millipede|Mink|Minnow|Mockingbird|Mole|Mongoose|Monkey|Monkfish|Moose|Mosquito|Moth|Mountain goat|Mouse|Mule|Mullet|Muskrat|Mussel|Narwhal|Nautilus|Newt|Nightingale|Numbat|Nuthatch|Ocelot|Octopus|Okapi|Opossum|Orangutan|Orca=Killer whale|Oriole|Oryx|Osprey|Ostrich|Otter|Owl|Ox|Oyster|Panda|Pangolin|Panther|Parakeet|Parrot|Partridge|Peacock|Pelican|Penguin|Perch|Pheasant|Pig|Pigeon|Pike|Piranha|Platypus|Plover|Polar bear|Polecat|Pollock|Pony|Porcupine|Porpoise|Pufferfish|Puffin|Puma|Python|Quail|Quokka|Rabbit|Raccoon|Rat|Rattlesnake|Raven|Ray|Red panda|Reindeer|Rhea|Rhinoceros=Rhino|Roadrunner|Robin|Rooster|Sable|Salamander|Salmon|Sandpiper|Sardine|Scallop|Scorpion|Seagull|Seahorse|Seal|Sea lion|Sea otter|Sea turtle|Sea urchin|Serval|Shark|Sheep|Shrew|Shrimp|Silkworm|Skink|Skunk|Sloth|Slug|Snail|Snake|Snapper|Sparrow|Spider|Squid|Squirrel|Starfish|Starling|Stingray|Stork|Sturgeon|Sunfish|Swallow|Swan|Swift|Swordfish|Tapir|Tarantula|Tarsier|Termite|Tern|Tick|Tiger|Tilapia|Titmouse|Toad|Tortoise|Toucan|Trout|Tuna|Turkey|Turtle|Viper|Vole|Vulture|Wallaby|Walleye|Walrus|Warbler|Warthog|Wasp|Weasel|Weevil|Whale|Wildebeest|Wolf|Wolverine|Wombat|Woodpecker|Worm|Wren|Yak|Yellowjacket|Zebra",
+ famCountries: "Afghanistan|Albania|Algeria|Angola|Argentina|Armenia|Australia|Austria|Bahamas|Bangladesh|Belarus|Belgium|Bhutan|Bolivia|Botswana|Brazil|Bulgaria|Cambodia|Cameroon|Canada|Chile|China|Colombia|Costa Rica|Croatia|Cuba|Cyprus|Czechia|Denmark|Ecuador|Egypt|El Salvador|Estonia|Ethiopia|Fiji|Finland|France|Georgia|Germany|Ghana|Greece|Guatemala|Haiti|Honduras|Hungary|Iceland|India|Indonesia|Iran|Iraq|Ireland|Israel|Italy|Jamaica|Japan|Jordan|Kazakhstan|Kenya|Kuwait|Laos|Latvia|Lebanon|Libya|Lithuania|Luxembourg|Madagascar|Malaysia|Malta|Mexico|Monaco|Mongolia|Morocco|Myanmar|Namibia|Nepal|Netherlands|New Zealand|Nicaragua|Nigeria|North Korea|Norway|Oman|Pakistan|Panama|Paraguay|Peru|Philippines|Poland|Portugal|Qatar|Romania|Russia|Rwanda|Saudi Arabia|Senegal|Serbia|Singapore|Slovakia|Somalia|South Africa|South Korea|Spain|Sri Lanka|Sudan|Sweden|Switzerland|Syria|Tanzania|Thailand|Tunisia|Turkey|Uganda|Ukraine|United Kingdom|United States|Uruguay|Uzbekistan|Venezuela|Vietnam|Yemen|Zambia|Zimbabwe",
+ famAnimals: "Alligator|Anteater|Armadillo|Badger|Bat|Bear|Beaver|Bee|Beetle|Bison|Buffalo|Butterfly|Camel|Cat|Cheetah|Chicken|Chimpanzee|Cobra|Cow|Crab|Crocodile|Crow|Deer|Dog|Dolphin|Donkey|Duck|Eagle|Eel|Elephant|Emu|Falcon|Flamingo|Fox|Frog|Gecko|Giraffe|Goat|Goldfish|Goose|Gorilla|Hamster|Hawk|Hedgehog|Hippopotamus|Horse|Hummingbird|Hyena|Iguana|Jaguar|Jellyfish|Kangaroo|Kiwi|Koala|Lemur|Leopard|Lion|Lizard|Llama|Lobster|Lynx|Macaw|Meerkat|Monkey|Moose|Mosquito|Mouse|Narwhal|Octopus|Orangutan|Orca|Ostrich|Otter|Owl|Panda|Parrot|Peacock|Pelican|Penguin|Pig|Pigeon|Platypus|Polar bear|Puffin|Rabbit|Raccoon|Rat|Raven|Rhinoceros|Robin|Salmon|Scorpion|Seahorse|Seal|Shark|Sheep|Sloth|Snail|Snake|Sparrow|Spider|Squid|Squirrel|Starfish|Swan|Swordfish|Tiger|Toad|Tortoise|Toucan|Tuna|Turkey|Turtle|Vulture|Walrus|Whale|Wolf|Wombat|Woodpecker|Yak|Zebra"
+};
+
+var X = {};
+X.countries = "England|Scotland|Wales|Northern Ireland|Taiwan|Kosovo|Gambia=The Gambia|Bahamas=The Bahamas|Czechia=Czech Republic|Ireland=Republic of Ireland|Netherlands=The Netherlands";
+
+X.animals =
+  "Asp|Auk|Ram|Ewe|Sow|Doe|Buck|Stag|Bull|Calf|Lamb|Kitten|Puppy|Foal|Colt|Mare|Stallion|Piglet|Duckling|Tadpole|Lioness|Tigress|Drake|Gander|Hog|Swine|Steer|Heifer|Cattle|Cockerel|" +
+  "Labrador=Lab=Labrador retriever|Golden retriever|German shepherd|Bulldog|Poodle|Beagle|Pug|Chihuahua|Dachshund|Corgi|Husky|Rottweiler|Dalmatian|Greyhound|Collie|Border collie|Terrier|Pit bull=Pitbull|Great Dane|Doberman|Shih tzu|Schnauzer|Pomeranian|Sheepdog|Bloodhound|Basset hound|Saint Bernard|Spaniel|Cocker spaniel|Mastiff|Samoyed|Akita|Shiba inu|Siamese cat=Siamese|Persian cat|Maine coon|" +
+  "Honeybee|Housefly|Fruit fly|Horsefly|Damselfly|Lightning bug|Stick insect|Dung beetle|Stag beetle|Black widow|Mite|Sea anemone=Anemone|Coral|Prawn|Crayfish=Crawfish|Barnacle|Hermit crab|Horseshoe crab|King crab|Fiddler crab|Sea cucumber|Starfish=Sea star|" +
+  "Thrush|Peacock=Peafowl=Peahen|Turtle dove|Bald eagle|Golden eagle|Barn owl|Snowy owl|Great horned owl|Budgerigar=Budgie|Lyrebird|Frigatebird|Secretary bird|Hornbill|Meadowlark|Whippoorwill|Quetzal|Canada goose|Emperor penguin|Blue tit|" +
+  "Bullfrog|Tree frog|Poison dart frog|Copperhead|Cottonmouth=Water moccasin|King cobra|Garter snake|Black mamba|Coral snake|Sea snake|Monitor lizard|Horned lizard|Bearded dragon|Basilisk|Gharial|Terrapin|Grizzly bear=Grizzly|Koala=Koala bear|" +
+  "Hammerhead shark=Hammerhead|Great white shark=Great white|Tiger shark|Whale shark|Bull shark|Nurse shark|Basking shark|Mako shark=Mako|Blowfish|Sailfish|Electric eel|Moray eel=Moray|Betta=Betta fish|Plaice|Sole|Goby|" +
+  "Elephant seal|Leopard seal|Fur seal|Humpback whale=Humpback|Sperm whale|Gray whale=Grey whale|Bottlenose dolphin|Marmoset|Tamarin|Capuchin|Macaque|Aye-aye|Slow loris|Loris|Echidna|Tasmanian devil|Sugar glider|" +
+  "Prairie dog|Groundhog=Woodchuck|River otter|Stoat|Fennec fox=Fennec|Arctic fox|Red fox|Gray wolf=Grey wolf=Timber wolf|Snow leopard|Clouded leopard|Mountain lion|Black bear|Brown bear|Sun bear|Giant panda|Honey badger|" +
+  "Spider monkey|Howler monkey|Proboscis monkey|Rhesus monkey|Snapping turtle|Box turtle|Bengal tiger|Siberian tiger|White tiger|African elephant|Asian elephant|Dromedary|Vicuna|Water buffalo|Springbok|Kudu|Eland|Dik-dik|Bighorn sheep=Bighorn|Musk ox|Wild boar";
+
+X.food =
+  /* fruit */
+  "Apple|Apricot|Avocado|Banana|Blackberry|Blackcurrant=Black currant|Blueberry|Boysenberry|Breadfruit|Cantaloupe|Cherry|Clementine|Coconut|Cranberry|Currant|Date|Dragon fruit=Dragonfruit|Durian|Elderberry|Fig|Gooseberry|Grape|Grapefruit|Guava|Honeydew=Honeydew melon|Huckleberry|Jackfruit|Kiwi=Kiwifruit=Kiwi fruit|Kumquat|Lemon|Lime|Lychee=Litchi|Mandarin|Mango|Mangosteen|Melon|Mulberry|Nectarine|Olive|Orange|Papaya|Passion fruit=Passionfruit|Peach|Pear|Persimmon|Pineapple|Plantain|Plum|Pomegranate|Prune|Quince|Raisin|Rambutan|Raspberry|Redcurrant=Red currant|Rhubarb|Satsuma|Starfruit=Star fruit|Strawberry|Sultana|Tangerine|Watermelon|" +
+  /* veg, beans */
+  "Artichoke|Arugula=Rocket|Asparagus|Eggplant=Aubergine|Bamboo shoot|Bean sprout|Beet=Beetroot|Bell pepper|Bok choy|Broccoli|Brussels sprout=Brussel sprout|Butternut squash|Cabbage|Carrot|Cauliflower|Celery|Celeriac|Chard=Swiss chard|Chili pepper=Chili=Chilli=Chile pepper|Chickpea=Garbanzo bean|Collard greens=Collards|Corn=Sweetcorn=Maize|Corn on the cob|Cucumber|Daikon|Edamame|Endive|Fennel|Garlic|Ginger|Green bean=String bean|Jalapeno|Kale|Kidney bean|Leek|Lentil|Lettuce|Lima bean|Mushroom|Okra|Onion|Parsnip|Pea|Potato|Pumpkin|Radish|Rutabaga=Swede|Scallion=Spring onion=Green onion|Shallot|Spinach|Squash|Sweet potato|Tomato|Turnip|Watercress|Yam|Zucchini=Courgette|Black bean|Pinto bean|Baked beans|Refried beans|Soybean=Soya bean|Cassava=Yuca|Taro|Jicama|Kohlrabi|Water chestnut|Sauerkraut|Kimchi|Pickle=Gherkin|Bean|" +
+  /* grains, bread, pastry */
+  "Rice|Brown rice|Fried rice|Wild rice|Oats=Oat|Oatmeal|Porridge|Granola|Muesli|Cereal|Cornflakes|Barley|Quinoa|Couscous|Bulgur|Polenta|Grits|Wheat|Rye|Bread|Toast|Bagel|Baguette|Brioche|Challah|Ciabatta|Cornbread|Croissant|Crumpet|English muffin|Flatbread|Focaccia|Garlic bread|Naan|Pita=Pitta|Pretzel|Pumpernickel|Bread roll|Rye bread|Sourdough|Tortilla|Wrap|Bun|Biscuit|Cracker|Crouton|Breadstick|Chapati|Roti|Paratha|Pancake|Waffle|Crepe|French toast|Muffin|Scone|Doughnut=Donut|Danish=Danish pastry|Strudel|Pastry|Pie|Tart|Quiche|Pasty|Pot pie|Pork pie|Meat pie|Apple pie|Cherry pie|Pecan pie|Pumpkin pie|Key lime pie|Shepherds pie|Cottage pie|Mince pie|" +
+  /* pasta, rice dishes, noodles */
+  "Pizza|Calzone|Stromboli|Pasta|Spaghetti|Macaroni|Penne|Fusilli|Rigatoni|Linguine|Fettuccine=Fettucine|Tagliatelle|Pappardelle|Lasagna=Lasagne|Ravioli|Tortellini|Gnocchi|Orzo|Ramen|Udon|Soba|Noodles=Noodle|Lo mein|Chow mein|Pad thai|Mac and cheese=Macaroni and cheese|Carbonara|Bolognese|Spaghetti bolognese|Risotto|Paella|Jambalaya|Gumbo|Biryani|Pilaf=Pilau|Congee|" +
+  /* dishes */
+  "Soup|Stew|Chili con carne|Curry|Tikka masala=Chicken tikka masala|Butter chicken|Korma|Vindaloo|Dal=Dhal=Daal|Samosa|Pakora|Bhaji=Onion bhaji|Dosa|Idli|Chutney|Raita|Falafel|Hummus=Houmous|Tabbouleh|Baba ganoush|Shawarma|Kebab=Kabob|Gyro|Souvlaki|Moussaka|Spanakopita|Dolma|Tzatziki|Tagine|Shakshuka|Goulash|Borscht|Pierogi|Stroganoff=Beef stroganoff|Schnitzel|Bratwurst|Sausage|Hot dog|Corn dog|Frankfurter|Kielbasa|Chorizo|Salami|Pepperoni|Prosciutto|Pastrami|Ham|Bacon|Beef|Pork|Lamb|Veal|Venison|Mutton|Chicken|Turkey|Duck|Steak|Sirloin|Ribeye|Filet mignon|Brisket|Ribs=Rib=Spare ribs|Pork chop|Lamb chop|Meatball|Meatloaf|Pot roast|Roast beef|Corned beef|Beef jerky=Jerky|Pulled pork|Hamburger=Burger|Cheeseburger|Veggie burger|Slider|Sandwich|Club sandwich|BLT|Reuben|Panini|Sub=Submarine sandwich|Hoagie|Po boy|Grilled cheese|Cheesesteak=Philly cheesesteak|Sloppy joe|" +
+  "Taco|Burrito|Quesadilla|Enchilada|Fajita|Tamale|Tostada|Chimichanga|Nachos=Nacho|Churro|Empanada|Ceviche|Arepa|Pupusa|Mole|Salsa|Guacamole|Queso|Sushi|Sashimi|Tempura|Teriyaki|Yakitori|Tonkatsu|Onigiri|Miso soup|Miso|Gyoza|Dumpling|Dim sum|Bao=Bao bun|Spring roll|Egg roll|Wonton|Fried chicken|Chicken wings=Wings|Buffalo wings|Chicken nugget=Nugget|Fish and chips|Fish fingers=Fish sticks|French fries=Fries|Potato chips=Crisps=Chips|Hash browns=Hash brown|Tater tots|Mashed potatoes=Mashed potato=Mash|Baked potato=Jacket potato|Potato salad|Onion rings|Mozzarella sticks|Poutine|Coleslaw|Salad|Caesar salad|Greek salad|Cobb salad|Fruit salad|Egg salad|Tuna salad|Chicken salad|Caprese|Bruschetta|Antipasto|Omelette=Omelet|Frittata|Scrambled eggs|Fried egg|Boiled egg|Poached egg|Eggs benedict|Huevos rancheros|Egg|" +
+  "Bibimbap|Bulgogi|Japchae|Pho|Banh mi|Satay|Laksa|Nasi goreng|Rendang|Peking duck|Kung pao chicken|Orange chicken|Char siu|Hot pot=Hotpot|Clam chowder|Chowder|Lobster roll|Crab cake|Calamari|Scampi|Ratatouille|Bouillabaisse|Cassoulet|Coq au vin|Croque monsieur|Souffle|Fondue|Raclette|Escargot|Foie gras|Pate|Beef wellington|Yorkshire pudding|Black pudding|Bangers and mash|Toad in the hole|Haggis|Bubble and squeak|Minestrone|Gazpacho|Mulligatawny|Tomato soup|Stir fry|Casserole|" +
+  /* seafood */
+  "Fish|Salmon|Tuna|Cod|Haddock|Halibut|Tilapia|Trout|Sardine|Anchovy|Mackerel|Herring|Shrimp|Prawn|Lobster|Crab|Oyster|Clam|Mussel|Scallop|Squid|Octopus|Caviar|Roe|Eel|Crawfish=Crayfish|Sea bass|Swordfish|Catfish|Smoked salmon=Lox|Kipper|" +
+  /* dairy, sauces, seasoning */
+  "Milk|Butter|Buttermilk|Cheese|Cheddar|Mozzarella|Parmesan=Parmigiano|Brie|Camembert|Feta|Gouda|Edam|Halloumi|Ricotta|Mascarpone|Gorgonzola|Roquefort|Stilton|Provolone|Swiss cheese|Cream cheese|Cottage cheese|String cheese|Blue cheese|Goat cheese|Cream|Sour cream|Whipped cream|Ice cream|Gelato|Sorbet|Sherbet|Frozen yogurt=Froyo|Yogurt=Yoghurt|Custard|Pudding|Rice pudding|Bread pudding|Jelly|Jam|Marmalade|Honey|Maple syrup|Syrup|Molasses|Peanut butter|Ketchup=Catsup|Mustard|Mayonnaise=Mayo|Relish|Vinegar|Soy sauce|Hot sauce|Sriracha|Barbecue sauce=BBQ sauce|Gravy|Ranch=Ranch dressing|Pesto|Aioli|Tahini|Wasabi|Horseradish|Salt|Pepper=Black pepper|Sugar|Flour|Cinnamon|Nutmeg|Paprika|Cumin|Turmeric|Oregano|Basil|Thyme|Rosemary|Parsley|Mint|Sage|Dill|Cilantro=Coriander|Saffron|Vanilla|Clove|Cardamom|Chive|Bay leaf|Olive oil|Coconut milk|Tofu|Tempeh|Seitan|" +
+  /* sweets, snacks, nuts */
+  "Cake|Cupcake|Cheesecake|Carrot cake|Chocolate cake|Sponge cake|Pound cake|Angel food cake|Fruitcake|Red velvet cake=Red velvet|Brownie|Blondie|Cookie|Biscotti|Shortbread|Gingerbread|Gingersnap|Snickerdoodle|Macaron|Macaroon|Meringue|Pavlova|Tiramisu|Cannoli|Baklava|Eclair|Profiterole|Cream puff|Creme brulee|Creme caramel|Flan|Panna cotta|Mousse|Trifle|Crumble|Cobbler|Sundae|Banana split|Popsicle=Ice pop|Chocolate|Chocolate bar|Candy|Candy cane|Cotton candy=Candy floss|Caramel|Toffee|Fudge|Nougat|Truffle|Praline|Marzipan|Licorice=Liquorice|Lollipop|Gummy bear|Jelly bean|Marshmallow|Butterscotch|Peanut brittle=Brittle|Chewing gum=Gum=Bubble gum|Mochi|Popcorn|Graham cracker|Rice cake|Trail mix|Granola bar|Nut|Almond|Cashew|Peanut|Pecan|Pistachio|Walnut|Hazelnut|Macadamia|Chestnut|Brazil nut|Pine nut|Sunflower seed|Pumpkin seed|Chia seed|Sesame seed=Sesame|Flaxseed|" +
+  /* drinks */
+  "Water|Tea|Green tea|Black tea|Iced tea|Chai|Matcha|Coffee|Espresso|Latte|Cappuccino|Americano|Macchiato|Mocha|Frappuccino|Iced coffee|Cold brew|Hot chocolate=Hot cocoa=Cocoa|Juice|Orange juice=OJ|Apple juice|Lemonade|Limeade|Soda=Pop|Cola|Root beer|Ginger ale|Ginger beer|Milkshake|Smoothie|Kombucha|Bubble tea=Boba|Horchata|Eggnog|Cider|Beer|Ale|Lager|Stout|Wine|Red wine|White wine|Champagne|Prosecco|Sangria|Mead|Sake|Soju|Whiskey=Whisky|Bourbon|Scotch|Vodka|Gin|Rum|Tequila|Mezcal|Brandy|Cognac|Margarita|Mojito|Martini|Daiquiri|Cosmopolitan|Bloody Mary|Pina colada|Negroni|Old fashioned|Mimosa|Spritz|Punch|Port|Sherry|Absinthe|Vermouth|Schnapps|Kefir|Lassi|Sparkling water|Tonic water=Tonic|Seltzer|Energy drink|Hot toddy|Irish coffee|Espresso martini|Lemon tea";
+
+X.cities =
+  /* USA */
+  "New York City=New York=NYC|Los Angeles=LA|Chicago|Houston|Philadelphia=Philly|San Antonio|San Diego|Dallas|San Jose|Jacksonville|Fort Worth|Charlotte|San Francisco|Seattle|El Paso|Detroit|Portland|Las Vegas=Vegas|Memphis|Louisville|Baltimore|Milwaukee|Albuquerque|Tucson|Fresno|Kansas City|Mesa|Omaha|Colorado Springs|Miami|Long Beach|Virginia Beach|Oakland|Minneapolis|Tulsa|Tampa|Arlington|New Orleans=NOLA|Wichita|Cleveland|Bakersfield|Aurora|Anaheim|Santa Ana|Riverside|Corpus Christi|Lexington|Stockton|Saint Louis|Pittsburgh|Cincinnati|Anchorage|Henderson|Greensboro|Plano|Newark|Orlando|Irvine|Toledo|Jersey City|Durham|Fort Wayne|Saint Petersburg|Laredo|Buffalo|Lubbock|Chandler|Scottsdale|Reno|Glendale|Norfolk|Winston-Salem|Spokane|Tacoma|Birmingham|Rochester|Modesto|Fayetteville|Knoxville|Chattanooga|Savannah|Syracuse|Ann Arbor|Berkeley|Palo Alto|Pasadena|Santa Barbara|Santa Monica|Malibu|Burbank|Fort Lauderdale|Key West|Gainesville|Mobile|Biloxi|Shreveport|Galveston|Waco|Amarillo|Flagstaff|Sedona|Yuma|Las Cruces|Boulder|Aspen|Billings|Fargo|Sioux Falls|Rapid City|Duluth|Green Bay|Ithaca|Burlington|Princeton|New Haven|Cambridge|Worcester|Atlantic City|Allentown|Scranton|Wilmington|Asheville|Myrtle Beach|Athens|Macon|Tuscaloosa|Huntsville|Lafayette|Bloomington|Evanston|Peoria|Dayton|Akron|Grand Rapids|Kalamazoo|Flint|Lawrence|Tempe|Fairbanks|Hilo|Eugene|Provo|Ogden|Missoula|Bozeman|Miami Beach|Hoboken|Erie|Hollywood|Brooklyn|Orange|Ely|" +
+  /* Canada, Oceania */
+  "Toronto|Montreal|Vancouver|Calgary|Edmonton|Winnipeg|Halifax|Quebec City=Quebec|Saskatoon|Regina|Hamilton|Mississauga|Sydney|Melbourne|Brisbane|Perth|Adelaide|Hobart|Darwin|Gold Coast|Cairns|Auckland|Christchurch|Queenstown|Dunedin|" +
+  /* Latin America */
+  "Rio de Janeiro=Rio|Sao Paulo|Salvador|Recife|Fortaleza|Manaus|Belo Horizonte|Porto Alegre|Curitiba|Florianopolis|Cordoba|Rosario|Mendoza|Ushuaia|Valparaiso|Medellin|Cali|Cartagena|Barranquilla|Guayaquil|Cusco=Cuzco|Arequipa|Ica|Guadalajara|Monterrey|Tijuana|Cancun|Acapulco|Puebla|Oaxaca|Merida|Ciudad Juarez=Juarez|San Juan|" +
+  /* Asia */
+  "Ho Chi Minh City=Saigon=Ho Chi Minh|Da Nang|Hue|Chiang Mai|Phuket|Pattaya|Siem Reap|Mandalay|Surabaya|Bandung|Denpasar|Cebu|Davao|Quezon City|Osaka|Kyoto|Yokohama|Nagoya|Sapporo|Kobe|Fukuoka|Hiroshima|Nagasaki|Sendai|Nara|Busan|Incheon|Daegu|Shanghai|Shenzhen|Guangzhou=Canton|Hong Kong|Macau=Macao|Wuhan|Chengdu|Chongqing|Xian|Nanjing|Hangzhou|Tianjin|Harbin|Suzhou|Qingdao|Kaohsiung|Mumbai=Bombay|Delhi|Kolkata=Calcutta|Chennai=Madras|Bangalore=Bengaluru|Hyderabad|Ahmedabad|Pune|Jaipur|Agra|Varanasi|Lucknow|Kanpur|Surat|Chandigarh|Amritsar|Udaipur|Kochi=Cochin|Mysore=Mysuru|Karachi|Lahore|Rawalpindi|Faisalabad|Peshawar|Chittagong|Kandy|Almaty|Samarkand|Bukhara|" +
+  /* Middle East, Africa */
+  "Istanbul|Izmir|Antalya|Bursa|Dubai|Sharjah|Jeddah|Mecca=Makkah|Medina|Dammam|Isfahan|Shiraz|Tabriz|Mashhad|Basra|Mosul|Erbil|Aleppo|Homs|Haifa|Tel Aviv|Bethlehem|Nazareth|Gaza|Alexandria|Giza|Luxor|Aswan|Casablanca|Marrakech=Marrakesh|Fez=Fes|Tangier|Lagos|Kano|Ibadan|Aba|Mombasa|Kisumu|Zanzibar|Dar es Salaam|Arusha|Johannesburg=Joburg|Durban|Soweto|Port Elizabeth|Lubumbashi|Timbuktu|Gao|" +
+  /* Europe */
+  "Saint Petersburg|Novosibirsk|Yekaterinburg|Kazan|Sochi|Vladivostok|Volgograd|Murmansk|Ufa|Kharkiv|Odesa=Odessa|Lviv|Dnipro|Krakow=Cracow|Gdansk|Wroclaw|Poznan|Lodz|Brno|Salzburg|Innsbruck|Graz|Munich|Hamburg|Frankfurt|Cologne|Stuttgart|Dusseldorf|Dresden|Leipzig|Nuremberg|Hanover=Hannover|Bremen|Heidelberg|Bonn|Dortmund|Essen|Ulm|Zurich|Geneva|Basel|Lausanne|Lucerne|Zug|Milan|Naples|Turin|Venice|Florence|Bologna|Genoa|Palermo|Verona|Pisa|Bari|Catania|Barcelona|Valencia|Seville|Malaga|Bilbao|Granada|Zaragoza|Ibiza|Porto=Oporto|Faro|Coimbra|Marseille|Lyon|Toulouse|Nice|Nantes|Lille|Bordeaux|Strasbourg|Montpellier|Cannes|Rennes|Grenoble|Avignon|Calais|Rotterdam|Utrecht|Eindhoven|Hague=The Hague|Antwerp|Ghent|Bruges|Liege|Manchester|Liverpool|Leeds|Sheffield|Bristol|Newcastle|Nottingham|Leicester|Southampton|Brighton|Oxford|York|Bath|Coventry|Plymouth|Portsmouth|Norwich|Exeter|Canterbury|Glasgow|Edinburgh|Aberdeen|Dundee|Inverness|Ayr|Cardiff|Swansea|Belfast|Derry|Cork|Galway|Limerick|Gothenburg|Malmo|Uppsala|Bergen|Trondheim|Stavanger|Aarhus|Odense|Turku|Tampere|Split|Dubrovnik|Thessaloniki|Heraklion|Varna|Plovdiv|Nizhny Novgorod|Krasnoyarsk|Kaliningrad|Rostov-on-Don|Clermont-Ferrand|Aix-en-Provence|Saint-Tropez|Wolverhampton|Middlesbrough|Gelsenkirchen|Bournemouth|Milton Keynes|Peterborough|Huddersfield|Stoke-on-Trent|Port Harcourt|" +
+  "Fort Lauderdale|Charlottesville|Huntington Beach|Rancho Cucamonga|Colorado Springs|San Bernardino|Niagara Falls|Daytona Beach|West Palm Beach|Palm Springs|Santa Cruz|Santa Clara|Fort Collins|Cedar Rapids|Charlottetown|Fredericton|Yellowknife";
+
+X.citiesFamous = "New York City|Los Angeles|Chicago|Houston|Philadelphia|San Antonio|San Diego|Dallas|San Francisco|Seattle|Detroit|Las Vegas|Miami|New Orleans|Boston|Atlanta|Denver|Nashville|Austin|Phoenix|Portland|Pittsburgh|Baltimore|Minneapolis|Honolulu|Orlando|Toronto|Montreal|Vancouver|Sydney|Melbourne|Rio de Janeiro|Sao Paulo|Buenos Aires|Mexico City|Lima|Bogota|Santiago|Havana|Tokyo|Osaka|Kyoto|Seoul|Beijing|Shanghai|Hong Kong|Bangkok|Singapore|Mumbai|Delhi|New Delhi|Dubai|Istanbul|Cairo|Jerusalem|Tel Aviv|Moscow|Saint Petersburg|London|Paris|Rome|Madrid|Barcelona|Berlin|Munich|Hamburg|Amsterdam|Brussels|Vienna|Prague|Budapest|Warsaw|Athens|Lisbon|Dublin|Edinburgh|Glasgow|Manchester|Liverpool|Stockholm|Oslo|Copenhagen|Helsinki|Zurich|Geneva|Milan|Venice|Florence|Naples|Marseille|Lyon|Nice|Johannesburg|Cape Town|Nairobi|Lagos|Casablanca|Marrakech|Jakarta|Manila|Hanoi|Ho Chi Minh City|Kuala Lumpur|Kathmandu|Karachi|Tehran|Baghdad|Riyadh|Mecca|Doha|Abu Dhabi|Reykjavik|Washington, D.C.|Ottawa|Wellington|Auckland|Canberra|Kyiv|Rio";
+
+X.body =
+  "Arm|Leg|Eye|Ear|Toe|Hip|Lip|Rib|Jaw|Gum|Abs|Gut|Head|Hand|Foot|Knee|Neck|Back|Chin|Nose|Face|Hair|Skin|Nail|Shin|Heel|Palm|Calf|Lung|Vein|Bone|Iris|Sole|Arch|Buttock=Butt=Bum=Bottom|Cheek|Chest|Elbow|Wrist|Ankle|Thigh|Thumb|Finger|Tongue|Tooth|Mouth|Brain|Heart|Liver|Kidney|Spleen|Colon|Bowel|Belly=Tummy|Navel=Belly button=Bellybutton|Waist|Torso|Spine=Backbone|Skull|Pelvis|" +
+  "Femur=Thighbone=Thigh bone|Tibia=Shinbone=Shin bone|Fibula|Patella=Kneecap|Humerus|Radius|Ulna|Clavicle=Collarbone|Scapula=Shoulder blade|Sternum=Breastbone|Coccyx=Tailbone|Sacrum|Vertebra=Vertebrae|Cranium|Mandible=Jawbone|Maxilla|Cheekbone|Hip bone|Phalanges=Phalanx|Metacarpal|Metatarsal|Rib cage=Ribcage|Spinal cord|Spinal column|Bone marrow|Cartilage|Ligament|Tendon|Muscle|Joint|Nerve|" +
+  "Biceps=Bicep|Triceps=Tricep|Deltoid=Delts|Pectorals=Pectoral=Pecs|Trapezius=Traps|Latissimus dorsi=Lats|Quadriceps=Quads|Hamstring|Gluteus maximus|Glutes|Calf muscle|Achilles tendon=Achilles|Rotator cuff|Diaphragm|Abdomen|Stomach|Esophagus=Oesophagus=Gullet|Trachea=Windpipe|Larynx=Voice box|Pharynx|Epiglottis|Vocal cords=Vocal cord|Tonsil|Adenoid|Uvula|Palate|Salivary gland|Throat|Adams apple|Nape|Shoulder|Armpit=Underarm|Forearm|Upper arm|Knuckle|Fingernail|Toenail|Fingertip|Fingerprint|Cuticle|" +
+  "Index finger=Pointer finger|Middle finger|Ring finger|Little finger=Pinky=Pinkie|Big toe|Little toe=Pinky toe|Instep|Groin|Lower back|Breast|Nipple|Forehead|Temple|Eyelash=Lash|Eyelid=Lid|Eyebrow=Brow|Eyeball|Pupil|Retina|Cornea|Optic nerve|Tear duct|Eardrum|Earlobe|Ear canal|Cochlea|Eustachian tube|Nostril|Septum|Sinus|Nasal cavity|Molar|Incisor|Canine|Wisdom tooth|Premolar|Enamel|Taste bud|Scalp|Temple|Solar plexus|Funny bone|" +
+  "Aorta|Artery|Capillary|Blood vessel|Jugular vein=Jugular|Carotid artery|Vena cava|Ventricle|Atrium|Lymph node|Thyroid=Thyroid gland|Pituitary gland=Pituitary|Adrenal gland|Pineal gland|Thymus|Pancreas|Gallbladder=Gall bladder|Appendix|Small intestine|Large intestine|Intestine=Intestines|Duodenum|Rectum|Anus|Bladder|Urethra|Ureter|Uterus=Womb|Ovary|Fallopian tube|Cervix|Vagina|Vulva|Prostate|Testicle=Testis|Scrotum|Penis|Cerebrum|Cerebellum|Brainstem=Brain stem|Hypothalamus|Hippocampus|Medulla=Medulla oblongata|Frontal lobe|Temporal lobe|Parietal lobe|Occipital lobe|Cerebral cortex|Corpus callosum|Amygdala|Sweat gland|Hair follicle|Gland";
+
+X.sports =
+  "Tag|Uno|MMA=Mixed martial arts|BMX|Skiing=Ski|Golf|Polo|Judo|Pool|Yoga|Sumo=Sumo wrestling|Luge|Risk|Clue=Cluedo|Life=Game of Life|Sorry|Jenga|Bingo|Poker|Rugby|Darts|Chess|Rodeo|Bocce|Boxing|Hockey|Soccer|Tennis|Squash|Karate|Rowing|Diving|Hiking|Cycling|Surfing|Sailing|Fencing|Archery|Bowling|Cricket|Curling|Netball|Hurling|Croquet|Biathlon|Triathlon|Decathlon|Heptathlon|Pentathlon|Marathon|Baseball|Softball|Football|American football|Basketball|Volleyball|Beach volleyball|Handball|Lacrosse|Field hockey|Ice hockey|Water polo|Badminton|Table tennis=Ping pong|Pickleball|Racquetball|Padel|" +
+  "Dodgeball|Kickball|Wiffle ball=Whiffle ball|Stickball|Tetherball|Four square|Spikeball|Cornhole|Beer pong|Flip cup|Horseshoes|Shuffleboard|Foosball=Table football|Air hockey|Billiards|Snooker|Pinball|Skee-ball|Laser tag|Paintball|Airsoft|Wrestling|Arm wrestling|Kickboxing|Muay thai|Taekwondo|Jiu-jitsu=Jiujitsu=Brazilian jiu-jitsu|Kung fu|Capoeira|Aikido|Kendo|Gymnastics|Trampoline=Trampolining|Cheerleading|Swimming|Synchronized swimming=Artistic swimming|Water skiing|Wakeboarding|Kitesurfing|Windsurfing|Paddleboarding|Canoeing|Kayaking|Rafting=White water rafting|Scuba diving=Scuba|Snorkeling=Snorkelling|Skydiving|Bungee jumping|Base jumping|Paragliding|Hang gliding|Rock climbing|Climbing|Bouldering|Mountaineering|Parkour|Running|Jogging|Sprinting|Cross country|Athletics=Track and field|Hurdles|High jump|Long jump|Triple jump|Pole vault|Shot put|Javelin|Discus|Hammer throw|Relay|Steeplechase|Race walking|Weightlifting|Powerlifting|Bodybuilding|CrossFit|Pilates|Aerobics|Zumba|" +
+  "Skateboarding|Snowboarding|Sledding|Bobsled=Bobsleigh|Skeleton|Ski jumping|Figure skating|Speed skating|Ice skating|Roller skating|Roller derby|Inline skating=Rollerblading|Motocross|Formula One=Formula 1=F1|NASCAR|Drag racing|Rally=Rallying|Karting=Go-karting|Horse racing|Show jumping|Dressage|Equestrian|Mini golf=Minigolf|Disc golf|Ultimate frisbee=Ultimate|Frisbee|Fishing|Fly fishing|Hunting|Shooting|Orienteering|Sepak takraw|Kabaddi|Jai alai|Gaelic football|Aussie rules=Australian rules football|Rugby league|Rugby union|Rugby sevens|Korfball|Floorball|Futsal|Lawn bowls=Bowls|Petanque=Boules|Quadball=Quidditch|Motorsport|Esports|" +
+  "Checkers=Draughts|Backgammon|Monopoly|Scrabble|Scattergories|Trivial Pursuit|Pictionary|Charades|Battleship|Connect Four=Connect 4|Snakes and ladders=Chutes and ladders|Candy Land|Mahjong=Mah-jongg|Dominoes=Domino|Blackjack|Bridge|Solitaire|Rummy|Gin rummy|Go fish|Old maid|Crazy eights|Hearts|Spades|Euchre|Cribbage|Canasta|Baccarat|Roulette|Craps|Yahtzee|Boggle|Twister|Operation|Mouse trap|Catan=Settlers of Catan|Dungeons and Dragons|Hide and seek|Hopscotch|Jump rope=Skipping|Musical chairs|Freeze tag|Capture the flag|Red rover|Simon says|Duck duck goose|Tug of war|Leapfrog|Marbles|Hangman|Tic-tac-toe=Noughts and crosses|Sudoku|Crossword|Rock paper scissors|Jacks|Kick the can|Sardines|Hot potato|Cats cradle|Spin the bottle|Truth or dare|Werewolf|Mafia|Wordle|Dreidel|Go|Stratego|Mastermind|Codenames|Pachinko";
+
+X.jobs =
+  "Spy|Vet=Veterinarian=Veterinary surgeon|Cop|Chief executive=CEO|Nun|EMT|DJ|Sales rep=Rep|Doctor=Doc|Chef|Cook|Maid|Monk|Poet|Dean|Tutor|Guide|Nurse|Actor|Actress|Accountant|Actuary|Acupuncturist|Administrator|Admiral|Air traffic controller|Ambassador|Anesthesiologist=Anesthetist=Anaesthetist|Animator|Announcer|Anthropologist|Appraiser|Archaeologist=Archeologist|Architect|Archivist|Artist|Astronaut|Astronomer|Astrologer|Athlete|Attorney|Au pair|Auctioneer|Audiologist|Auditor|Author|Babysitter|Baker|Ballerina|Bank teller=Teller|Banker|Barber|Barista|Barrister|Bartender=Barman|Beautician|Beekeeper|Bellhop|Biologist|Blacksmith|Blogger|Bodyguard|Bookkeeper|Bookseller|Botanist|Bouncer|Boxer|Bricklayer|Broker|Builder|Bus driver|Busboy|Busker|Butcher|Butler|Buyer|Caddie=Caddy|Cameraman=Camera operator|Captain|Cardiologist|Caretaker|Carpenter|Cartographer|Cartoonist|Cashier|Caterer|Chauffeur|Chemist|Chimney sweep|Chiropractor|Choreographer|Cinematographer|Civil servant|Cleaner|Clerk|Clown|Coach|Cobbler|Comedian=Comic=Stand-up comedian|Composer|Concierge|Conductor|Constable|Construction worker|Consultant|Contractor|Copywriter|Coroner|Counselor=Counsellor|Courier|Croupier|Curator|Custodian|Customs officer|" +
+  "Data analyst|Data scientist|Deckhand|Decorator|Delivery driver|Dental hygienist=Hygienist|Dentist|Dermatologist|Designer|Detective|Developer|Diplomat|Director|Dishwasher|Dog walker|Doorman|Draftsman=Drafter|Dressmaker|Driver|Drummer|Ecologist|Economist|Editor|Electrician|Embalmer|Engineer|Entrepreneur|Estate agent|Event planner|Executive|Exterminator|Farmer|Farmhand|Fashion designer|Financial advisor=Financial adviser|Firefighter=Fireman|Fisherman|Fishmonger|Flight attendant=Stewardess|Florist|Food critic|Forest ranger|Fortune teller|Funeral director|Gamekeeper|Garbage collector=Garbage man|Gardener|Geneticist|Geographer|Geologist|Glassblower|Glazier|Goldsmith|Governor|Graphic designer|Gravedigger|Greengrocer|Grocer|Groomer|Guard|Guitarist|Gynecologist=Gynaecologist|Hairdresser|Hairstylist|Handyman|Headhunter|Headmaster|Headteacher|Historian|Host|Hostess|Housekeeper|Hunter|Illustrator|Imam|Influencer|Instructor|Insurance agent|Interior designer|Interpreter|Investigator|Investment banker|Janitor|Jeweler=Jeweller|Jockey|Journalist|Judge|Juggler|Landlord|Landscaper|Laborer=Labourer|Lawyer|Lecturer|Librarian|Lifeguard|Linguist|Line cook|Locksmith|Lumberjack|Machinist|Magician|" +
+  "Mail carrier=Mailman=Postman|Makeup artist|Manager|Manicurist|Marine biologist|Marketer|Mason=Stonemason|Masseuse=Masseur|Massage therapist|Mathematician|Mayor|Mechanic|Medic|Merchant|Meteorologist|Midwife|Miner|Minister|Missionary|Model|Mortician=Undertaker|Musician|Nanny|Navigator|Neurologist|Neurosurgeon|News anchor=Anchorman|Newscaster|Notary|Novelist|Nutritionist|Obstetrician|Oncologist|Ophthalmologist|Optician|Optometrist|Orderly|Orthodontist|Painter|Paralegal|Paramedic|Park ranger=Ranger|Pastor|Pastry chef|Pathologist|Pawnbroker|Pediatrician=Paediatrician|Personal trainer|Pharmacist|Philosopher|Phlebotomist|Photographer|Physician|Physicist|Physiotherapist=Physical therapist|Pianist|Pilot|Plasterer|Playwright|Plumber|Podcaster|Podiatrist|Police officer=Policeman=Policewoman|Politician|Porter|Postal worker|Potter|Priest|Principal|Prison guard|Private investigator|Producer|Professor|Programmer=Coder|Project manager|Product manager|Psychiatrist|Psychic|Psychologist|Publicist|Publisher|Puppeteer|Rabbi|Radiographer|Radiologist|Rancher|Real estate agent=Realtor|Receptionist|Recruiter|Referee|Reporter|Researcher|Roofer|" +
+  "Sailor|Salesperson=Salesman=Saleswoman|Scientist|Screenwriter|Sculptor|Seamstress|Secretary|Security guard|Senator|Shepherd|Sheriff|Shoemaker|Shopkeeper|Shop assistant|Silversmith|Singer|Social worker|Sociologist|Software engineer|Soldier|Solicitor|Sommelier|Songwriter|Sonographer|Sound engineer|Stage manager|Statistician|Stockbroker|Stuntman=Stuntwoman=Stunt performer|Surgeon|Surveyor|Tailor|Tattoo artist=Tattooist|Tax collector|Taxi driver=Cab driver=Cabbie|Teacher|Teaching assistant|Technician|Lab technician|Therapist|Occupational therapist|Speech therapist|Tiler|Tour guide|Trader|Translator|Travel agent|Truck driver=Trucker|Umpire|Upholsterer|Urban planner|Urologist|Usher|Valet|Ventriloquist|Vicar|Violinist|Waiter|Waitress|Warden|Watchmaker|Weatherman=Weather forecaster|Web designer|Web developer|Welder|Window cleaner|Writer|YouTuber|Streamer|Zookeeper|Zoologist|Sous chef|Server|Dietitian|Caregiver=Carer|Nurse practitioner|Doula|Bishop|Chaplain|Deacon|Paperboy|Milkman|Mime|Acrobat|Ringmaster|Lion tamer|Snake charmer|Dancer|Rapper|Game designer|Game developer|Systems analyst|Analyst|Loan officer|Underwriter|Lobbyist|Bailiff|Prosecutor|Forensic scientist|Copilot=Co-pilot|Train driver|Joiner|Cowboy|Winemaker=Vintner|Brewer|Hotelier|Oceanographer|Animal trainer|Wedding planner|Fitness instructor|Yoga teacher=Yoga instructor|Prime minister|President|Factory worker|Mail clerk|Housekeeper|Sergeant|Lieutenant|General|Colonel|Detective|Sheriff|Ice cream man";
+
+/* Well-known cores for the four older catalogues: the everyday answers an ordinary player would reach for.
+   Used for start rungs, the crowd and "you could have said". Everything else is still accepted. */
+var K = {};
+K.food =
+  "Apple|Avocado|Banana|Blackberry|Blueberry|Cherry|Coconut|Cranberry|Fig|Grape|Grapefruit|Kiwi|Lemon|Lime|Mango|Melon|Olive|Orange|Peach|Pear|Pineapple|Plum|Raisin|Raspberry|Strawberry|Watermelon|" +
+  "Asparagus|Eggplant|Bell pepper|Broccoli|Brussels sprout|Butternut squash|Cabbage|Carrot|Cauliflower|Celery|Chili pepper|Chili|Corn|Corn on the cob|Cucumber|Garlic|Ginger|Green bean|Jalapeno|Kale|Lettuce|Mushroom|Onion|Pea|Potato|Pumpkin|Spinach|Squash|Sweet potato|Tomato|Zucchini|Black bean|Baked beans|Pickle|Bean|" +
+  "Rice|Fried rice|Oats|Oatmeal|Granola|Cereal|Wheat|Bread|Toast|Bagel|Baguette|Cornbread|Croissant|Garlic bread|Pita|Pretzel|Tortilla|Wrap|Bun|Biscuit|Cracker|Pancake|Waffle|French toast|Muffin|Scone|Doughnut|Donut|Pastry|Pie|Apple pie|Pumpkin pie|" +
+  "Pizza|Pasta|Spaghetti|Macaroni|Lasagna|Ravioli|Ramen|Noodles|Noodle|Pad thai|Mac and cheese|Macaroni and cheese|" +
+  "Soup|Stew|Curry|Hummus|Gyro|Sausage|Hot dog|Salami|Pepperoni|Ham|Bacon|Beef|Pork|Lamb|Chicken|Turkey|Duck|Steak|Ribs|Pork chop|Meatball|Meatloaf|Roast beef|Beef jerky|Jerky|Pulled pork|Hamburger|Burger|Cheeseburger|Veggie burger|Sandwich|Grilled cheese|Cheesesteak|Philly cheesesteak|" +
+  "Taco|Burrito|Quesadilla|Enchilada|Fajita|Nachos|Salsa|Guacamole|Sushi|Teriyaki|Dumpling|Spring roll|Egg roll|Fried chicken|Chicken wings|Wings|Chicken nugget|Nugget|Fish and chips|French fries|Fries|Potato chips|Chips|Hash browns|Hash brown|Tater tots|Mashed potatoes|Mashed potato|Baked potato|Potato salad|Onion rings|Mozzarella sticks|Coleslaw|Salad|Caesar salad|Greek salad|Fruit salad|Chicken salad|Omelette|Omelet|Scrambled eggs|Fried egg|Boiled egg|Huevos rancheros|Egg|" +
+  "Orange chicken|Clam chowder|Lobster roll|Tomato soup|Stir fry|" +
+  "Fish|Salmon|Tuna|Cod|Trout|Shrimp|Lobster|Crab|Oyster|Clam|Squid|Octopus|Catfish|" +
+  "Milk|Butter|Cheese|Cheddar|Mozzarella|Parmesan|Feta|Swiss cheese|Cream cheese|Cottage cheese|String cheese|Blue cheese|Cream|Sour cream|Whipped cream|Ice cream|Gelato|Sorbet|Frozen yogurt|Yogurt|Pudding|Jelly|Jam|Honey|Maple syrup|Syrup|Peanut butter|Ketchup|Mustard|Mayonnaise|Vinegar|Soy sauce|Hot sauce|Barbecue sauce|Gravy|Ranch|Ranch dressing|Salt|Pepper|Black pepper|Sugar|Flour|Cinnamon|Oregano|Basil|Rosemary|Parsley|Mint|Cilantro|Vanilla|Olive oil|Tofu|" +
+  "Cake|Cupcake|Cheesecake|Carrot cake|Chocolate cake|Red velvet cake|Red velvet|Brownie|Cookie|Gingerbread|Macaron|Tiramisu|Sundae|Banana split|Popsicle|Chocolate|Chocolate bar|Candy|Candy cane|Cotton candy|Caramel|Fudge|Licorice|Lollipop|Gummy bear|Jelly bean|Marshmallow|Chewing gum|Gum|Bubble gum|Popcorn|Graham cracker|Trail mix|Granola bar|Nut|Almond|Cashew|Peanut|Pecan|Pistachio|Walnut|Sunflower seed|" +
+  "Water|Tea|Green tea|Black tea|Iced tea|Coffee|Espresso|Latte|Cappuccino|Mocha|Frappuccino|Iced coffee|Hot chocolate|Hot cocoa|Cocoa|Juice|Orange juice|Apple juice|Lemonade|Soda|Pop|Cola|Root beer|Ginger ale|Milkshake|Smoothie|Bubble tea|Boba|Cider|Beer|Wine|Red wine|White wine|Champagne|Whiskey|Vodka|Gin|Rum|Tequila|Margarita|Mojito|Martini|Bloody Mary|Pina colada|Mimosa|Punch|Sparkling water|Energy drink|Espresso martini";
+K.body =
+  "Arm|Leg|Eye|Ear|Toe|Hip|Lip|Rib|Jaw|Gum|Abs|Gut|Head|Hand|Foot|Knee|Neck|Back|Chin|Nose|Face|Hair|Skin|Nail|Shin|Heel|Palm|Calf|Lung|Vein|Bone|Butt|Cheek|Chest|Elbow|Wrist|Ankle|Thigh|Thumb|Finger|Tongue|Tooth|Mouth|Brain|Heart|Liver|Kidney|Belly|Tummy|Belly button|Waist|Torso|Spine|Backbone|Skull|Pelvis|" +
+  "Kneecap|Collarbone|Shoulder blade|Tailbone|Jawbone|Cheekbone|Rib cage|Ribcage|Spinal cord|Muscle|Joint|Nerve|Tendon|Biceps|Bicep|Triceps|Tricep|Hamstring|Abdomen|Stomach|Windpipe|Vocal cords|Tonsil|Throat|Shoulder|Armpit|Forearm|Knuckle|Fingernail|Toenail|Fingertip|Fingerprint|" +
+  "Index finger|Pointer finger|Middle finger|Ring finger|Pinky|Big toe|Pinky toe|Lower back|Forehead|Temple|Eyelash|Eyelid|Eyebrow|Eyeball|Pupil|Eardrum|Earlobe|Nostril|Molar|Wisdom tooth|Taste bud|Scalp|Funny bone|" +
+  "Artery|Blood vessel|Pancreas|Gallbladder|Appendix|Small intestine|Large intestine|Intestine|Intestines|Bladder|Esophagus|Diaphragm|Femur|Spleen|Colon";
+K.sports =
+  "Tag|Uno|Skiing|Golf|Polo|Pool|Yoga|Judo|Sumo|Risk|Clue|Life|Sorry|Jenga|Bingo|Poker|Rugby|Darts|Chess|Rodeo|Boxing|Hockey|Soccer|Tennis|Karate|Rowing|Diving|Hiking|Cycling|Surfing|Sailing|Fencing|Archery|Bowling|Cricket|Curling|Triathlon|Marathon|Baseball|Softball|Football|Basketball|Volleyball|Beach volleyball|Lacrosse|Field hockey|Ice hockey|Water polo|Badminton|Table tennis|Ping pong|Pickleball|Racquetball|" +
+  "Dodgeball|Kickball|Cornhole|Beer pong|Foosball|Air hockey|Billiards|Pinball|Laser tag|Paintball|Wrestling|Arm wrestling|Kickboxing|Taekwondo|Kung fu|Gymnastics|Cheerleading|Swimming|Water skiing|Canoeing|Kayaking|Rafting|Scuba diving|Snorkeling|Skydiving|Bungee jumping|Rock climbing|Climbing|Running|Jogging|Cross country|Track and field|High jump|Long jump|Pole vault|Weightlifting|Pilates|" +
+  "Skateboarding|Snowboarding|Sledding|Figure skating|Ice skating|Roller skating|Horse racing|Mini golf|Ultimate frisbee|Frisbee|Fishing|Hunting|" +
+  "Checkers|Monopoly|Scrabble|Pictionary|Charades|Battleship|Connect Four|Candy Land|Dominoes|Blackjack|Solitaire|Go fish|Roulette|Yahtzee|Twister|Hide and seek|Hopscotch|Jump rope|Musical chairs|Freeze tag|Capture the flag|Simon says|Duck duck goose|Tug of war|Hangman|Tic-tac-toe|Sudoku|Crossword|Rock paper scissors|Hot potato|Truth or dare|Wordle|Trivial Pursuit";
+K.jobs =
+  "Spy|Vet|Veterinarian|Cop|Nun|Sales rep|Doctor|Chef|Cook|Maid|Monk|Poet|Dean|Host|Mime|Tutor|Guide|Nurse|Actor|Actress|Accountant|Architect|Artist|Astronaut|Astronomer|Athlete|Attorney|Author|Babysitter|Baker|Ballerina|Bank teller|Banker|Barber|Barista|Bartender|Biologist|Bodyguard|Bouncer|Boxer|Builder|Bus driver|Butcher|Butler|Captain|Carpenter|Cartoonist|Cashier|Chemist|Cleaner|Clerk|Clown|Coach|Comedian|Composer|Conductor|Construction worker|Consultant|Contractor|Counselor|Custodian|" +
+  "Dentist|Designer|Detective|Developer|Director|Dishwasher|Dog walker|Driver|Drummer|Editor|Electrician|Engineer|Entrepreneur|Farmer|Fashion designer|Firefighter|Fireman|Fisherman|Flight attendant|Florist|Gardener|Governor|Graphic designer|Guard|Guitarist|Hairdresser|Hairstylist|Handyman|Historian|Hostess|Housekeeper|Hunter|Illustrator|Influencer|Instructor|Interior designer|Janitor|Jeweler|Journalist|Judge|Landlord|Lawyer|Librarian|Lifeguard|Locksmith|Lumberjack|Magician|" +
+  "Mail carrier|Mailman|Makeup artist|Manager|Mathematician|Mayor|Mechanic|Miner|Model|Musician|Nanny|News anchor|Novelist|Nutritionist|Painter|Paramedic|Park ranger|Pastor|Pediatrician|Personal trainer|Pharmacist|Photographer|Physician|Physicist|Physical therapist|Pianist|Pilot|Plumber|Police officer|Policeman|Politician|Priest|Principal|Producer|Professor|Programmer|Psychiatrist|Psychologist|Rabbi|Real estate agent|Realtor|Receptionist|Referee|Reporter|Researcher|" +
+  "Sailor|Salesperson|Salesman|Scientist|Secretary|Security guard|Senator|Sheriff|Singer|Social worker|Software engineer|Soldier|Songwriter|Surgeon|Tailor|Tattoo artist|Taxi driver|Teacher|Teaching assistant|Technician|Therapist|Tour guide|Translator|Travel agent|Truck driver|Trucker|Umpire|Waiter|Waitress|Welder|Writer|YouTuber|Zookeeper|Server|Dancer|Rapper|Cowboy|President|Prime minister|Wedding planner|Delivery driver|Web developer|Project manager";
+/* Abbreviations and clipped forms. Still accepted as answers; they just never count as "well-known",
+   so no rung exists on the strength of CEO, EMT or NYC. */
+var ABBR = new Set("CEO|EMT|Rep|Doc|DJ|USA|US|UK|UAE|DRC|DR Congo|NYC|LA|NOLA|Philly|Joburg|MMA|BMX|F1|BLT|OJ|PJs|Lab|Sub|Mayo|Froyo|Chimp|Hippo|Rhino|Uke|Sax|Synth|Mac|Pecs|Lats|Delts|Traps|Quads".split('|').map(keyOf));
+
+/* Five more days of variety. Each has a well-known core (used for start rungs, the crowd and
+   "you could have said") plus more accepted answers. */
+var N = {};
+N.colors = "Red|Tan|Blue|Pink|Gold|Gray=Grey|Teal|Navy=Navy blue|Lime=Lime green|Rust|Plum|Rose|Cyan|Aqua|Jade|Ruby|Mint=Mint green|Green|Black|White|Brown|Beige|Khaki|Coral|Peach|Olive=Olive green|Amber|Ivory|Mauve|Lilac|Cream|Lemon=Lemon yellow|Yellow|Orange|Purple|Violet|Maroon|Indigo|Silver|Salmon=Salmon pink|Bronze|Copper|Cherry=Cherry red|Crimson|Magenta|Scarlet|Emerald=Emerald green|Fuchsia|Mustard=Mustard yellow|Sky blue|Hot pink|Lavender|Burgundy|Charcoal|Baby blue|Sapphire|Dark red|Off-white=Off white|Turquoise|Chocolate=Chocolate brown|Tangerine|Champagne|Baby pink|Royal blue|Dark blue|Pale blue|Dark green|Rose gold|Light blue|Light pink|Dark brown|Bright red|Neon green|Aquamarine|Chartreuse|Terracotta|Periwinkle|Light green|Powder blue|Cobalt blue=Cobalt|Light brown|Dark purple|Bright pink|Bright blue|Dark orange|Neon yellow|Neon orange|Pastel pink|Pastel blue|Forest green|Bottle green|Burnt orange|Ultramarine|Light yellow|Light purple|Light orange|Bright green|Pastel green|Midnight blue|Electric blue|Bright yellow|Bright orange|Pastel yellow|Pastel purple";
+N.colorsMore = "Sand|Wine|Ecru|Onyx|Fawn|Buff|Puce|Sage=Sage green|Taupe|Ochre=Ocher|Sepia|Ebony|Azure|Umber|Henna|Hazel|Topaz|Pearl|Slate=Slate gray=Slate grey|Blush|Mocha|Denim|Camel|Honey|Tawny|Auburn|Canary=Canary yellow|Sienna|Blonde=Blond|Russet|Cerise|Claret|Pewter|Orchid|Coffee|Ginger|Saffron|Apricot|Avocado|Caramel|Celadon|Carmine|Thistle|Oxblood|Neon pink|Dark gray=Dark grey|Pale pink|Blood red|Brick red|Jet black|Ruby red|Wine red|Deep red|Sea blue|Ice blue|Cerulean|Mahogany|Magnolia|Eggshell|Amethyst|Sea green|Seafoam=Seafoam green|Platinum|Cinnamon|Chestnut|Marigold|Mulberry|Wisteria|Viridian|Gunmetal|Pea green|Deep blue|Dark pink|Rose pink|Teal blue|Vermilion=Vermillion|Aubergine|Raspberry|Steel blue|Olive drab|Moss green|Snow white|Pale green|Light gray=Light grey|Aqua blue|Ocean blue|Dusty pink|Dusty rose|Candy pink|Coral pink|Heliotrope|Pale yellow|Apple green|Grass green|Kelly green|Deep purple|Burnt umber|Sandy brown|Cornflower=Cornflower blue|Burnt sienna|Hunter green|Yellow green|Jungle green|Golden brown|Racing green|Peacock blue|Royal purple|Blood orange|Shocking pink|Golden yellow|Bubblegum pink=Bubblegum|Flamingo pink|Battleship gray=Battleship grey|Turquoise blue|Sunshine yellow|Fire engine red|Duck egg blue";
+N.clothing = "Hat|Cap|Tie=Necktie|Bra|Tux=Tuxedo|Bib|Top|Tee=T-shirt=Tee shirt|Sock|Shoe|Boot|Coat|Suit|Vest|Belt|Gown|Robe|Kilt|Sari=Saree|Cape|Veil|Hood|Shirt|Pants|Dress|Skirt|Scarf|Glove|Jeans|Apron|Shawl|Parka|Beret|Thong|Jacket|Blouse|Shorts|Hoodie|Jumper|Poncho|Sandal|Mitten|Bikini|Kimono|Tights|Briefs|Beanie|Blazer|Fedora|Loafer|Boxers=Boxer shorts|Sweater|Sneaker=Trainer|Slipper|Pajamas=Pyjamas=PJs|Tank top|Crop top|Leotard|Wetsuit|Uniform|Bandana=Bandanna|Onesie|Top hat|Bow tie=Bowtie|Sun hat=Sunhat|Cardigan|Raincoat|Jumpsuit|Sundress|Bathrobe|Sombrero|Pullover|Leggings|Overalls=Dungarees|Trousers|Swimsuit=Bathing suit|Overcoat|Flip-flop=Flip flop|Headband|High heel=Heel|Rain boot=Wellington boot=Welly=Wellie|Waistcoat|Tracksuit|Polo shirt=Polo|Nightgown=Nightie|Underwear|Miniskirt=Mini skirt|Cowboy hat|Sports bra|Ski jacket|Dress shoe|Yoga pants|Sweatshirt|Trench coat|Swim trunks=Trunks=Swimming trunks|Dress shirt|Sweatpants|Turtleneck|Suspenders=Braces|Cowboy boot|Cargo pants|Tennis shoe|Winter coat|Hiking boot|Rain jacket|Windbreaker|Baseball cap|Denim jacket=Jean jacket|Running shoe|Evening gown|Cargo shorts|Board shorts|Pencil skirt|Wedding dress=Wedding gown|Leather jacket";
+N.clothingMore = "Fez|Obi|Mac=Mackintosh|Toga|Tutu|Clog|Slip|Wrap|Sash|Mule|Pump|Tunic|Cloak|Smock|Frock|Stole|Visor|Cleat|Chaps|Spats|Hijab|Burqa=Burka|Niqab|Abaya|Kurta|Dhoti|Ascot|Gilet|Jorts=Jean shorts|Corset|Bonnet|Garter|Turban|Sarong|Romper|Anorak|Fleece|Jersey|Joggers=Jogger|Chinos|Khakis|Slacks|Capris=Capri pants|Cravat|Trilby|Brogue|Kaftan=Caftan|Dirndl|Yukata|Hanbok|Jerkin|Tabard|Henley|Bowler=Bowler hat|Singlet|Panties=Knickers|Flannel=Flannel shirt|Muffler|Chemise|Cassock|Doublet|Catsuit|Unitard|Stetson|Dashiki|Lehenga|Galoshes=Galosh|Tube top|Lab coat|Pea coat=Peacoat|Fur coat|Flat cap|Hard hat|Gym shoe|Camisole|Bodysuit|Snowsuit|Tailcoat|Pinafore|Moccasin|Ski mask|Stocking|Culottes|Jodhpurs|Bloomers|Breeches|Stiletto|Lingerie|Negligee|Earmuffs=Earmuff|Playsuit|Ball gown=Ballgown|Snow boot|Work boot|Knee sock|Tube sock|Hot pants|Balaclava|Headscarf|Wristband|Sweatband|Petticoat|Pantyhose|Loincloth|Cheongsam=Qipao|Housecoat|Boat shoe|Sport coat=Sports coat=Sport jacket|Bobble hat|Woolly hat=Wooly hat|Bucket hat|Halter top|Prom dress|Maxi dress|Ankle boot|Ankle sock|Gym shorts|Sun visor|Nightshirt|Undershirt|Underpants|Cummerbund|Lederhosen|Espadrille|Dress pants|Track pants|Suit jacket|Ballet shoe=Ballet flat=Ballet slipper|Combat boot|Party dress|Shift dress|Shirtdress=Shirt dress|Rash guard|Bodywarmer|Bike shorts=Cycling shorts|Swim shorts|Down jacket|Rugby shirt|Bell-bottoms=Bell bottoms|Leg warmers=Leg warmer|Tennis skirt|Summer dress|Deerstalker|Sweater vest|Puffer jacket=Puffer|Bomber jacket=Bomber|Dinner jacket|Dressing gown|Hawaiian shirt|Cocktail dress|Bermuda shorts|Smoking jacket|Salwar kameez|Football shirt|Platform shoe";
+N.instruments = "Harp|Drum|Oboe|Lute|Tuba|Bell|Gong|Horn|Fife|Lyre|Piano|Flute|Banjo|Cello=Violoncello|Viola|Organ|Bugle|Sitar|Kazoo|Bongo=Bongo drum|Guitar|Violin|Fiddle|Cymbal|Cornet|Trumpet|Ukulele=Uke|Bassoon|Piccolo|Timpani=Kettledrum=Kettle drum|Maracas=Maraca|Bagpipes=Bagpipe|Whistle|Cowbell|Drum kit=Drum set|Clarinet|Trombone|Recorder|Triangle|Mandolin|Keyboard|Bass drum|Saxophone=Sax|Harmonica=Mouth organ|Accordion|Xylophone|Snare drum=Snare|Steel drum=Steelpan=Steel pan|Castanets=Castanet|Tambourine|Didgeridoo|Bass guitar=Bass|French horn|Grand piano|Double bass=Upright bass=Contrabass|Harpsichord|Synthesizer=Synthesiser=Synth|Church organ=Pipe organ|Steel guitar|English horn=Cor anglais|Glockenspiel|Electric guitar|Acoustic guitar|Wind chimes=Wind chime|Pan pipes=Panpipes=Pan flute|Tin whistle=Penny whistle|Upright piano|Electric piano|Baby grand=Baby grand piano";
+N.instrumentsMore = "Oud|Koto|Viol|Erhu|Kora|Pipa|Dhol|Tabla|Conga=Conga drum|Cajon|Guiro|Sarod|Veena|Rebec|Shawm|Dobro|Conch|Zither|Spoons|Djembe|Claves|Tom-tom=Tom tom|Hi-hat=Hi hat|Keytar|Marimba|Celesta=Celeste|Ocarina|Bodhran|Sackbut|Mandola|Cittern|Tambura|Timbales|Dulcimer|Theremin|Melodica|Bouzouki|Shamisen|Autoharp|Vuvuzela|Handbell=Hand bell|Jaw harp|Mellotron|Euphonium|Harmonium|Washboard|Balalaika|Banjolele|Rainstick=Rain stick|Woodblock=Wood block|Alto flute|Bass flute|Tenor horn|Side drum|Tenor drum|Post horn|Nose flute|Sousaphone|Flugelhorn|Concertina|Vibraphone|Pianoforte=Fortepiano|Clavichord|Hurdy-gurdy=Hurdy gurdy|Thumb piano=Kalimba=Mbira|Squeezebox|Mellophone|Stylophone|Alpine horn=Alphorn|Sleigh bells=Sleigh bell|Pedal steel=Pedal steel guitar|Slide guitar|Player piano|Barrel organ|Talking drum|Bass trumpet|Hunting horn|Drum machine|Musical saw|Singing bowl|Slide whistle|Electric bass|Bass clarinet|Tubular bells|Baritone horn|Electric organ|Spanish guitar|Alto saxophone=Alto sax|Contrabassoon|Electric violin|Finger cymbals|Tenor saxophone=Tenor sax|Classical guitar|Glass harmonica|Piccolo trumpet|Soprano saxophone=Soprano sax|Baritone saxophone=Baritone sax|Viola da gamba";
+N.kitchen = "Pan|Pot|Cup|Mug|Wok|Jar|Lid|Bin=Trash can=Garbage can|Tap=Faucet|Jug|Hob|Tin|Fork|Bowl|Oven|Sink=Kitchen sink|Dish|Tray|Rack|Foil=Tin foil=Tinfoil=Aluminum foil=Aluminium foil|Soap=Dish soap|Knife|Spoon|Plate|Whisk|Ladle|Stove|Grill|Sieve|Timer=Kitchen timer|Towel|Glass|Tongs|Scale=Scales|Table|Chair|Stool|Apron|Mixer|Kettle|Grater=Cheese grater|Juicer|Fridge=Refrigerator|Cooker|Teapot|Peeler|Napkin|Pantry|Drawer|Sponge|Saucer|Funnel|Bottle|Teacup=Tea cup|Toaster|Blender|Spatula|Freezer|Skillet|Pitcher|Platter|Cabinet|Counter=Countertop|Cutlery|Steamer|Saucepan|Colander|Strainer|Cupboard|Teaspoon|Stovetop=Stove top|Oven mitt=Oven glove|Tea towel=Dish towel=Dishtowel|Placemat=Place mat|Cookbook|Scissors|Air fryer|Egg timer|Lunchbox=Lunch box|Microwave=Microwave oven|Corkscrew|Wine glass|Spice rack|Frying pan=Fry pan|Can opener=Tin opener|Dishcloth=Dish cloth=Dishrag=Dish rag|Fruit bowl|Coffee pot|Coffee mug|Chopstick|Cookie jar|Dish rack=Drying rack=Dish drainer|Pot holder=Potholder|Dishwasher|Tablespoon|Rolling pin|Paper towel=Kitchen roll|Steak knife|Bread knife|Butter dish|Salt shaker|Slow cooker=Crockpot=Crock pot|Rice cooker|Waffle iron=Waffle maker|Mixing bowl|Baking tray=Baking sheet=Cookie sheet|Tablecloth=Table cloth|Coffee maker=Coffee machine|Dinner plate|Garlic press|Ice cube tray=Ice tray|Pizza cutter|Butter knife|Wooden spoon|Cutting board=Chopping board|Measuring cup|Bottle opener|Potato masher=Masher|Pepper grinder=Pepper mill|Food processor|Measuring spoon";
+N.kitchenMore = "Urn|Mop|Rag|Cork|Hood=Range hood=Extractor fan|Mitt|Pail|Vase|Straw|Flask|Cloth|Bench|Broom|Shelf|Range|Spork|Stein|Skewer|Carafe|Mortar|Pestle|Opener|Burner|Shaker|Goblet|Tureen|Beaker|Larder|Trivet|Cooler|Zester|Icebox|Cleaver|Griddle|Ramekin|Tumbler|Dustpan|Coaster|Roaster|Chopper|Thermos|Cooktop|Tankard|Cake tin=Cake pan|Pie dish=Pie pan=Pie tin|Egg cup|Jam jar|Milk jug|Loaf pan=Loaf tin|Canister|Decanter|Stockpot=Stock pot|Hot plate=Hotplate|Bread bin=Breadbin=Bread box=Breadbox|Soup bowl|Water jug|Gas stove|Mason jar|Wine rack|Oven rack|Pizza pan|Grill pan|Saute pan|Crepe pan|Bar stool=Barstool|Spice jar|Dish brush|Scrubber=Scourer|Lunch bag|Shot glass|Tea kettle|Egg beater|Sugar bowl|Punch bowl|Cake stand|Toast rack|Casserole=Casserole dish|Baking pan|Muffin tin=Muffin pan|Soup spoon|Gravy boat|Pie server|Egg slicer|Salad bowl|Deep fryer|Dutch oven|High chair=Highchair|Ice bucket|Wax paper|Cling film=Plastic wrap=Saran wrap|Hand mixer|Pint glass=Beer glass|Fish slice|Salad fork|Cake fork|Salt cellar|Pepper pot=Pepper shaker|Paper plate|Plastic cup|Ice maker|Bread maker=Breadmaker|Cereal bowl|Pizza stone|Percolator|Baking dish|Salad tongs|Chef's knife=Chefs knife|Stand mixer|Nutcracker|Backsplash|Tupperware|Thermometer|Wine cooler|Wine bottle|Egg poacher|Cheese board=Cheeseboard|Cheese knife|Water bottle|Bread basket|Fruit basket|Toaster oven|Roasting pan=Roasting tin|Serving dish|Serving bowl|Mixing spoon|Paring knife|Sandwich bag|Water filter|Pastry brush|Cooling rack|French press=Cafetiere|Apple corer=Corer|Melon baller|Slotted spoon|Dessert spoon|Carving fork|Tea strainer|Carving knife|Serving spoon|Salad spinner|Double boiler|Bottle brush|Popcorn maker|Napkin holder|Kitchen island|Martini glass|Lemon squeezer|Sandwich maker|Parchment paper=Baking paper|Pressure cooker|Meat tenderizer|Ice cream scoop|Espresso machine|Garbage disposal|Meat thermometer|Champagne flute|Fire extinguisher";
+N.produce = "Fig|Yam|Pea|Kale|Leek|Lime|Pear|Plum|Date|Corn=Sweetcorn=Sweet corn=Maize|Beet=Beetroot|Okra|Bean|Kiwi=Kiwi fruit=Kiwifruit|Apple|Grape|Lemon|Mango|Melon|Peach|Olive|Onion|Guava|Banana|Orange|Cherry|Carrot|Celery|Tomato|Potato|Radish|Turnip|Garlic|Ginger|Papaya=Pawpaw|Squash|Pepper=Bell pepper=Capsicum|Avocado|Apricot|Coconut|Cabbage|Lettuce|Spinach|Pumpkin|Parsnip|Rhubarb|Shallot|Broccoli=Brocolli|Cucumber|Zucchini=Courgette|Eggplant=Aubergine|Mushroom|Honeydew=Honeydew melon|Mandarin=Mandarin orange|Jalapeno|Plantain|Red onion|Asparagus|Artichoke|Pineapple|Raspberry|Blueberry|Cranberry|Tangerine|Nectarine|Green bean=String bean=French bean|Red pepper|Strawberry|Watermelon|Blackberry|Grapefruit|Clementine|Cantaloupe=Rockmelon|Red cabbage|Pomegranate|Cauliflower|Sweet potato|Spring onion=Scallion=Green onion|Chili pepper=Chili=Chilli=Chile|Green pepper|Dragon fruit=Dragonfruit|Blood orange|Passion fruit=Passionfruit|Cherry tomato|Brussels sprout=Brussel sprout=Sprout|Butternut squash=Butternut";
+N.produceMore = "Taro|Sloe|Yuzu|Acai=Acai berry|Goji=Goji berry|Chard=Swiss chard|Cress|Caper|Swede=Rutabaga|Quince|Fennel|Endive|Daikon|Lychee=Litchi|Damson|Citron|Pomelo|Loquat|Sorrel|Marrow|Durian|Longan|Jicama|Rocket=Arugula|Medlar|Kumquat|Currant|Satsuma|Bok choy=Pak choi|Snow pea=Mangetout|Cassava=Yuca|Gherkin|Pimento|Romaine=Romaine lettuce=Cos lettuce|Poblano|Soursop|Edamame|Kohlrabi|Celeriac|Mulberry|Dewberry|Rambutan|Tamarind|Bergamot|Habanero|Samphire|Key lime|Baby corn|Chickpea|Tomatillo|Starfruit=Star fruit|Jackfruit|Persimmon|Radicchio|Broad bean=Fava bean|Lima bean=Butter bean|Black bean|Red grape|Red apple|Greengage|Crab apple=Crabapple|Sugar snap=Sugar snap pea|New potato|Lotus root|Bean sprout|Broccolini|Ugli fruit|Watercress|Gooseberry|Elderberry|Breadfruit|Mangosteen|Loganberry|Runner bean|Kidney bean|Cloudberry|Redcurrant=Red currant|Baby carrot|Green grape|Green apple|Plum tomato|Wild garlic|Galia melon|White onion|Pearl onion|Huckleberry|Boysenberry|Lingonberry|Salmonberry|Prickly pear|Horseradish|Sweet pepper|Navel orange|Granny Smith|Bitter melon|Winter melon|Yellow onion|Bamboo shoot|Acorn squash|Blackcurrant=Black currant|Savoy cabbage|White cabbage|Napa cabbage=Chinese cabbage|Yellow pepper|Banana pepper|Winter squash|Summer squash|Custard apple|Scotch bonnet|Russet potato|Seville orange|Serrano pepper|Mustard greens|Collard greens=Collards|Water chestnut|Iceberg lettuce=Iceberg|Spaghetti squash|Beefsteak tomato|Jerusalem artichoke";
+
+/* ================= CATEGORIES =================
+   Rotation order is the day order. The first seven keep the days they always had. */
+var DEFS = [
+  {id: 'countries', name: 'Countries', noun: 'country', nouns: 'countries', lists: [LL.countries, X.countries], famous: LL.famCountries + '|England|Scotland|Wales|Taiwan|USA|UAE|Chad|Mali|Togo|America|Britain|Great Britain|Holland|Burma|Czech Republic', plurals: false},
+  {id: 'animals', name: 'Animals', noun: 'animal', nouns: 'animals', lists: [LL.animals, X.animals], famous: LL.famAnimals + '|Ram|Ewe|Pug|Lamb|Bull|Puppy|Kitten|Poodle|Beagle|Labrador|Bulldog|Chihuahua|Dalmatian|Rottweiler|Bald eagle|Golden retriever|German shepherd|Mountain lion|Snow leopard|Bearded dragon|Spider monkey|Great white shark|Humpback whale|Tasmanian devil|Hammerhead shark|Black widow|Hermit crab|Sea cucumber|Prairie dog|Honey badger|Grizzly bear|Killer whale|Praying mantis|Electric eel|Saint Bernard|Border collie|Water buffalo|Emperor penguin|Horseshoe crab|Bottlenose dolphin|Siberian tiger|African elephant|Koala bear|Grizzly|Hammerhead|Great white|Humpback|Labrador retriever', plurals: true},
+  {id: 'food', name: 'Food & Drink', noun: 'food or drink', nouns: 'foods and drinks', lists: [X.food], famous: K.food, plurals: true},
+  {id: 'cities', name: 'World Cities', noun: 'city', nouns: 'cities', lists: [X.cities, LL.capitals, LL.statecaps], famous: X.citiesFamous + '|New York|Vegas|Washington|Washington DC|Saigon|Bombay|Kiev|NYC|LA|Reno|Pisa|Kobe|Albuquerque|Tallahassee|Indianapolis|Jacksonville|Salt Lake City|Oklahoma City|Atlantic City', plurals: false},
+  {id: 'body', name: 'Body Parts', noun: 'body part', nouns: 'body parts', lists: [X.body], famous: K.body, plurals: true},
+  {id: 'sports', name: 'Sports & Games', noun: 'sport or game', nouns: 'sports and games', lists: [X.sports], famous: K.sports, plurals: false},
+  {id: 'jobs', name: 'Jobs', noun: 'job', nouns: 'jobs', lists: [X.jobs], famous: K.jobs + '|Archaeologist|Meteorologist|Choreographer|Dermatologist|Window cleaner', plurals: true},
+  {id: 'colors', name: 'Colors', noun: 'color', nouns: 'colors', lists: [N.colors, N.colorsMore], famous: N.colors, plain: /^(light|dark|bright|pastel|neon|pale|deep)./, plurals: false},
+  {id: 'clothing', name: 'Clothing', noun: 'clothing item', nouns: 'clothing items', lists: [N.clothing, N.clothingMore], famous: N.clothing + '|Puffer jacket|Bomber jacket|Dressing gown|Flannel shirt', plurals: true},
+  {id: 'instruments', name: 'Instruments', noun: 'instrument', nouns: 'instruments', lists: [N.instruments, N.instrumentsMore], famous: N.instruments, plurals: true},
+  {id: 'kitchen', name: 'In the Kitchen', noun: 'kitchen item', nouns: 'kitchen items', lists: [N.kitchen, N.kitchenMore], famous: N.kitchen, plurals: true},
+  {id: 'produce', name: 'Fruit & Veg', noun: 'fruit or vegetable', nouns: 'fruits and vegetables', lists: [N.produce, N.produceMore], famous: N.produce, plurals: true}
+];
+/* A climb starts on the lowest rung with at least START_KNOWN well-known answers (abbreviations don't count),
+   and the wall ends below the first rung with fewer than TOP_KNOWN, so every rung has answers people know. */
+var STEP_MS = 20000, MIN_START = 3, MAX_LEN = 15, MIN_PER_RUNG = 3, START_KNOWN = 8, TOP_KNOWN = 5, MISS_MS = 2000;
+var DAY1 = Date.UTC(2026, 10, 22);
+var IRREG = {mouse: ['mice'], dormouse: ['dormice'], titmouse: ['titmice'], louse: ['lice'], goose: ['geese'], ox: ['oxen'], muskox: ['muskoxen'],
+  octopus: ['octopi'], hippopotamus: ['hippopotami'], foot: ['feet'], tooth: ['teeth'], wisdomtooth: ['wisdomteeth'], cactus: ['cacti'],
+  vertebra: ['vertebrae'], phalanx: ['phalanges'], testis: ['testes'], ovary: ['ovaries'], loaf: ['loaves'], potato: ['potatoes'], tomato: ['tomatoes'], mango: ['mangoes']};
+
+/* ================= MATCHING ================= */
+function stripMarks(s) { return String(s == null ? '' : s).normalize('NFD').replace(/\p{M}/gu, ''); }
+function keyOf(s) {
+  var t = stripMarks(s).toLowerCase();
+  t = t.replace(/&/g, ' and ').replace(/['\u2018\u2019`\u02bc\u02bb]/g, '');
+  t = t.replace(/[^a-z0-9]+/g, ' ').trim();
+  t = t.replace(/^the /, '');
+  t = t.replace(/\bst\b/g, 'saint').replace(/\bmt\b/g, 'mount');
+  return t.replace(/ /g, '');
+}
+/* The letter count the player sees: letters only, ignoring spaces, hyphens, apostrophes, digits, accents. */
+function lettersOf(s) { return stripMarks(s).toLowerCase().replace(/[^a-z]/g, '').length; }
+function keyLen(k) { return k.replace(/[^a-z]/g, '').length; }
+function pluralForms(k) {
+  var out = [k + 's', k + 'es'];
+  if (/[^aeiou]y$/.test(k)) out.push(k.slice(0, -1) + 'ies');
+  if (/f$/.test(k)) out.push(k.slice(0, -1) + 'ves');
+  if (/fe$/.test(k)) out.push(k.slice(0, -2) + 'ves');
+  if (/man$/.test(k)) out.push(k.slice(0, -3) + 'men');
+  if (/us$/.test(k)) out.push(k.slice(0, -2) + 'i');
+  if (IRREG[k]) out = out.concat(IRREG[k]);
+  return out;
+}
+function parseList(str) {
+  return String(str).split('|').map(function (p) { var a = p.split('=').map(function (x) { return x.trim(); }); return {name: a[0], alts: a.slice(1)}; })
+    .filter(function (it) { return it.name && it.name.indexOf('?') < 0; });
+}
+function buildCat(def, seed) {
+  var entries = [], keyMap = new Map(), disp = new Map(), collisions = [];
+  var fam = def.famous ? new Set(def.famous.split(/[|=]/).map(keyOf)) : null;
+  function add(name, k) {
+    var i = entries.length;
+    entries.push({name: name, key: k, keys: [k], famous: false});
+    keyMap.set(k, i); disp.set(k, name);
+    return i;
+  }
+  def.lists.forEach(function (str) {
+    parseList(str).forEach(function (it) {
+      var k = keyOf(it.name), idx;
+      if (!k) return;
+      if (keyMap.has(k)) {
+        idx = keyMap.get(k);
+        if (entries[idx].key !== k) {           // main name equals someone else's alias: the main name wins
+          collisions.push(it.name + ' (was alias of ' + entries[idx].name + ')');
+          entries[idx].keys = entries[idx].keys.filter(function (x) { return x !== k; });
+          idx = add(it.name, k);
+        }
+      } else idx = add(it.name, k);
+      it.alts.forEach(function (a) {
+        var ak = keyOf(a);
+        if (!ak) return;
+        if (!keyMap.has(ak)) { keyMap.set(ak, idx); disp.set(ak, a); entries[idx].keys.push(ak); }
+        else if (keyMap.get(ak) !== idx) collisions.push(a + ' (alias clash with ' + entries[keyMap.get(ak)].name + ')');
+      });
+    });
+  });
+  entries.forEach(function (e) { e.famous = !fam || e.keys.some(function (k) { return fam.has(k); }); });
+  /* a name is well-known when it is itself on the well-known list and isn't an abbreviation
+     (nor, for Colors, a made-up shade like "light purple": still accepted, never well-known) */
+  function wellKey(k) { return fam ? fam.has(k) && !ABBR.has(k) && !(def.plain && def.plain.test(k)) : true; }
+  var plural = new Map();
+  if (def.plurals) {
+    keyMap.forEach(function (idx, k) {
+      pluralForms(k).forEach(function (f) {
+        if (keyMap.has(f)) return;
+        var cur = plural.get(f);
+        if (cur && cur.idx !== idx) plural.set(f, {idx: -1}); else if (!cur) plural.set(f, {idx: idx, base: k});
+      });
+    });
+  }
+  var byLen = {}, typo = [];
+  keyMap.forEach(function (idx, k) {
+    var L = keyLen(k);
+    (byLen[L] = byLen[L] || []).push({idx: idx, key: k});
+    if (k.length >= 6) typo.push([k, idx]);
+  });
+  var lenCount = {};
+  Object.keys(byLen).forEach(function (L) {
+    var s = new Set(); byLen[L].forEach(function (f) { s.add(f.idx); }); lenCount[L] = s.size;
+  });
+  /* known[L]: how many answers have a well-known name of exactly L letters */
+  var known = {};
+  Object.keys(byLen).forEach(function (L) {
+    var s = new Set(); byLen[L].forEach(function (f) { if (wellKey(f.key)) s.add(f.idx); }); known[L] = s.size;
+  });
+  var start = MIN_START;
+  for (var a = MIN_START; a <= MAX_LEN; a++) { if ((known[a] || 0) >= START_KNOWN) { start = a; break; } }
+  var maxRung = start - 1;
+  for (var L = start; L <= MAX_LEN; L++) { if ((lenCount[L] || 0) >= MIN_PER_RUNG && (known[L] || 0) >= TOP_KNOWN) maxRung = L; else break; }
+  return {id: def.id, name: def.name, noun: def.noun, nouns: def.nouns, seed: seed, entries: entries, keyMap: keyMap, disp: disp,
+    plural: plural, byLen: byLen, lenCount: lenCount, known: known, hasFam: !!fam, wellKey: wellKey, typo: typo, start: start, maxRung: maxRung, collisions: collisions};
+}
+function osa(a, b) {
+  var la = a.length, lb = b.length, i, j;
+  if (Math.abs(la - lb) > 1) return 2;
+  var d = [];
+  for (i = 0; i <= la; i++) d[i] = [i];
+  for (j = 0; j <= lb; j++) d[0][j] = j;
+  for (i = 1; i <= la; i++) {
+    for (j = 1; j <= lb; j++) {
+      var c = a[i - 1] === b[j - 1] ? 0 : 1;
+      var v = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, d[i - 2][j - 2] + 1);
+      d[i][j] = v;
+    }
+  }
+  return d[la][lb];
+}
+/* Exact names and aliases win; then plurals; then one typo, only on 5+ letter input against 6+ letter
+   names, and only when it points at exactly one answer (preferring answers of the rung's length). */
+function match(cat, raw, L) {
+  var k = keyOf(raw);
+  if (!k) return {err: 'empty'};
+  if (cat.keyMap.has(k)) { var i = cat.keyMap.get(k); return {idx: i, how: k === cat.entries[i].key ? 'exact' : 'alias', key: k}; }
+  var p = cat.plural.get(k);
+  if (p && p.idx >= 0) return {idx: p.idx, how: 'plural', key: p.base};
+  if (k.length >= 5) {
+    var hits = new Map(), right = new Map();
+    for (var n = 0; n < cat.typo.length; n++) {
+      var f = cat.typo[n][0];
+      if (Math.abs(f.length - k.length) <= 1 && osa(k, f) <= 1) {
+        hits.set(cat.typo[n][1], f);
+        if (keyLen(f) === L) right.set(cat.typo[n][1], f);
+      }
+    }
+    if (right.size === 1) { var r1 = right.entries().next().value; return {idx: r1[0], how: 'typo', key: r1[1]}; }
+    if (right.size === 0 && hits.size === 1) { var h1 = hits.entries().next().value; return {idx: h1[0], how: 'typo', key: h1[1]}; }
+    if (hits.size > 1) return {err: 'ambiguous'};
+  }
+  return {err: 'unknown'};
+}
+function tidy(raw) { return String(raw).trim().replace(/\s+/g, ' '); }
+function U(s) { return String(s).toUpperCase(); }
+function letters(n) { return n + (n === 1 ? ' letter' : ' letters'); }
+function art(n) { return n === 8 || n === 11 || n === 18 ? 'an' : 'a'; }
+/* The quiet word under the rung number. Words only, never a count. */
+function rungHint(cat, L) { var n = cat.lenCount[L] || 0; return n >= 20 ? 'many answers' : n >= 7 ? 'few answers' : 'rare air'; }
+/* One verdict for one answer on rung L. used: Map(entry index -> word shown). */
+function judge(cat, L, used, raw) {
+  var n = lettersOf(raw);
+  if (!n) return {err: 'empty', msg: ''};
+  var m = match(cat, raw, L);
+  if (m.err) {
+    if (n !== L) return {err: 'len', msg: 'That\u2019s ' + letters(n) + '. Need ' + L + '.'};
+    if (m.err === 'ambiguous') return {err: 'amb', msg: 'Not sure which you mean. Check the spelling.'};
+    return {err: 'cat', msg: U(tidy(raw)) + ' isn\u2019t on our ' + cat.noun + ' list.'};
+  }
+  var cnt, word;
+  if (m.how === 'plural') { cnt = keyLen(m.key); word = cat.disp.get(m.key); }
+  else if (m.how === 'typo') { cnt = keyLen(m.key); word = cat.disp.get(m.key); }
+  else { cnt = n; word = tidy(raw); }
+  if (cnt !== L) {
+    var msg;
+    if (m.how === 'plural') msg = n === L ? 'Plurals count as one: ' + U(word) + ' is ' + cnt + '.' : U(word) + ' is ' + letters(cnt) + '. Need ' + L + '.';
+    else if (m.how === 'typo') msg = 'Did you mean ' + U(word) + '? That\u2019s ' + cnt + '.';
+    else msg = U(word) + ' has ' + letters(cnt) + '. Need ' + L + '.';
+    return {err: 'len', msg: msg, idx: m.idx};
+  }
+  if (used.has(m.idx)) return {err: 'repeat', msg: 'Already climbed with ' + U(used.get(m.idx)) + '.', idx: m.idx};
+  return {ok: true, idx: m.idx, word: word, how: m.how};
+}
+/* What the live counter shows. A recognised plural shows the count it will be scored at. */
+function liveCount(cat, raw) {
+  var n = lettersOf(raw), k = keyOf(raw);
+  if (n && !cat.keyMap.has(k)) {
+    var p = cat.plural.get(k);
+    if (p && p.idx >= 0) return {n: n, counts: keyLen(p.base), as: cat.disp.get(p.base)};
+  }
+  return {n: n, counts: n};
+}
+
+/* ================= RANDOMNESS, CROWD ================= */
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function shuffle(a, r) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+var CROWD_K = 3, CROWD_LEN = 0.03, CROWD_SKIP = 0.85;
+/* How easy a rung is for an ordinary player: well-known answers count in full, the rest a little. */
+function rungWeight(cat, L) {
+  var all = cat.lenCount[L] || 0, k = cat.known[L] || 0;
+  return cat.hasFam ? k + 0.25 * (all - k) : Math.min(all, 8) + 0.3 * Math.max(0, all - 8);   // no well-known list: the first few count in full
+}
+/* The simulated crowd, worked out exactly rather than sampled. Every climber meets each rung with a
+   chance of clearing it that follows the rung's real difficulty; one who fails spends the skip if
+   they still have it. Returns the share of climbers who fell on each rung, and the share who topped out. */
+function crowdDist(cat, day) {
+  var r = mulberry32(((day * 7919) ^ ((cat.seed + 1) * 104729)) >>> 0);
+  var K = CROWD_K * (0.85 + r() * 0.3), fell = {}, a = 1, b = 0;
+  for (var L = cat.start; L <= cat.maxRung; L++) {
+    var w = rungWeight(cat, L);
+    var p = (w / (w + K)) * Math.max(0.5, 1 - CROWD_LEN * (L - 3)), f = 1 - p;
+    fell[L] = a * f * (1 - CROWD_SKIP) + b * f;
+    var na = a * p, nb = b * p + a * f * CROWD_SKIP;
+    a = na; b = nb;
+  }
+  return {fell: fell, top: a + b};
+}
+/* Rows for the wall chart, bottom rung first, the top last (as rung maxRung + 1).
+   pct are whole numbers that add up to exactly 100. */
+function crowdRows(cat, day) {
+  var d = crowdDist(cat, day), rows = [], sum = 0, i;
+  for (var L = cat.start; L <= cat.maxRung; L++) rows.push({L: L, share: d.fell[L]});
+  rows.push({L: cat.maxRung + 1, top: true, share: d.top});
+  rows.forEach(function (x) { x.pct = Math.floor(x.share * 100); x.fr = x.share * 100 - x.pct; sum += x.pct; });
+  var order = rows.slice().sort(function (p, q) { return q.fr - p.fr; });
+  for (i = 0; sum < 100 && i < order.length; i++, sum++) order[i].pct++;
+  return rows;
+}
+/* mark: the rung the player fell on (maxRung + 1 for a summit). */
+function crowdHeadline(rows, mark, height) {
+  var past = 0, at = 0, topL = rows[rows.length - 1].L;
+  rows.forEach(function (x) { if (x.L > mark) past += x.pct; else if (x.L === mark) at = x.pct; });
+  if (mark >= topL) return {pre: at < 50 ? 'Only ' : '', pct: at, post: ' of climbers reached the top'};
+  return {pre: past < 50 ? 'Only ' : '', pct: past, post: ' of climbers got past ' + (height ? height : 'the first rung')};
+}
+/* Examples for a rung the player didn't climb: unused, best-known first (well-known names, then other
+   names of well-known things, then the obscure; main names before aliases, single words before
+   phrases), seeded so they're stable. */
+function examples(cat, L, used, n, seed) {
+  var best = new Map(), tiers = [[], [], [], [], [], [], [], [], [], [], [], []];
+  (cat.byLen[L] || []).forEach(function (f) {
+    if (used.has(f.idx)) return;
+    var e = cat.entries[f.idx], word = cat.disp.get(f.key);
+    var t = (cat.wellKey(f.key) ? 0 : e.famous ? 4 : 8) + (f.key === e.key ? 0 : 2) + (/[^A-Za-z]/.test(word) ? 1 : 0);
+    var cur = best.get(f.idx);
+    if (!cur || t < cur.t) best.set(f.idx, {t: t, word: word});      // one name per answer: its best-known
+  });
+  best.forEach(function (x) { tiers[x.t].push(x.word); });
+  var r = mulberry32(seed >>> 0), out = [];
+  tiers.forEach(function (t) { out = out.concat(shuffle(t, r)); });
+  return out.slice(0, n);
+}
+
+/* ================= DAYS & SHARE ================= */
+function todayNum(now) {
+  var d = now || new Date();
+  var t = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  return Math.max(1, Math.floor((t - DAY1) / 864e5) + 1);
+}
+var CATS = DEFS.map(buildCat);
+function catFor(day) { return CATS[((day - 1) % CATS.length + CATS.length) % CATS.length]; }
+var WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function dateLabel(day) { var d = new Date(DAY1 + (day - 1) * 864e5); return WD[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MO[d.getUTCMonth()]; }
+function shareText(res, cat) {
+  var head = 'Climb \u00b7 ' + (res.mode === 'daily' ? 'Day ' + res.day : 'Free play, day ' + res.day) + ' \u00b7 ' + cat.name;
+  var line = res.how === 'summit' ? 'Summit! Topped out at ' + res.height + ' letters \ud83e\uddd7 \u00b7 ' + res.points + ' pts' :
+    res.height ? 'Reached ' + res.height + ' letters \ud83e\uddd7 \u00b7 ' + res.points + ' pts' : 'Fell off rung ' + cat.start + ' \ud83e\uddd7';
+  var bar = '';
+  for (var L = cat.start; L <= res.height; L++) bar += '\u25ae';
+  if (res.how !== 'summit') bar += '\u25b1';
+  if (res.skipUsed) bar += ' (skip used)';
+  return head + '\n' + line + '\n' + bar;
+}
+
+/* ================= STREAK, STAMP, SUBMIT GUARD, HOST REPORT ================= */
+/* Consecutive days with a finished daily climb, ending today (or yesterday, if today's isn't climbed yet).
+   has(day) says whether that day's daily was finished. A missed day resets it. */
+function streakFrom(has, today) {
+  var d = has(today) ? today : today - 1, n = 0;
+  while (d >= 1 && has(d)) { n++; d--; }
+  return n;
+}
+/* The end-screen stamp: 'first' on a first climb in a category, 'best' only when an earlier best is beaten. */
+function stampFor(prevBest, climbedBefore, h) {
+  if (!climbedBefore && !(prevBest > 0)) return 'first';
+  return h > 0 && h > (prevBest || 0) ? 'best' : '';
+}
+/* Enter and the form can both fire for one press: only an identical value inside 60 ms is a repeat. */
+function sameSubmit(last, raw, t) { return !!last && t - last.t < 60 && raw === last.raw; }
+/* What the launcher page is told about a finished daily climb. */
+function hostResult(res, cat) {
+  var h = res.height > 0 ? res.height : 0;
+  return {source: 'night-games', type: 'result', game: 'climb', board: cat.name, day: res.day, score: h,
+    label: 'reached ' + h + ' letters' + (res.how === 'summit' ? ' \u00b7 summit' : '') + (res.skipUsed ? ' \u00b7 skip used' : '')};
+}
+
+/* ================= NODE TESTS HOOK ================= */
+if (typeof module === 'object' && module.exports) {
+  module.exports = {CATS: CATS, DEFS: DEFS, keyOf: keyOf, lettersOf: lettersOf, match: match, judge: judge, liveCount: liveCount,
+    examples: examples, crowdDist: crowdDist, crowdRows: crowdRows, crowdHeadline: crowdHeadline, rungHint: rungHint, art: art, shareText: shareText, todayNum: todayNum, catFor: catFor, dateLabel: dateLabel,
+    streakFrom: streakFrom, stampFor: stampFor, sameSubmit: sameSubmit, hostResult: hostResult, ABBR: ABBR};
+}
+if (typeof document === 'undefined') return;
+
+/* ================= UI ================= */
+var $ = function (id) { return document.getElementById(id); };
+var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var TODAY = todayNum();
+var mem = {};
+function sget(k) {
+  try { var v = window.localStorage.getItem(k); if (v != null) return JSON.parse(v); } catch (e) {}
+  return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null;
+}
+function sset(k, v) { mem[k] = v; try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function dayKey(d) { return 'climb.v1.day.' + d; }
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); }
+var SCREENS = ['s-start', 's-play', 's-end'];
+function show(id) {
+  SCREENS.forEach(function (x) { $(x).classList.toggle('on', x === id); });
+  if (id === 's-end') $('s-end').scrollTop = 0;
+}
+function setCtx(html) { $('ctx').innerHTML = html; }
+function vibe(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
+/* keep the app exactly as tall as the visible area, so the input sits above the keyboard */
+function fit() {
+  var vv = window.visualViewport, h = vv ? vv.height : window.innerHeight;
+  document.documentElement.style.setProperty('--app-h', Math.round(h) + 'px');
+  if (window.scrollY) window.scrollTo(0, 0);
+  if (S && !S.over) layoutRoute();
+}
+if (window.visualViewport) { window.visualViewport.addEventListener('resize', fit); window.visualViewport.addEventListener('scroll', fit); }
+window.addEventListener('resize', fit);
+fit();
+
+/* hold shapes: deterministic per rung */
+var SHAPES = ['58% 42% 50% 50% / 60% 55% 45% 40%', '40% 60% 45% 55% / 50% 40% 60% 50%', '50% 50% 35% 65% / 65% 45% 55% 35%', '62% 38% 55% 45% / 42% 58% 42% 58%', '45% 55% 60% 40% / 55% 60% 40% 45%'];
+function holdStyle(L) {
+  var r = mulberry32(L * 2654435761 >>> 0);
+  return '--hw:' + Math.round(22 + r() * 10) + 'px;--hh:' + Math.round(16 + r() * 7) + 'px;--hr:' + Math.round(r() * 60 - 30) + 'deg;--hs:' + SHAPES[Math.floor(r() * SHAPES.length)];
+}
+
+/* ---------- personal bests ---------- */
+var BEST_KEY = 'climb.v1.best';
+function bests() { var b = sget(BEST_KEY); return b && typeof b === 'object' ? b : {}; }
+function bestOf(id) { var v = bests()[id]; return typeof v === 'number' && v > 0 ? v : 0; }
+/* true when h is a new best for the category (and stores it) */
+function noteBest(id, h) {
+  if (!(h > 0)) return false;
+  var b = bests();
+  if (h <= (typeof b[id] === 'number' ? b[id] : 0)) return false;
+  b[id] = h; sset(BEST_KEY, b);
+  return true;
+}
+function catById(id) { for (var i = 0; i < CATS.length; i++) { if (CATS[i].id === id) return CATS[i]; } return null; }
+/* categories climbed at least once (a climb that reached nothing still counts as climbed) */
+var SEEN_KEY = 'climb.v1.seen';
+function seenCats() { var s = sget(SEEN_KEY); return s && typeof s === 'object' ? s : {}; }
+function markSeen(id) { var s = seenCats(); if (!s[id]) { s[id] = 1; sset(SEEN_KEY, s); } }
+/* Records a finished climb; returns the stamp it earned: 'first', 'best' or ''. */
+function noteClimb(id, h) {
+  var stamp = stampFor(bestOf(id), !!seenCats()[id], h);
+  markSeen(id);
+  noteBest(id, h);
+  return stamp;
+}
+/* daily climbs made before bests were kept still count */
+(function () {
+  for (var d = Math.max(1, TODAY - 60); d <= TODAY; d++) {
+    var rec = sget(dayKey(d));
+    if (rec && catById(rec.cat)) { markSeen(rec.cat); if (rec.height) noteBest(rec.cat, rec.height); }
+  }
+})();
+function streakNow() { return streakFrom(function (d) { return !!sget(dayKey(d)); }, TODAY); }
+/* The launcher page (when there is one) hears about finished daily climbs, and nothing else. */
+function report(res) {
+  if (!res || res.mode !== 'daily') return;
+  var cat = catById(res.cat) || catFor(res.day);
+  try { window.parent && window.parent !== window && window.parent.postMessage(hostResult(res, cat), '*'); } catch (e) {}
+}
+
+/* ---------- start screen ---------- */
+var view = {mode: 'daily', day: TODAY};
+function renderStart(mode, day) {
+  view.mode = mode; view.day = day;
+  var cat = catFor(day), rec = mode === 'daily' ? sget(dayKey(day)) : null, s = cat.start, best = bestOf(cat.id);
+  $('st-kicker').innerHTML = mode === 'daily' ? 'Day ' + day + ' &middot; ' + esc(dateLabel(day)) : '<em>Free play</em> &middot; Day ' + day;
+  $('st-cat').textContent = cat.name;
+  $('st-cat').classList.toggle('long', cat.name.split(/[^A-Za-z]+/).some(function (w) { return w.length >= 10; }));
+  $('st-rule').innerHTML = 'Name ' + art(s) + ' <b>' + s + '-letter</b> ' + esc(cat.noun) + '. Then <b>' + (s + 1) + '</b>. Then <b>' + (s + 2) + '</b>. How high can you climb?';
+  var streak = streakNow(), bits = [];
+  if (best) bits.push('Best: <b>' + best + '</b>');
+  if (streak >= 2) bits.push('Streak: <b>' + streak + '</b>');
+  $('st-best').hidden = !bits.length;
+  $('st-best').innerHTML = bits.join(' &middot; ');
+  var g = '';
+  for (var L = s; L <= cat.maxRung; L++) g += '<span' + (rec && L <= rec.height ? ' class="lit"' : '') + '>' + L + '</span>';
+  $('ghost').innerHTML = g;
+  $('btn-start').hidden = !!rec;
+  $('st-done').hidden = !rec;
+  if (rec) $('st-done').innerHTML = 'Today you reached <b>' + rec.height + '</b> letters. New category tomorrow.';
+  $('btn-see').hidden = !rec;
+  $('btn-free').hidden = mode !== 'daily';
+  $('btn-snext').hidden = mode === 'daily';
+  $('btn-stoday').hidden = mode === 'daily';
+  setCtx(mode === 'daily' ? 'Daily' : 'Free play');
+  show('s-start');
+}
+
+/* ---------- play ---------- */
+var S = null, endTimer = 0, lastSubmit = null;
+function climbing() { return !!(S && !S.over && $('s-play').classList.contains('on')); }
+/* the answer box keeps the caret for the whole climb */
+function holdFocus() {
+  var inp = $('inp');
+  if (!climbing() || document.activeElement === inp) return;
+  try { inp.focus({preventScroll: true}); } catch (e) { inp.focus(); }
+}
+function nameIt(L) { return 'Name ' + art(L) + ' ' + L + '-letter ' + S.cat.noun; }
+function updHint() {
+  var h = rungHint(S.cat, S.rung), el = $('now-hint');
+  el.textContent = h; el.className = h === 'rare air' ? 'rare' : '';
+  return h;
+}
+function startClimb() {
+  var cat = catFor(view.day);
+  clearTimeout(endTimer); endTimer = 0;
+  S = {mode: view.mode, day: view.day, cat: cat, rung: cat.start, used: new Map(), answers: [], skipUsed: false, points: 0,
+    deadline: 0, raf: 0, over: false, lastS: -1};
+  $('now-noun').textContent = cat.noun;
+  $('inp-label').textContent = nameIt(S.rung);
+  buildRoute();
+  $('miss').hidden = true; $('miss').innerHTML = '';
+  $('now').className = 'now';
+  $('now-num').textContent = S.rung;
+  var hint = updHint();
+  $('why').textContent = ''; $('why').className = 'why';
+  $('inp').value = ''; updCount();
+  $('btn-skip').disabled = false; $('skip-left').textContent = '1 left';
+  $('s-play').classList.remove('low');
+  updPts();
+  show('s-play');
+  $('inp').focus();
+  S.deadline = performance.now() + STEP_MS;
+  srSay('Rung ' + S.rung + '. ' + nameIt(S.rung) + '. 20 seconds. ' + hint + '.');
+  tick();
+}
+function buildRoute() {
+  var h = '';
+  for (var L = S.cat.start; L <= S.cat.maxRung; L++) {
+    h += '<div class="row" data-r="' + L + '"><span class="rn">' + L + '</span><span class="hold" style="' + holdStyle(L) + '"></span><span class="w">' + (L === S.cat.maxRung ? 'Top' : '') + '</span><span class="pts"></span></div>';
+  }
+  $('route').innerHTML = h;
+  layoutRoute();
+}
+function layoutRoute() {
+  var cs = getComputedStyle(document.documentElement);
+  var ROW = parseFloat(cs.getPropertyValue('--row')) || 56, GAP = parseFloat(cs.getPropertyValue('--gap')) || 74;
+  var rows = $('route').children;
+  for (var i = 0; i < rows.length; i++) {
+    var el = rows[i], L = +el.getAttribute('data-r'), y;
+    if (L < S.rung) y = (S.rung - L - 1) * ROW + GAP; else if (L > S.rung) y = -((L - S.rung - 1) * ROW + GAP); else y = 0;
+    el.style.transform = 'translateY(' + y + 'px)';
+    el.classList.toggle('cur', L === S.rung && !S.over);
+    el.classList.toggle('ahead', L > S.rung || (L === S.rung && S.over));
+    el.classList.toggle('top', L === S.cat.maxRung);
+  }
+  $('wall').style.backgroundPosition = '0 ' + ((S.rung - S.cat.start) * ROW) + 'px, 0 ' + ((S.rung - S.cat.start) * ROW) + 'px, 0 0';
+}
+function rowEl(L) { return $('route').querySelector('[data-r="' + L + '"]'); }
+function updPts() { setCtx('<b>' + S.points + '</b> pts'); }
+function srSay(t) { $('sr-status').textContent = t; }
+function updCount() {
+  var c = S ? liveCount(S.cat, $('inp').value) : {n: 0, counts: 0}, el = $('cnt'), rung = S ? S.rung : 0;
+  if (!c.n) { el.innerHTML = ''; el.className = 'cnt'; $('entry').classList.remove('ok'); return; }
+  if (c.as) el.innerHTML = '<b>' + c.counts + '</b>singular';
+  else el.innerHTML = '<b>' + c.n + '</b>' + (c.n === 1 ? 'letter' : 'letters');
+  el.className = 'cnt' + (c.counts === rung ? ' match' : c.counts > rung ? ' over' : '');
+  $('entry').classList.toggle('ok', c.counts === rung);
+}
+function tick() {
+  if (!S || S.over) return;
+  var rem = S.deadline - performance.now();
+  if (rem <= 0) { $('tfill').style.transform = 'scaleX(0)'; finish('time'); return; }
+  $('tfill').style.transform = 'scaleX(' + Math.min(1, rem / STEP_MS).toFixed(4) + ')';
+  var s = Math.ceil(rem / 1000);
+  if (s !== S.lastS) {
+    S.lastS = s;
+    $('secs').innerHTML = s + '<small>s</small>';
+    $('s-play').classList.toggle('low', rem <= 5000);
+    if (s === 5) srSay('5 seconds left.');
+  }
+  S.raf = requestAnimationFrame(tick);
+}
+function reject(msg) {
+  var w = $('why'); w.textContent = msg; w.className = 'why';
+  var e = $('entry'); e.classList.remove('shake'); void e.offsetWidth; e.classList.add('shake');
+  $('inp').focus(); $('inp').select();
+  vibe([25, 40, 25]);
+}
+/* One path for the GO button, the form and the keyboard's Enter / Go key. */
+function submit() {
+  if (!S || S.over) return;
+  var t = performance.now(), raw = $('inp').value;
+  if (sameSubmit(lastSubmit, raw, t)) return;  // Enter and the form can both fire for one press; a new value is never dropped
+  lastSubmit = {t: t, raw: raw};
+  if (!lettersOf(raw)) { $('inp').focus(); return; }
+  var r = judge(S.cat, S.rung, S.used, raw);
+  if (r.err) { reject(r.msg); return; }
+  S.used.set(r.idx, r.word);
+  S.answers.push({len: S.rung, word: r.word, idx: r.idx, pts: S.rung});
+  S.points += S.rung;
+  var row = rowEl(S.rung);
+  row.querySelector('.w').textContent = r.word;
+  row.querySelector('.pts').textContent = '+' + S.rung;
+  row.classList.add('done', 'fresh');
+  var w = $('why'); w.className = 'why good';
+  w.textContent = r.how === 'typo' || r.how === 'plural' ? 'Counted as ' + U(r.word) + '.' : '';
+  /* the box is clear and focused straight away: the next rung takes typing at once */
+  $('inp').value = ''; $('inp').focus();
+  updPts();
+  vibe(15);
+  climb();
+}
+function onSubmit(ev) { ev.preventDefault(); submit(); }
+function skip() {
+  if (!S || S.over || S.skipUsed) return;
+  S.skipUsed = true;
+  S.answers.push({len: S.rung, skip: true, pts: 0});
+  var row = rowEl(S.rung);
+  row.querySelector('.w').textContent = 'Skipped';
+  row.classList.add('skip', 'fresh');
+  $('btn-skip').disabled = true; $('skip-left').textContent = 'used';
+  $('why').textContent = ''; $('why').className = 'why';
+  $('inp').focus();
+  climb();
+}
+function climb() {
+  var c = $('climber'); c.classList.remove('hop'); void c.offsetWidth; c.classList.add('hop');
+  if (S.rung >= S.cat.maxRung) { finish('summit'); return; }
+  S.rung++;
+  layoutRoute();
+  var num = $('now-num'); num.textContent = S.rung; num.classList.remove('drop'); void num.offsetWidth; num.classList.add('drop');
+  $('inp-label').textContent = nameIt(S.rung);
+  var hint = updHint();
+  updCount();
+  S.deadline = performance.now() + STEP_MS + (reduced ? 0 : 250);
+  S.lastS = -1;
+  srSay('Climbed. Rung ' + S.rung + '. ' + nameIt(S.rung) + '. ' + hint + '.');
+}
+function finish(how) {
+  if (!S || S.over) return;
+  S.over = true;
+  cancelAnimationFrame(S.raf);
+  $('s-play').classList.remove('low');
+  $('inp').blur();
+  var cat = S.cat, summit = how === 'summit';
+  var height = summit ? cat.maxRung : (S.rung - 1 >= cat.start ? S.rung - 1 : 0);
+  var res = {mode: S.mode, day: S.day, cat: cat.id, start: cat.start, height: height, points: S.points, how: how, skipUsed: S.skipUsed,
+    fellAt: summit ? null : S.rung, answers: S.answers.map(function (a) { return a.skip ? {len: a.len, skip: true} : {len: a.len, word: a.word, idx: a.idx}; })};
+  res.stamp = noteClimb(cat.id, height);
+  if (S.mode === 'daily') {
+    if (!sget(dayKey(S.day))) sset(dayKey(S.day), res);
+    report(sget(dayKey(S.day)) || res);
+  }
+  /* out of time: the three best-known answers that would have worked */
+  var miss = how === 'time' ? examples(cat, S.rung, S.used, 3, S.day * 131 + S.rung) : [];
+  if (summit) { $('now').classList.add('summit'); $('now-num').textContent = 'TOP'; }
+  else { $('now').classList.add('fall'); vibe([60]); }
+  srSay(summit ? 'Summit!' : how === 'time' ? 'Out of time.' + (miss.length ? ' You could have said: ' + miss.join(', ') + '.' : '') : 'Climb over.');
+  if (miss.length && !reduced) { showMiss(res, miss); return; }
+  endTimer = setTimeout(function () { endTimer = 0; renderEnd(res, {miss: miss.length > 0}); }, reduced ? 120 : (summit ? 900 : 780));
+}
+/* The near-miss flash: about two seconds, or a tap, then the summary. */
+function showMiss(res, list) {
+  var m = $('miss'), t0 = performance.now();
+  m.innerHTML = '<p class="miss-k">Out of time on <b>' + res.fellAt + '</b>. You could have said</p><ul>' +
+    list.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><div class="miss-bar"><i></i></div>';
+  m.hidden = false;
+  function go() {
+    if (!endTimer) return;
+    clearTimeout(endTimer); endTimer = 0;
+    m.hidden = true;
+    renderEnd(res);
+  }
+  endTimer = setTimeout(go, MISS_MS);
+  m.onclick = function () { if (performance.now() - t0 > 450) go(); };
+}
+
+/* ---------- end screen ---------- */
+var lastRes = null;
+function renderEnd(res, opt) {
+  lastRes = res;
+  var cat = catById(res.cat) || catFor(res.day);
+  view.mode = res.mode; view.day = res.day;
+  $('e-kicker').innerHTML = (res.mode === 'daily' ? 'Day ' + res.day : '<em>Free play</em> &middot; Day ' + res.day) + ' &middot; ' + esc(cat.name);
+  $('e-h').textContent = res.height;
+  var summit = res.how === 'summit';
+  var howTxt = summit ? 'Top of the wall. Every rung climbed.' : res.how === 'time' ? 'Out of time on ' + res.fellAt : 'Stopped at ' + res.fellAt;
+  /* the stamp is honest: "New best" only when an earlier best was beaten */
+  var stamp = res.stamp === 'best' ? 'New best' : res.stamp === 'first' ? 'First climb' : '';
+  $('e-summit').hidden = !summit;
+  $('e-lbl').innerHTML = 'letters high<small>' + esc(howTxt) + '</small>' + (stamp ? '<span class="stamp">' + stamp + '</span>' : '');
+  var streak = streakNow();
+  $('e-streak').hidden = streak < 2;
+  $('e-streak').innerHTML = streak >= 2 ? 'Streak: <b>' + streak + '</b>' : '';
+  $('e-pts').textContent = res.points;
+
+  /* where the crowd fell */
+  var rows = crowdRows(cat, res.day), topL = cat.maxRung + 1;
+  var mark = summit ? topL : Math.min(cat.maxRung, Math.max(cat.start, res.fellAt || cat.start));
+  var hd = crowdHeadline(rows, mark, res.height);
+  $('e-pct').innerHTML = hd.pct ? (hd.pre ? '<span>' + hd.pre + '</span>' : '') + hd.pct + '%<span>' + esc(hd.post) + '</span>' : '<span>Under </span>1%<span>' + esc(hd.post) + '</span>';
+  var maxS = 0.0001, wl = '', say = [];
+  rows.forEach(function (x) { if (x.share > maxS) maxS = x.share; });
+  for (var q = rows.length - 1; q >= 0; q--) {
+    var x = rows[q], me = x.L === mark;
+    wl += '<div class="cw-r' + (x.top ? ' top' : '') + (me ? ' me' : x.L < mark ? ' below' : '') + '"><span class="cw-n">' + (x.top ? 'Top' : x.L) + '</span>' +
+      '<span class="cw-b"><i style="width:' + Math.max(1, Math.round(100 * x.share / maxS)) + '%"></i></span>' +
+      '<span class="cw-p">' + x.pct + '%' + (me ? ' \u00b7 you' : '') + '</span></div>';
+    say.push((x.top ? 'reached the top' : 'fell on ' + x.L) + ' ' + x.pct + '%' + (me ? ' (you)' : ''));
+  }
+  $('e-wall').innerHTML = wl;
+  $('e-wall').setAttribute('aria-label', 'Simulated crowd. ' + say.join(', ') + '.');
+
+  var used = new Map(); res.answers.forEach(function (a) { if (!a.skip) used.set(a.idx, a.word); });
+  var log = '', ex = res.fellAt ? examples(cat, res.fellAt, used, 3, res.day * 131 + res.fellAt) : [];
+  var exHtml = ex.map(function (w) { return '<b>' + esc(w.toLowerCase()) + '</b>'; }).join(', ');
+  /* reduced motion skips the flash, so the answers lead the summary instead */
+  var top = !!(opt && opt.miss && ex.length);
+  $('e-miss').hidden = !top;
+  $('e-miss').innerHTML = top ? 'Out of time on ' + res.fellAt + '. You could have said: ' + exHtml + '.' : '';
+  if (res.fellAt) {
+    var n = cat.lenCount[res.fellAt] || 0;
+    log += '<li class="fell"><span class="rn">' + res.fellAt + '</span><span class="hold"></span><span class="w">' + (res.how === 'time' ? 'Out of time' : 'Stopped here') + '</span>' +
+      '<p class="could">' + n + ' ' + esc(n === 1 ? cat.noun : cat.nouns) + ' had exactly ' + res.fellAt + ' letters.' +
+      (ex.length ? ' You could have said: ' + exHtml + '.' : '') + '</p></li>';
+  }
+  for (var i = res.answers.length - 1; i >= 0; i--) {
+    var a = res.answers[i], last = summit && i === res.answers.length - 1;
+    log += '<li class="' + (a.skip ? 'skip' : '') + (last ? ' top' : '') + '"><span class="rn">' + a.len + '</span><span class="hold" style="' + holdStyle(a.len) + '"></span>' +
+      '<span class="w">' + (a.skip ? 'Skipped' : esc(a.word)) + '</span><span class="pts">' + (a.skip ? '' : '+' + a.len) + '</span></li>';
+  }
+  $('e-log').innerHTML = log;
+  $('e-share').textContent = shareText(res, cat);
+  $('btn-share').textContent = 'Copy result';
+  $('btn-enext').innerHTML = res.mode === 'daily' ? 'Free play &rsaquo;' : 'Next day &rsaquo;';
+  $('btn-etoday').hidden = res.mode === 'daily';
+  setCtx(res.mode === 'daily' ? 'Daily' : 'Free play');
+  show('s-end');
+}
+function copyShare() {
+  var txt = $('e-share').textContent, btn = $('btn-share');
+  function fallback() {
+    var ok = false, ta = document.createElement('textarea');
+    ta.value = txt; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    if (ok) btn.textContent = 'Copied';
+    else {
+      var sel = window.getSelection(), rg = document.createRange();
+      rg.selectNodeContents($('e-share')); sel.removeAllRanges(); sel.addRange(rg);
+      btn.textContent = 'Selected: copy it';
+    }
+  }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { btn.textContent = 'Copied'; }, fallback);
+    else fallback();
+  } catch (e) { fallback(); }
+}
+function freeDay() { return view.mode === 'daily' ? TODAY + 1 : view.day + 1; }
+
+/* ---------- wiring ---------- */
+$('btn-start').addEventListener('click', startClimb);
+$('btn-free').addEventListener('click', function () { renderStart('free', TODAY + 1); });
+$('btn-snext').addEventListener('click', function () { renderStart('free', view.day + 1); });
+$('btn-stoday').addEventListener('click', function () { renderStart('daily', TODAY); });
+$('btn-see').addEventListener('click', function () { var rec = sget(dayKey(TODAY)); if (rec) renderEnd(rec); });
+$('btn-enext').addEventListener('click', function () { renderStart('free', freeDay()); });
+$('btn-etoday').addEventListener('click', function () { renderStart('daily', TODAY); });
+$('btn-share').addEventListener('click', copyShare);
+$('entry').addEventListener('submit', onSubmit);
+/* some phone keyboards send Enter / Go without submitting the form */
+$('inp').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter' || e.keyCode === 13) { e.preventDefault(); submit(); }
+});
+/* Taps anywhere on the climb (GO, Skip, the wall) leave the caret, and the phone keyboard, where they are. */
+$('s-play').addEventListener('mousedown', function (e) { if (climbing() && e.target !== $('inp')) e.preventDefault(); });
+$('inp').addEventListener('blur', function (e) {
+  if (!climbing()) return;
+  var to = e.relatedTarget;
+  if (to && to.closest && to.closest('#s-play')) return;      // tabbing to Skip or I'm done is allowed
+  setTimeout(function () { if (!document.hasFocus || document.hasFocus()) holdFocus(); }, 0);
+});
+window.addEventListener('focus', holdFocus);
+document.addEventListener('visibilitychange', function () { if (!document.hidden) holdFocus(); });
+$('inp').addEventListener('input', function () { updCount(); if ($('why').textContent) { $('why').textContent = ''; $('why').className = 'why'; } });
+$('btn-skip').addEventListener('click', skip);
+$('btn-done').addEventListener('click', function () { finish('quit'); });
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' && S && !S.over && $('s-play').classList.contains('on')) finish('quit');
+});
+renderStart('daily', TODAY);
+/* today's daily already finished: tell the launcher once */
+report(sget(dayKey(TODAY)));
+})();
+</script>
+</body>
+</html>

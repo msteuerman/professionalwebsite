@@ -228,6 +228,16 @@ Sept 3 assignment made this website "the home of your portfolio."
   https://folwell.vercel.app (Vercel project `folwell`, Hobby; `main` auto-deploys).
   Synthetic data only.
 - `portfolio-sources/` is gitignored: raw Box downloads + local interview notes.
+- **Bonus builds** (Nov 29, 2026, Matthew's ask): three daily word games he builds with
+  Claude Code on his own time — Crossover, Rulebreaker, Climb — shown below the class
+  builds by `components/BonusBuilds.tsx` from `data/bonusBuilds.ts`. Smaller cards, an
+  "In development" label, one Play button, **no write-up pages and no broke/revision
+  claims** (not class work, still changing). Each is a single self-contained HTML file at
+  `public/demos/<slug>/index.html` (localStorage only, no claude.ai runtime). They are
+  developed in their own Claude Code sessions ("Crossover/Rulebreaker/Climb development",
+  scratch folder `scratch-2026-11-22-c09875`), which copy a finished version over that
+  same path and never commit; the website session commits and deploys. Recapture a card
+  (`public/img/builds/cards/<slug>.webp`, 960×600, mid-play) if the game's screen changes.
 
 ## Social links (`data/site.ts` → `site.links`)
 - LinkedIn: https://www.linkedin.com/in/matthew-steuerman-05bb99217/

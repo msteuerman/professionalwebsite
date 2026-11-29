@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BonusBuilds } from "@/components/BonusBuilds";
 import { Container } from "@/components/Container";
 import { OpenBuild } from "@/components/OpenBuild";
 import { builds, course } from "@/data/builds";
@@ -81,6 +82,7 @@ export default function BuildsPage() {
         })}
       </ol>
 
+      <BonusBuilds />
     </Container>
   );
 }

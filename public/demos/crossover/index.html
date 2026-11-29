@@ -1,0 +1,1870 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crossover</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0D0F11; --bg-2:#14171A; --cell:#181B1F; --cell-h:#20242A; --line:#2C3138; --line-2:#3A4048;
+  --ink:#F0F1EC; --mute:#8C939B; --dim:#5E656D;
+  --go:#22D573; --go-deep:#13A556; --go-ink:#03160A;
+  --no:#FF4B3E; --focus:#FFD23F; --sheet:#F0F1EC; --sheet-ink:#0D0F11; --sheet-mute:#5B6168;
+  --f-disp:'Archivo','Arial Narrow','Helvetica Neue',Arial,sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --kb:0px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);overflow-x:hidden}
+body{font-family:var(--f-disp);font-size:16px;line-height:1.4;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;min-height:100vh}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.wrap{max-width:560px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+
+/* ---------- header ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0 14px;border-bottom:2px solid var(--ink)}
+.brand{font-weight:900;font-stretch:125%;font-size:22px;letter-spacing:-.01em;line-height:1;display:flex;align-items:center;gap:8px;margin:0}
+.brand .x{display:inline-grid;place-items:center;width:24px;height:24px;background:var(--go);color:var(--go-ink);font-size:18px;font-stretch:100%;line-height:1}
+.meta{display:flex;align-items:center;gap:10px;font-family:var(--f-mono);font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;text-align:right;line-height:1.25}
+.meta b{color:var(--ink);font-weight:600}
+.help{flex:none;width:30px;height:30px;border:1.5px solid var(--line-2);background:none;font-family:var(--f-mono);font-weight:600;font-size:14px;color:var(--ink);padding:0}
+.help:hover{border-color:var(--ink)}
+
+/* ---------- status ---------- */
+.status{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end;margin:14px 0 12px}
+.clock{display:flex;flex-direction:column;gap:5px;font-family:var(--f-mono);font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;line-height:1.2}
+.clock b{display:block;font-weight:600;font-size:40px;line-height:.9;letter-spacing:-.04em;color:var(--ink);font-variant-numeric:tabular-nums;transform-origin:left center;transition:color .2s}
+.clock.idle b,.clock.done b{color:var(--mute)}
+.clock.low b{color:var(--no);animation:pulse 1s ease-in-out infinite}
+.clock.low span{color:var(--no)}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.left{grid-column:1/-1;display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;position:relative;min-height:30px}
+.pips{display:flex;gap:3px}
+.pips i{width:12px;height:12px;background:var(--ink);display:block;transition:background .25s,transform .25s}
+.pips i.used{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line-2)}
+.pips i.hit{background:var(--go)}
+.ltxt{font-family:var(--f-mono);font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.ltxt b{color:var(--ink)}
+.score{text-align:right;font-family:var(--f-mono);font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;line-height:1.3}
+.score b{display:block;font-family:var(--f-disp);font-stretch:110%;font-weight:800;font-size:26px;color:var(--ink);letter-spacing:-.01em;line-height:1}
+
+/* ---------- board ---------- */
+.board{--lw:clamp(64px,19vw,112px);--nc:3;display:grid;grid-template-columns:var(--lw) repeat(var(--nc),minmax(0,1fr));gap:3px;width:100%}
+.corner{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:0 6px 8px 0;font-family:var(--f-mono);font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;line-height:1.2}
+.corner .cx{font-family:var(--f-disp);font-weight:900;font-size:28px;color:var(--go);line-height:.8;margin-bottom:6px}
+.lab{background:none;border:0;padding:0;text-align:left;font-family:var(--f-disp);font-weight:800;text-transform:uppercase;color:var(--ink);line-height:1.02;letter-spacing:.01em;font-size:clamp(11.5px,3.25vw,15px);hyphens:manual;overflow-wrap:break-word;position:relative}
+.lab.col{font-stretch:75%;display:flex;align-items:flex-end;min-height:56px;padding:0 4px 8px;border-bottom:3px solid var(--ink)}
+.lab.row{font-stretch:68%;display:flex;align-items:center;padding:4px 8px 4px 0;border-right:3px solid var(--ink)}
+.lab .ln{display:block;max-width:100%}
+.lab .ix{position:absolute;font-family:var(--f-mono);font-weight:500;font-size:11px;line-height:1;color:var(--dim);letter-spacing:0}
+.lab.col .ix{top:2px;left:4px}
+.lab.row .ix{top:4px;left:0}
+.lab:hover .ln,.lab.on .ln{color:var(--focus)}
+.cell{position:relative;aspect-ratio:1/1;border:0;padding:6px;background:var(--cell);display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;
+  font-family:var(--f-disp);font-weight:800;font-stretch:85%;line-height:1.02;text-transform:uppercase;color:var(--ink);transition:background .18s}
+.cell::before{content:"";position:absolute;inset:50% auto auto 50%;width:14px;height:14px;margin:-7px 0 0 -7px;
+  background:linear-gradient(var(--line-2),var(--line-2)) center/100% 1.5px no-repeat,linear-gradient(var(--line-2),var(--line-2)) center/1.5px 100% no-repeat;opacity:.9}
+.cell:hover:not(:disabled){background:var(--cell-h)}
+.cell:hover:not(:disabled)::before{background:linear-gradient(var(--ink),var(--ink)) center/100% 1.5px no-repeat,linear-gradient(var(--ink),var(--ink)) center/1.5px 100% no-repeat}
+.cell.act{background:var(--cell-h);box-shadow:inset 0 0 0 3px var(--focus)}
+.cell:disabled{cursor:default}
+/* An answer is set word by word: lines break only between words (or after a
+   hyphen); the script steps the size down to 11px, and a word that still
+   does not fit is cut with an ellipsis. */
+.cell .nm{display:block;width:100%;min-width:0}
+.cell .nm .w{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top;line-height:1.1}
+.cell .pc{position:absolute;top:4px;right:5px;font-family:var(--f-mono);font-weight:600;font-size:11px;font-stretch:100%;letter-spacing:0;text-transform:none}
+.cell.s1 .nm{font-size:clamp(13px,4.1vw,19px)}
+.cell.s2 .nm{font-size:clamp(11.5px,3.4vw,16px)}
+.cell.s3 .nm{font-size:clamp(11px,2.9vw,13.5px)}
+.cell.s4 .nm{font-size:clamp(11px,2.5vw,12px)}
+.cell.ok{background:var(--go);color:var(--go-ink)}
+.cell.ok::before,.cell.rv::before{display:none}
+.cell.ok .pc{color:var(--go-ink);opacity:.75}
+.cell.rv{background:repeating-linear-gradient(135deg,var(--cell) 0 6px,#1c2024 6px 12px);color:var(--mute);font-weight:700}
+.cell.rv .pc{color:var(--dim)}
+.cell.rv .tag{position:absolute;left:5px;bottom:4px;font-family:var(--f-mono);font-size:11px;font-weight:500;letter-spacing:.04em;color:var(--dim);text-transform:uppercase}
+.cell.bad{background:var(--no)!important;color:#fff}
+/* 4 columns: same board, tighter. Nothing under 11px; a name that cannot fit
+   is cut short (the full name is in the caption, the title and the recap). */
+.board.big{--lw:clamp(60px,17vw,104px)}
+.board.big .corner{font-family:var(--f-disp);font-weight:700;font-stretch:75%;letter-spacing:.02em;padding:0 4px 6px 0}
+.board.big .corner .cx{font-size:24px}
+.board.big .lab{font-size:clamp(11px,2.9vw,14px);font-stretch:75%;letter-spacing:0}
+.board.big .lab.col{font-stretch:68%;min-height:60px;padding:0 3px 6px}
+.board.big .lab.row{font-stretch:66%;padding:2px 5px 2px 0}
+.board.big .lab .ix{display:none}
+.board.big .cell{padding:3px 2px}
+.board.big .cell .pc{top:2px;right:3px}
+.board.big .cell .nm{font-stretch:70%;padding-top:9px}
+.board.big .cell.s1 .nm{font-size:clamp(12px,3.3vw,17px)}
+.board.big .cell.s2 .nm{font-size:clamp(11px,2.9vw,14px)}
+.board.big .cell.s3 .nm{font-size:clamp(11px,2.6vw,12.5px);font-stretch:62%}
+.board.big .cell.rv .tag{display:none}
+.cell.pop{animation:pop .42s cubic-bezier(.2,.9,.3,1.3)}
+.cell.shake,.shake{animation:shake .42s cubic-bezier(.36,.07,.19,.97)}
+@keyframes pop{0%{transform:scale(.86)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+
+.caption{min-height:40px;margin:12px 0 0;font-size:14px;color:var(--mute);line-height:1.35}
+.caption b{color:var(--ink);text-transform:uppercase;font-stretch:80%;font-weight:800;letter-spacing:.01em}
+.actions{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap}
+.ghost{background:none;border:1.5px solid var(--line-2);padding:10px 14px;font-weight:700;font-size:14px;color:var(--mute);min-height:44px}
+.ghost:hover{color:var(--ink);border-color:var(--ink)}
+.ghost.armed{border-color:var(--no);color:var(--no)}
+.linkish{background:none;border:0;padding:10px 0;color:var(--mute);font-size:14px;text-decoration:underline;text-underline-offset:3px;min-height:44px}
+.linkish:hover{color:var(--ink)}
+
+/* ---------- results ---------- */
+.results{margin-top:26px;border-top:2px solid var(--ink);padding-top:18px}
+.rhead{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:end}
+.bigscore{font-weight:900;font-stretch:125%;font-size:64px;line-height:.85;letter-spacing:-.03em}
+.bigscore small{font-size:26px;color:var(--mute);font-weight:800;letter-spacing:0}
+.rword{font-weight:800;font-stretch:90%;font-size:20px;line-height:1.1;text-transform:uppercase}
+.rword small{display:block;margin-top:4px;font-family:var(--f-mono);font-weight:500;font-stretch:100%;font-size:12px;color:var(--mute);letter-spacing:.04em}
+.rstats{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);margin-top:16px}
+.rstats div{background:var(--bg);padding:10px 12px}
+.rstats dt{font-family:var(--f-mono);font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.rstats dd{margin:2px 0 0;font-weight:800;font-stretch:110%;font-size:24px;line-height:1.1}
+.rstats dd small{font-size:13px;color:var(--mute);font-weight:600;font-stretch:100%}
+.rstats .wide{grid-column:1/-1}
+.rstats #rScore{font-size:44px;font-weight:900;line-height:1;color:var(--go)}
+.rstats #rScore small{font-size:16px}
+.rstats dd.brk{display:grid;gap:3px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-family:var(--f-mono);font-weight:500;font-stretch:100%;font-size:12px;line-height:1.4;color:var(--mute)}
+.brk span{display:flex;justify-content:space-between;gap:12px}
+.brk i{font-style:normal}
+.brk b{color:var(--ink);font-weight:600}
+.bar{height:6px;background:var(--line);margin-top:8px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--go)}
+.proto{font-family:var(--f-mono);font-size:11px;line-height:1.45;color:var(--dim);margin:8px 0 0}
+.share{margin-top:20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.share pre{margin:0;font-family:var(--f-mono);font-size:13px;line-height:1.35;color:var(--ink);white-space:pre-wrap}
+.btn{border:0;background:var(--go);color:var(--go-ink);font-weight:900;font-stretch:110%;text-transform:uppercase;letter-spacing:.02em;font-size:17px;min-height:52px;padding:0 22px}
+.btn:hover{background:#3BE586}
+.btn.alt{background:var(--ink);color:var(--bg)}
+.btn.alt:hover{background:#fff}
+.copymsg{font-size:13px;color:var(--mute);min-height:18px;margin:8px 0 0}
+#shareFb{width:100%;min-height:96px;margin-top:8px;background:var(--bg-2);border:1px solid var(--line-2);color:var(--ink);font-family:var(--f-mono);font-size:13px;padding:8px}
+.recap{list-style:none;margin:24px 0 0;padding:0;border-top:1px solid var(--line)}
+.recap li{display:grid;grid-template-columns:28px 1fr;gap:2px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.recap .sq{width:22px;height:22px;margin-top:2px;background:var(--cell);box-shadow:inset 0 0 0 1.5px var(--line-2)}
+.recap .sq.ok{background:var(--go);box-shadow:none}
+.recap .q{font-weight:800;font-stretch:80%;text-transform:uppercase;font-size:14px;letter-spacing:.01em}
+.recap .q i{font-style:normal;color:var(--go);padding:0 4px}
+.recap .a{grid-column:2;font-size:14px;color:var(--mute);line-height:1.45}
+.recap .a b{color:var(--ink);font-weight:700}
+.recap .a span{font-family:var(--f-mono);font-size:12px}
+.nextrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+
+/* ---------- sheet ---------- */
+.scrim{position:fixed;inset:0;background:rgba(5,6,7,.38);z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:var(--kb);z-index:30;margin:0 auto;max-width:560px;background:var(--sheet);color:var(--sheet-ink);
+  padding:16px max(16px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  box-shadow:0 -10px 40px rgba(0,0,0,.5);animation:rise .22s cubic-bezier(.2,.8,.3,1)}
+@keyframes rise{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.shd{display:grid;grid-template-columns:1fr auto 1fr auto;gap:10px;align-items:start}
+.crit{min-width:0}
+.crit .k{display:block;font-family:var(--f-mono);font-size:11px;color:var(--sheet-mute);text-transform:uppercase;letter-spacing:.06em}
+.crit .v{display:block;font-weight:900;font-stretch:80%;text-transform:uppercase;font-size:19px;line-height:1.02;margin-top:2px}
+.crit .d{display:block;font-size:12.5px;color:var(--sheet-mute);line-height:1.3;margin-top:3px}
+.times{font-weight:900;font-size:26px;line-height:1;color:var(--go-deep);padding-top:12px}
+.sx{width:40px;height:40px;border:1.5px solid #C4C8C2;background:none;color:var(--sheet-ink);font-size:20px;line-height:1;padding:0;margin:-4px -4px 0 0}
+.sx:hover{border-color:var(--sheet-ink)}
+.sheet .sx:focus-visible,.sheet input:focus-visible,.sheet .btn:focus-visible{outline-color:#2B55FF}
+.irow{display:flex;gap:8px;margin-top:14px}
+.irow input{flex:1;min-width:0;height:56px;border:2.5px solid var(--sheet-ink);background:#fff;padding:0 14px;font-size:20px;font-weight:700;color:var(--sheet-ink);border-radius:0;-webkit-appearance:none;appearance:none}
+.irow input.err{border-color:var(--no)}
+.sheet .btn{height:56px;padding:0 18px;flex:none;background:var(--sheet-ink);color:var(--sheet)}
+.sheet .btn:hover{background:#000}
+.smsg{min-height:22px;margin:10px 0 0;font-size:14px;line-height:1.35;color:var(--sheet-mute)}
+.smsg.no{color:#C21A10;font-weight:600}
+.smsg .y{color:var(--go-deep);font-weight:700}
+.smsg .n{color:#C21A10;font-weight:700}
+.sfoot{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:11px;color:var(--sheet-mute);text-transform:uppercase;letter-spacing:.04em;margin-top:6px}
+
+/* ---------- toast: one line laid over the guesses row, so it can never
+   cover the title, the clock or the grid labels ---------- */
+.toast{position:absolute;inset:0;z-index:2;background:var(--ink);color:var(--bg);font-weight:700;font-stretch:90%;font-size:13px;line-height:30px;padding:0 10px;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast.on{opacity:1}
+.toast.g{background:var(--go);color:var(--go-ink)}
+
+/* ---------- intro ---------- */
+.intro{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;overflow-y:auto;padding:24px max(20px,env(safe-area-inset-left))}
+.intro-in{max-width:420px;width:100%;margin:auto}
+.demo{display:grid;grid-template-columns:repeat(3,36px);gap:3px;margin-bottom:22px}
+.demo i{display:block;height:36px;background:var(--cell)}
+.demo i.g{background:var(--go)}
+.intro h1{font-weight:900;font-stretch:125%;font-size:clamp(30px,10.5vw,44px);overflow-wrap:anywhere;line-height:.9;letter-spacing:-.02em;margin:0 0 14px}
+.intro p{font-size:20px;line-height:1.3;margin:0 0 22px;font-weight:600;font-stretch:90%}
+.intro p em{font-style:normal;color:var(--go)}
+.iday{font-family:var(--f-mono);font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:0 0 8px}
+.iday b{color:var(--ink);font-weight:600}
+.modes{display:grid;gap:8px}
+.mode{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:baseline;width:100%;border:0;padding:14px 16px;text-align:left;background:var(--go);color:var(--go-ink);min-height:72px}
+.mode:hover{background:#3BE586}
+.mode.alt{background:var(--ink);color:var(--bg)}
+.mode.alt:hover{background:#fff}
+.mode .mt{font-weight:900;font-stretch:110%;font-size:21px;line-height:1.05;text-transform:uppercase;letter-spacing:.01em}
+.mode .go{font-weight:900;font-size:20px;line-height:1}
+.mode .md,.mode .ms{grid-column:1/-1;font-family:var(--f-mono);font-size:12px;line-height:1.35;text-transform:uppercase;letter-spacing:.03em}
+.mode .md{opacity:.78}
+.mode .ms{font-weight:600}
+.intro .linkish{margin-top:6px}
+
+@media (min-width:600px){
+  .lab.col{min-height:64px}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header class="top">
+    <h1 class="brand"><span class="x" aria-hidden="true">&times;</span>CROSSOVER</h1>
+    <div class="meta"><span id="dayTag"><b>Day 1</b></span><button type="button" class="help" id="helpBtn" aria-label="How to play">?</button></div>
+  </header>
+
+  <div class="status">
+    <div class="clock idle" id="clock" role="timer" aria-label="Countdown"><b id="clockT">2:30</b><span id="clockK">Starts on first tap</span></div>
+    <div class="score"><b id="filledTxt">0/9</b><span id="rarTxt">Rarity 0</span></div>
+    <div class="left">
+      <div class="pips" id="pips" aria-hidden="true"></div>
+      <div class="ltxt" id="leftTxt"><b>9</b> guesses left</div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+  <p class="sr" id="live" aria-live="assertive"></p>
+
+  <div class="board" id="board" role="group" aria-label="Crossover grid"></div>
+  <p class="caption" id="caption" aria-live="polite">Tap a square to start the clock. Tap a label to read it in full.</p>
+
+  <div class="actions" id="playActions">
+    <button type="button" class="ghost" id="endBtn">End game</button>
+    <button type="button" class="linkish" id="todayBtn" hidden>Today&rsquo;s boards</button>
+  </div>
+
+  <section class="results" id="results" hidden aria-labelledby="rTitle">
+    <div class="rhead">
+      <div class="bigscore" id="rBig">0<small>/9</small></div>
+      <div class="rword"><span id="rTitle">Done</span><small id="rWhy"></small></div>
+      <dl class="rstats">
+        <div class="wide"><dt>Score</dt><dd id="rScore">0</dd><dd class="brk" id="rBrk"></dd></div>
+        <div><dt>Clock</dt><dd id="rTime">0:00</dd></div>
+        <div><dt>Crowd rank</dt><dd id="rPct">0</dd><div class="bar"><i id="rBar"></i></div></div>
+      </dl>
+    </div>
+    <p class="proto">Prototype: the crowd is simulated. Rarity per square = 100 minus the % of the crowd who picked it. Score = 100 per square + rarity + 2 per second left on a full grid.</p>
+    <div class="share">
+      <pre id="shareText" aria-label="Share text"></pre>
+      <button type="button" class="btn" id="copyBtn">Copy result</button>
+    </div>
+    <p class="copymsg" id="copyMsg" aria-live="polite"></p>
+    <textarea id="shareFb" hidden readonly aria-label="Share text to copy"></textarea>
+    <ol class="recap" id="recap"></ol>
+    <div class="nextrow">
+      <button type="button" class="btn alt" id="nextBtn">Next grid (free play)</button>
+      <button type="button" class="linkish" id="todayBtn2">Today&rsquo;s boards</button>
+    </div>
+  </section>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<form class="sheet" id="sheet" hidden autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="sRowV">
+  <div class="shd">
+    <div class="crit"><span class="k">Row</span><span class="v" id="sRowV"></span><span class="d" id="sRowD"></span></div>
+    <div class="times" aria-hidden="true">&times;</div>
+    <div class="crit"><span class="k">Column</span><span class="v" id="sColV"></span><span class="d" id="sColD"></span></div>
+    <button type="button" class="sx" id="sClose" aria-label="Close">&times;</button>
+  </div>
+  <div class="irow">
+    <label class="sr" for="inp">Your answer</label>
+    <input id="inp" type="text" inputmode="text" enterkeyhint="go" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" maxlength="48">
+    <button type="submit" class="btn" id="goBtn">Lock in</button>
+  </div>
+  <p class="smsg" id="sMsg" aria-live="assertive"></p>
+  <div class="sfoot"><span id="sLeft"></span><span>Typos &amp; plurals OK</span></div>
+</form>
+
+<div class="intro" id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="introH">
+  <div class="intro-in">
+    <div class="demo" aria-hidden="true"><i></i><i></i><i class="g"></i><i></i><i class="g"></i><i></i><i class="g"></i><i></i><i></i></div>
+    <h1 id="introH">CROSSOVER</h1>
+    <p>Fill each square with an answer that fits its row <em>and</em> its column. Beat the clock.</p>
+    <div class="iday" id="introDay">Today</div>
+    <div class="modes">
+      <button type="button" class="mode" id="mode3"><span class="mt" id="mode3t">Classic 3&times;3</span><span class="go" aria-hidden="true">&rarr;</span><span class="md" id="mode3d">9 squares &middot; 9 guesses &middot; 2:30</span><span class="ms" id="mode3s">Not played yet</span></button>
+      <button type="button" class="mode alt" id="mode4"><span class="mt" id="mode4t">Big 4&times;4</span><span class="go" aria-hidden="true">&rarr;</span><span class="md" id="mode4d">16 squares &middot; 16 guesses &middot; 5:00</span><span class="ms" id="mode4s">Not played yet</span></button>
+    </div>
+    <button type="button" class="linkish" id="introBack" hidden>Back to the grid</button>
+  </div>
+</div>
+
+<script>
+(function () {
+'use strict';
+
+/* =====================================================================
+   DATA. Countries: one line each.
+   Name=alias=alias ; continent ; flag ; language ; ocean ; misc ; fame
+   UPPERCASE code = yes. lowercase = contested: accepted as correct, but
+   never counted when checking that a square has enough answers, and never
+   shown as a suggestion.
+   continent  F Africa, A Asia, E Europe, N North America (incl. Central
+              America + Caribbean), S South America, O Oceania
+   flag       R red, B blue, G green, S star (suns don't count)
+   language   E English, S Spanish, F French, A Arabic (official)
+   ocean      A Atlantic, P Pacific, I Indian (coastline on it)
+   misc       L landlocked, I island nation, M monarchy,
+              H over 100M people, T under 1M people
+   fame       1 (obscure) .. 5 (everyone knows it)
+   ===================================================================== */
+var COUNTRY_DATA = [
+"Afghanistan;A;rg;;;L;4",
+"Albania;E;R;;;;3",
+"Algeria;F;RGS;A;;;3",
+"Andorra;E;RB;;;LmT;2",
+"Angola;F;RS;;A;;3",
+"Antigua and Barbuda=Antigua;N;RB;E;a;IMT;1",
+"Argentina;S;B;S;A;;4",
+"Armenia;ae;RB;;;L;3",
+"Australia;O;RBS;E;PI;M;5",
+"Austria;E;R;;;L;4",
+"Azerbaijan;ae;RBGS;;;L;2",
+"Bahamas;N;b;E;A;IMT;3",
+"Bahrain;A;R;A;i;IM;2",
+"Bangladesh;A;RG;;I;H;4",
+"Barbados;N;B;E;A;IT;2",
+"Belarus;E;RG;;;L;3",
+"Belgium;E;R;F;a;M;4",
+"Belize;N;RBg;E;a;MT;2",
+"Benin;F;RG;F;A;;1",
+"Bhutan;A;;;;LMT;3",
+"Bolivia;S;RG;S;;L;3",
+"Bosnia and Herzegovina=Bosnia;E;BS;;;;2",
+"Botswana;F;B;E;;L;3",
+"Brazil;S;BGS;;A;H;5",
+"Brunei;A;R;e;p;MT;2",
+"Bulgaria;E;RG;;;;3",
+"Burkina Faso;F;RGS;f;;L;2",
+"Burundi;F;RGS;FE;;L;1",
+"Cambodia;A;RB;;p;M;3",
+"Cameroon;F;RGS;EF;A;;3",
+"Canada;N;R;EF;AP;M;5",
+"Cape Verde=Cabo Verde;F;RBS;;A;IT;1",
+"Central African Republic=CAR;F;RBGS;F;;L;1",
+"Chad;F;RB;FA;;L;2",
+"Chile;S;RBS;S;Pa;;4",
+"China;A;RS;;p;H;5",
+"Colombia;S;RB;S;aP;;4",
+"Comoros;F;RBGS;FA;I;IT;1",
+"Costa Rica;N;RB;S;aP;;4",
+"Croatia;E;RB;;;;3",
+"Cuba;N;RBS;S;A;I;4",
+"Cyprus;Ea;G;;;It;3",
+"Czechia=Czech Republic;E;RB;;;L;3",
+"Democratic Republic of the Congo=DRC=DR Congo=Congo-Kinshasa;F;RBS;F;A;H;3",
+"Denmark;E;R;;a;M;4",
+"Djibouti;F;RBGS;FA;i;;1",
+"Dominica;N;RGS;E;a;IT;1",
+"Dominican Republic;N;RBg;S;A;I;3",
+"East Timor=Timor-Leste=Timor;Ao;RS;;i;I;1",
+"Ecuador;S;RBg;S;P;;3",
+"Egypt;Fa;R;A;i;H;5",
+"El Salvador;N;Bgr;S;P;;2",
+"Equatorial Guinea;F;RBGs;SF;A;;1",
+"Eritrea;F;RBG;ea;i;;1",
+"Estonia;E;B;;;;3",
+"Eswatini=Swaziland;F;RB;E;;LM;1",
+"Ethiopia;F;RBGS;;;LH;4",
+"Fiji;O;RBg;E;P;IT;3",
+"Finland;E;B;;;;4",
+"France;E;RB;F;A;;5",
+"Gabon;F;BG;F;A;;1",
+"Gambia;F;RBG;E;A;;2",
+"Georgia;ae;R;;;;3",
+"Germany;E;R;;a;;5",
+"Ghana;F;RGS;E;A;;4",
+"Greece;E;B;;;;4",
+"Grenada;N;RGS;E;a;IMT;1",
+"Guatemala;N;Bgr;S;aP;;3",
+"Guinea;F;RG;F;A;;1",
+"Guinea-Bissau;F;RGS;;A;;1",
+"Guyana;S;RG;E;A;T;2",
+"Haiti;N;RBg;F;a;I;4",
+"Honduras;N;BS;S;ap;;3",
+"Hungary;E;RG;;;L;3",
+"Iceland;E;RB;;A;IT;4",
+"India;A;Gb;E;I;H;5",
+"Indonesia;Ao;R;;PI;IH;4",
+"Iran;A;RG;;i;;4",
+"Iraq;A;RG;A;i;;4",
+"Ireland=Republic of Ireland;E;G;E;A;I;4",
+"Israel;A;BS;a;i;;4",
+"Italy;E;RG;;;;5",
+"Ivory Coast=C\u00F4te d'Ivoire;F;G;F;A;;2",
+"Jamaica;N;G;E;a;IM;4",
+"Japan;A;R;;P;IMH;5",
+"Jordan;A;RGS;A;i;M;3",
+"Kazakhstan;Ae;B;;;L;3",
+"Kenya;F;RG;E;I;;4",
+"Kiribati;O;RB;E;P;IT;1",
+"Kuwait;A;RG;A;i;M;3",
+"Kyrgyzstan;A;R;;;L;1",
+"Laos;A;RB;;;L;3",
+"Latvia;E;R;;;;3",
+"Lebanon;A;RG;Af;;;3",
+"Lesotho;F;BG;E;;LM;1",
+"Liberia;F;RBS;E;A;;2",
+"Libya;F;RGS;A;;;3",
+"Liechtenstein;E;RB;;;LMT;2",
+"Lithuania;E;RG;;;;3",
+"Luxembourg;E;RB;F;;LMT;3",
+"Madagascar;F;RG;F;I;I;4",
+"Malawi;F;RG;E;;L;1",
+"Malaysia;A;RBS;e;pi;M;4",
+"Maldives;A;RG;;I;IT;3",
+"Mali;F;RG;f;;L;2",
+"Malta;E;R;E;;IT;3",
+"Marshall Islands;O;BS;E;P;IT;1",
+"Mauritania;F;RGS;A;A;;1",
+"Mauritius;F;RBG;ef;I;I;2",
+"Mexico;N;RG;S;aP;H;5",
+"Micronesia=Federated States of Micronesia;O;BS;E;P;IT;1",
+"Moldova;E;RB;;;L;2",
+"Monaco;E;R;F;;MT;3",
+"Mongolia;A;RB;;;L;4",
+"Montenegro;E;Rbg;;;T;2",
+"Morocco;F;RGS;A;A;M;4",
+"Mozambique;F;RGS;;I;;2",
+"Myanmar=Burma;A;RGS;;I;;3",
+"Namibia;F;RBG;E;A;;3",
+"Nauru;O;BS;E;P;IT;1",
+"Nepal;A;RB;;;L;4",
+"Netherlands=Holland;E;RB;;a;M;4",
+"New Zealand;O;RBS;E;P;IM;4",
+"Nicaragua;N;Bgr;S;aP;;3",
+"Niger;F;G;f;;L;2",
+"Nigeria;F;G;E;A;H;4",
+"North Korea;A;RBS;;p;;4",
+"North Macedonia=Macedonia;E;R;;;L;2",
+"Norway;E;RB;;A;M;4",
+"Oman;A;RG;A;I;M;3",
+"Pakistan;A;GS;E;I;H;4",
+"Palau;O;B;E;P;IT;1",
+"Palestine=State of Palestine;A;RG;A;;;3",
+"Panama;N;RBS;S;aP;;4",
+"Papua New Guinea=PNG;O;RS;E;P;IM;2",
+"Paraguay;S;RBgs;S;;L;3",
+"Peru;S;Rg;S;P;;4",
+"Philippines=Phillipines=Phillippines=Philipines;A;RBS;E;P;IH;4",
+"Poland;E;R;;;;4",
+"Portugal;E;RGb;;A;;4",
+"Qatar;A;r;A;i;M;4",
+"Republic of the Congo=Congo=Congo-Brazzaville;F;RG;F;A;;1",
+"Romania;E;RB;;;;3",
+"Russia=Russian Federation;Ea;RB;;P;H;5",
+"Rwanda;F;BG;EF;;L;3",
+"Saint Kitts and Nevis=Saint Kitts;N;RGS;E;a;IMT;1",
+"Saint Lucia;N;B;E;a;IMT;1",
+"Saint Vincent and the Grenadines=Saint Vincent;N;BG;E;a;IMT;1",
+"Samoa;O;RBS;E;P;IT;1",
+"San Marino;E;Bg;;;LT;2",
+"S\u00E3o Tom\u00E9 and Pr\u00EDncipe=Sao Tome;F;RGS;;A;IT;1",
+"Saudi Arabia;A;G;A;i;M;4",
+"Senegal;F;RGS;F;A;;3",
+"Serbia;E;RB;;;L;3",
+"Seychelles;F;RBG;EF;I;IT;1",
+"Sierra Leone;F;BG;E;A;;2",
+"Singapore;A;RS;E;pi;I;4",
+"Slovakia;E;RB;;;L;3",
+"Slovenia;E;RBs;;;;3",
+"Solomon Islands;O;BGS;E;P;IMT;1",
+"Somalia;F;BS;A;I;;3",
+"South Africa;F;RBG;E;AI;;4",
+"South Korea;A;RB;;p;;4",
+"South Sudan;F;RBGS;E;;L;2",
+"Spain;E;Rb;S;A;M;5",
+"Sri Lanka;A;Gr;e;I;I;3",
+"Sudan;F;RG;AE;i;;3",
+"Suriname;S;RGS;;A;T;1",
+"Sweden;E;B;;a;M;4",
+"Switzerland;E;R;F;;L;4",
+"Syria;A;RGS;A;;;3",
+"Tajikistan;A;RGS;;;L;2",
+"Tanzania;F;BG;E;I;;3",
+"Thailand;A;RB;;pi;M;4",
+"Togo;F;RGS;F;A;;1",
+"Tonga;O;R;E;P;IMT;1",
+"Trinidad and Tobago=Trinidad;N;R;E;a;I;2",
+"Tunisia;F;RS;A;;;3",
+"Turkey=T\u00FCrkiye;Ae;RS;;;;4",
+"Turkmenistan;A;RGS;;;L;2",
+"Tuvalu;O;RBS;E;P;IMT;1",
+"Uganda;F;R;E;;L;3",
+"Ukraine;E;B;;;;4",
+"United Arab Emirates=UAE=Emirates;A;RG;A;i;M;4",
+"United Kingdom=UK=Great Britain=Britain;E;RB;E;A;IM;5",
+"United States=USA=US=United States of America=America;N;RBS;E;AP;H;5",
+"Uruguay;S;B;S;A;;3",
+"Uzbekistan;A;RBGS;;;L;3",
+"Vanuatu;O;RG;EF;P;IT;1",
+"Vatican City=Vatican=Holy See;E;r;;;LmT;3",
+"Venezuela;S;RBS;S;A;;4",
+"Vietnam=Viet Nam;A;RS;;p;h;4",
+"Yemen;A;R;A;I;;3",
+"Zambia;F;RG;E;;L;3",
+"Zimbabwe;F;RGS;E;;L;3"
+];
+
+/* Animals: Name=alias ; class ; legs ; traits ; fame
+   class  m mammal, b bird, r reptile, a amphibian, f fish, i insect, o other
+   legs   "4" = four. "4/2" = four, two also accepted. "/0/4" = no count,
+          0 or 4 accepted (flippers etc.)
+   traits F flies, W lives in water, P stripes or spots, A wild in Africa,
+          U wild in Australia, R lives in the Arctic, H common pet, N nocturnal
+          (lowercase = accepted, not counted) */
+var ANIMAL_DATA = [
+"Aardvark;m;4;AN;2","Alligator;r;4;w;5","Alpaca;m;4;;3","Anaconda;r;0;w;3","Angelfish;f;0;WPH;2",
+"Anglerfish;f;0;W;2","Ant;i;6;fau;5","Anteater;m;4;;3","Antelope;m;4;A;3","Arctic fox;m;4;R;3",
+"Arctic hare;m;4;R;1","Arctic tern;b;2;FR;1","Arctic char;f;0;WR;1","Armadillo;m;4;n;3","Axolotl;a;4;Wh;3",
+"Baboon;m;4;A;3","Badger;m;4;Npa;3","Barracuda;f;0;W;2","Bat;m;2/4;FNau;5","Bear;m;4;r;5",
+"Beaver;m;4;w;4","Bee=Honeybee;i;6;FPau;5","Beetle;i;6;fau;3","Beluga=Beluga whale;m;0;WR;3","Bison;m;4;;3",
+"Blue jay;b;2;F;3","Blue whale;m;0;W;4","Boa=Boa constrictor;r;0;p;2","Bobcat;m;4;pn;2","Bonobo;m;4/2;A;2",
+"Buffalo;m;4;a;3","Bumblebee;i;6;FP;3","Butterfly;i;6;Fpau;5","Camel;m;4;au;4","Canary;b;2;FH;3",
+"Capybara;m;4;w;3","Caracal;m;4;A;1","Cardinal;b;2;F;3","Caribou;m;4;R;2","Carp;f;0;W;2",
+"Cassowary;b;2;U;2","Cat=Kitten=Kitty;m;4;Hpn;5","Catfish;f;0;Wn;3","Centipede;o;100;;3","Chameleon;r;4;Ah;3",
+"Cheetah;m;4;PA;4","Chicken=Hen;b;2;fh;5","Chimpanzee=Chimp;m;4/2;A;4","Chinchilla;m;4;Hn;2","Chipmunk;m;4;P;3",
+"Cicada;i;6;F;2","Clam;o;/0;W;2","Clownfish;f;0;WPh;4","Cobra;r;0;A;4","Cockatiel;b;2;FHU;2",
+"Cockatoo;b;2;FhU;3","Cockroach=Roach;i;6;fN;3","Cod;f;0;Wr;3","Condor;b;2;F;2","Cougar=Puma=Mountain lion;m;4;;3",
+"Cow=Cattle=Bull;m;4;p;5","Coyote;m;4;n;3","Crab;o;10;wau;4","Crane;b;2;Fa;2","Cricket;i;6;fn;3",
+"Crocodile=Croc;r;4;AUw;5","Crow;b;2;F;4","Cuttlefish;o;/10;W;1","Deer;m;4;p;4","Dingo;m;4;U;2",
+"Dodo;b;2;a;3","Dog=Puppy=Doggo;m;4;Hp;5","Dolphin;m;0;W;5","Donkey;m;4;a;4","Dove;b;2;F;3",
+"Dragonfly;i;6;F;3","Duck;b;2;Fw;5","Dugong;m;0;WUa;1","Eagle;b;2;Fau;5","Earthworm=Worm;o;0;;4",
+"Echidna;m;4;U;2","Eel;f;0;W;4","Elephant;m;4;A;5","Elk;m;4;;2","Emu;b;2;U;4",
+"Falcon;b;2;F;4","Ferret;m;4;H;3","Firefly=Lightning bug;i;6;FN;3","Flamingo;b;2;FwA;4","Flea;i;6;;2",
+"Flounder;f;0;W;1","Fly=Housefly;i;6;F;4","Fox;m;4;nru;4","Frog;a;4;wau;5","Gazelle;m;4;A;3",
+"Gecko;r;4;Hpn;3","Gerbil;m;4;H;2","Gibbon;m;4/2;;2","Gila monster;r;4;P;2","Giraffe;m;4;PA;5",
+"Goat;m;4;h;4","Goldfish;f;0;WH;5","Goose;b;2;F;4","Gopher;m;4;;2","Gorilla;m;4/2;A;5",
+"Grasshopper;i;6;F;3","Guinea pig;m;4;H;4","Guppy;f;0;WH;2","Halibut;f;0;W;1","Hamster;m;4;HN;4",
+"Hare;m;4;r;3","Hawk;b;2;F;4","Hedgehog;m;4;Nha;4","Heron;b;2;F;2","Herring;f;0;W;1",
+"Hippopotamus=Hippo;m;4;Awn;5","Hornet;i;6;FP;2","Horse;m;4;h;5","Hummingbird;b;2;F;4","Hyena;m;4;ANp;3",
+"Ibex;m;4;;1","Iguana;r;4;h;3","Impala;m;4;A;2","Jackal;m;4;An;2","Jaguar;m;4;P;4",
+"Jellyfish;o;0;Wu;4","Kangaroo;m;4/2;U;5","Kingfisher;b;2;F;2","Kinkajou;m;4;N;1","Kiwi;b;2;N;4",
+"Koala;m;4;Un;4","Koi;f;0;WHp;2","Komodo dragon;r;4;;3","Kookaburra;b;2;FU;2","Krill;o;10;Wr;2",
+"Ladybug=Ladybird;i;6;FP;4","Leech;o;0;w;1","Lemming;m;4;R;2","Lemur;m;4;a;3","Leopard;m;4;PAn;4",
+"Lion;m;4;An;5","Lionfish;f;0;WP;2","Lizard;r;4;hau;4","Llama;m;4;;4","Lobster;o;10;W;4",
+"Locust;i;6;Fa;2","Lovebird;b;2;FHA;2","Lynx;m;4;pn;3","Macaw;b;2;Fh;3","Mackerel;f;0;WP;2",
+"Magpie;b;2;F;2","Mamba;r;0;A;2","Manatee;m;0;Wa;3","Manta ray;f;0;W;2","Mandrill;m;4;A;2",
+"Mantis=Praying mantis;i;6;f;3","Meerkat;m;4;A;4","Millipede;o;100;;2","Mole;m;4;;3","Mongoose;m;4;A;2",
+"Monkey;m;4/2;a;5","Moose;m;4;;4","Mosquito;i;6;Fnaur;4","Moth;i;6;FN;3","Mouse;m;4;HN;5",
+"Mule;m;4;;2","Musk ox;m;4;R;1","Narwhal;m;0;WR;4","Newt;a;4;w;2","Numbat;m;4;UP;1",
+"Ocelot;m;4;PN;2","Octopus;o;/8;W;5","Okapi;m;4;PA;2","Opossum=Possum;m;4;N;3","Orangutan;m;4/2;;4",
+"Orca=Killer whale;m;0;Wr;4","Ostrich;b;2;A;4","Otter;m;4;w;4","Owl;b;2;FNrau;5","Ox;m;4;;2",
+"Oyster;o;/0;W;2","Panda=Giant panda;m;4;;5","Pangolin;m;4;An;2","Parakeet=Budgie=Budgerigar;b;2;FHu;3","Parrot;b;2;FH;5",
+"Peacock=Peafowl;b;2;f;4","Pelican;b;2;F;3","Penguin;b;2;wau;5","Pheasant;b;2;F;2","Pig=Hog;m;4;hp;5",
+"Pigeon;b;2;F;4","Piranha;f;0;W;3","Platypus;m;4;Uwn;4","Poison dart frog=Poison frog;a;4;P;2","Polar bear;m;4;R;5",
+"Pony;m;4;h;3","Porcupine;m;4;an;3","Porpoise;m;0;W;2","Pufferfish=Blowfish;f;0;W;3","Puffin;b;2;Fr;3",
+"Python;r;0;Ahp;4","Quail;b;2;F;2","Quokka;m;4;U;2","Rabbit=Bunny;m;4;Hu;5","Raccoon;m;4;Np;4",
+"Rat;m;4;Hn;4","Rattlesnake;r;0;p;3","Raven;b;2;Fr;3","Red panda;m;4;;3","Reindeer;m;4;R;4",
+"Rhea;b;2;;1","Rhinoceros=Rhino;m;4;A;4","Roadrunner;b;2;f;2","Robin;b;2;F;4","Rooster;b;2;fh;3",
+"Salamander;a;4;pn;3","Salmon;f;0;Wr;4","Sardine;f;0;W;2","Scorpion;o;8;Nau;4","Sea lion;m;/0/4;W;3",
+"Sea otter;m;4;W;3","Sea turtle;r;/4/0;W;3","Sea urchin;o;/0;W;2","Seagull=Gull;b;2;Fr;4","Seahorse;f;0;W;4",
+"Seal;m;/0/4;WR;4","Serval;m;4;PA;1","Shark;f;0;Wru;5","Sheep=Lamb;m;4;;5","Shrew;m;4;;2",
+"Shrimp=Prawn;o;10;W;3","Skink;r;4;u;1","Skunk;m;4;PN;4","Sloth;m;4;;4","Slug;o;/0;;2",
+"Snail;o;/0;h;4","Snake;r;0;hau;5","Snow goose;b;2;FR;1","Snow leopard;m;4;P;3","Snowy owl;b;2;FRn;2",
+"Sparrow;b;2;F;4","Spider;o;8;au;5","Squid;o;/10;W;4","Squirrel;m;4;;5","Starfish=Sea star;o;/0;W;4",
+"Stingray;f;0;Wu;3","Stork;b;2;Fa;2","Swan;b;2;Fw;4","Swordfish;f;0;W;3","Tapir;m;4;p;2",
+"Tarantula;o;8;hn;3","Tarsier;m;4;N;1","Tasmanian devil;m;4;UN;3","Termite;i;6;fa;2","Tiger;m;4;P;5",
+"Toad;a;4;nu;4","Tortoise;r;4;H;4","Toucan;b;2;F;4","Trout;f;0;Wp;3","Tuna;f;0;W;4",
+"Turkey;b;2;f;4","Turtle;r;4;Hw;5","Viper;r;0;a;2","Vulture;b;2;FA;3","Wallaby;m;4/2;U;2",
+"Walrus;m;/0/4;wR;4","Warthog;m;4;A;3","Wasp;i;6;FP;4","Weasel;m;4;;2","Whale;m;0;Wr;5",
+"Whale shark;f;0;WP;3","Wildebeest=Gnu;m;4;A;3","Wolf;m;4;rn;5","Wolverine;m;4;r;2","Wombat;m;4;UN;3",
+"Woodpecker;b;2;F;4","Yak;m;4;;3","Yellowjacket;i;6;FP;1","Zebra;m;4;PA;5"
+];
+
+/* US states: Name ; region ; water ; misc ; teams ; fame
+   region  N Northeast, M Midwest, S South, W West (US Census regions)
+   water   A Atlantic coast, P Pacific coast, G Gulf coast, K Great Lakes
+           shore, L landlocked (no ocean, Gulf or Great Lakes shore)
+   misc    C borders Canada, X borders Mexico, O one of the 13 colonies,
+           R the Mississippi River touches it, T mostly on Mountain or
+           Pacific time, Q the capital is not the largest city
+   teams   F NFL, B NBA, D MLB (by where the team plays its home games)
+   (lowercase = accepted, not counted) */
+var STATE_DATA = [
+"Alabama;S;G;Q;;3","Alaska;W;P;CQ;;5","Arizona;W;L;XT;FBD;4","Arkansas;S;L;R;;3","California;W;P;XTQ;FBD;5",
+"Colorado;W;L;T;FBD;4","Connecticut;N;A;OQ;;3","Delaware;S;A;OQ;;3","Florida;S;AG;Q;FBD;5","Georgia;S;A;O;FBD;4",
+"Hawaii;W;P;;;5","Idaho;W;L;CT;;3","Illinois;M;Kl;RQ;FBD;4","Indiana;M;Kl;;FB;3","Iowa;M;L;R;;3",
+"Kansas;M;L;Qt;;3","Kentucky;S;L;RQ;;3","Louisiana;S;G;RQ;FB;4","Maine;N;A;CQo;;3","Maryland;S;A;OQ;FD;3",
+"Massachusetts;N;A;O;FBD;4","Michigan;M;Kl;CQ;FBD;4","Minnesota;M;Kl;CRQ;FBD;3","Mississippi;S;G;R;;3","Missouri;M;L;RQ;FD;3",
+"Montana;W;L;CTQ;;3","Nebraska;M;L;Qt;;3","Nevada;W;L;TQ;F;4","New Hampshire;N;A;COQ;;3","New Jersey;N;A;OQ;F;4",
+"New Mexico;W;L;XTQ;;3","New York=New York State;N;AK;COQ;FBD;5","North Carolina;S;A;OQ;FB;4","North Dakota;M;L;CQt;;3","Ohio;M;Kl;c;FBD;4",
+"Oklahoma;S;L;;B;3","Oregon;W;P;TQ;B;4","Pennsylvania;N;Kal;OQc;FBD;4","Rhode Island;N;A;O;;3","South Carolina;S;A;Oq;;3",
+"South Dakota;M;L;Qt;;3","Tennessee;S;L;R;FB;4","Texas;S;G;XQt;FBD;5","Utah;W;L;T;B;3","Vermont;N;L;CQ;;3",
+"Virginia;S;A;OQ;;4","Washington=Washington State;W;P;CTQ;FD;4","West Virginia;S;L;qo;;3","Wisconsin;M;Kl;RQ;FBD;3","Wyoming;W;L;T;;3"
+];
+
+/* Extra facts (used from day NEW_FROM on). "Name:codes", by main name.
+   Animals  C meat eater (insects and fish count), V plant eater (fruit,
+            seeds, nectar count; lowercase c/v = eats both), K farm animal,
+            T horns or antlers, L hard shell, X venomous or poisonous,
+            B bigger than a person (adult usually outweighs an adult human),
+            N wild in North America, Z wild in Asia, M wild in South America,
+            O lives in the sea.
+   States   P top 10 by population, U under 2 million people, A top 10 by
+            area, N named after a person, S borders 6+ states, F borders 3
+            or fewer states, B a president was born there, L became a state
+            after 1850. */
+var ANIMAL_EXTRA = [
+"Aardvark:C","Alligator:CBNz","Alpaca:VKM","Anaconda:CbM","Angelfish:cvom","Anglerfish:CO","Ant:cvxNZM","Anteater:CMn",
+"Antelope:VTzn","Arctic fox:CNZ","Arctic hare:VN","Arctic tern:CoNz","Arctic char:CNzo","Armadillo:ClNM","Axolotl:CN",
+"Baboon:cv","Badger:cvNZ","Barracuda:CO","Bat:cvNZM","Bear:cvBNZM","Beaver:VNz","Bee:VXNZM","Beetle:cvNZM",
+"Beluga:CBONz","Bison:VBTN","Blue jay:cvN","Blue whale:CBO","Boa:CMN","Bobcat:CN","Bonobo:vc","Buffalo:VBTkZ",
+"Bumblebee:VXNZm","Butterfly:VNZM","Camel:VBkZ","Canary:V","Capybara:VM","Caracal:CZ","Cardinal:VN","Caribou:VBTNz",
+"Carp:cvZn","Cassowary:V","Cat:C","Catfish:cvNZM","Centipede:CXNZM","Chameleon:Cz","Cheetah:Cz","Chicken:cvK",
+"Chimpanzee:cv","Chinchilla:VM","Chipmunk:vcNz","Cicada:VNZM","Clam:LO","Clownfish:cvO","Cobra:CXZ","Cockatiel:V",
+"Cockatoo:Vz","Cockroach:cvNZM","Cod:CO","Condor:CNM","Cougar:CNM","Cow:VKBt","Coyote:CN","Crab:cLO","Crane:cvNZ",
+"Cricket:vcNZM","Crocodile:CBZNM","Crow:cvNZ","Cuttlefish:COz","Deer:VTNZMb","Dingo:C","Dodo:V","Dog:c","Dolphin:CBO",
+"Donkey:VKb","Dove:VNZM","Dragonfly:CNZM","Duck:cvkNZM","Dugong:VBOz","Eagle:CNZM","Earthworm:vNZM","Echidna:C",
+"Eel:Co","Elephant:VBZ","Elk:VBTNz","Emu:cv","Falcon:CNZM","Ferret:C","Firefly:NZM","Flamingo:cvMz","Flea:",
+"Flounder:CO","Fly:cvNZM","Fox:cNZ","Frog:CNZM","Gazelle:VTZ","Gecko:CZMn","Gerbil:Vz","Gibbon:VZ","Gila monster:CXN",
+"Giraffe:VBt","Goat:VKT","Goldfish:cv","Goose:VkNZ","Gopher:VN","Gorilla:VB","Grasshopper:VNZM","Guinea pig:Vm",
+"Guppy:cvM","Halibut:COb","Hamster:vc","Hare:VNZ","Hawk:CNZM","Hedgehog:Cz","Heron:CNZM","Herring:cO",
+"Hippopotamus:VB","Hornet:CXZn","Horse:VKB","Hummingbird:VNM","Hyena:Cz","Ibex:VTZ","Iguana:VNM","Impala:VT",
+"Jackal:CZ","Jaguar:CNMb","Jellyfish:CXO","Kangaroo:Vb","Kingfisher:CNZM","Kinkajou:VNM","Kiwi:C","Koala:V",
+"Koi:cv","Komodo dragon:CxbZ","Kookaburra:C","Krill:vlO","Ladybug:CNZM","Leech:c","Lemming:VNZ","Lemur:V",
+"Leopard:CZ","Lion:CBz","Lionfish:CXO","Lizard:cNZM","Llama:VKBM","Lobster:CLO","Locust:VZ","Lovebird:V",
+"Lynx:CNZ","Macaw:VMn","Mackerel:CO","Magpie:cvNZ","Mamba:CX","Manatee:VBoNM","Manta ray:cBO","Mandrill:vc",
+"Mantis:CNZM","Meerkat:C","Millipede:VNZM","Mole:CNZ","Mongoose:CZ","Monkey:vcZMn","Moose:VBTNZ","Mosquito:NZM",
+"Moth:VNZM","Mouse:vcNZM","Mule:VKB","Musk ox:VBTN","Narwhal:CBON","Newt:CNZ","Numbat:C","Ocelot:CNM",
+"Octopus:COx","Okapi:VB","Opossum:cvNM","Orangutan:VbZ","Orca:CBO","Ostrich:VB","Otter:CNZM","Owl:CNZM",
+"Ox:VKBT","Oyster:LO","Panda:VBZ","Pangolin:CZ","Parakeet:V","Parrot:VMz","Peacock:cvZ","Pelican:CNZM",
+"Penguin:Com","Pheasant:vcZn","Pig:cvKb","Pigeon:VNZM","Piranha:CM","Platypus:CX","Poison dart frog:CXM",
+"Polar bear:CBNZ","Pony:VK","Porcupine:VNZ","Porpoise:CO","Pufferfish:CXO","Puffin:CoN","Python:CbZ","Quail:VNZ",
+"Quokka:V","Rabbit:VkN","Raccoon:cvN","Rat:cvNZM","Rattlesnake:CXNm","Raven:cvNZ","Red panda:VZ","Reindeer:VBTkNZ",
+"Rhea:vcM","Rhinoceros:VBTZ","Roadrunner:CN","Robin:cN","Rooster:cvK","Salamander:CNZ","Salmon:CNoz","Sardine:cO",
+"Scorpion:CXNZM","Sea lion:CBONm","Sea otter:CON","Sea turtle:cvLOb","Sea urchin:vlxO","Seagull:cvoNZM","Seahorse:CO",
+"Seal:CbON","Serval:C","Shark:CbO","Sheep:VKt","Shrew:CxNZ","Shrimp:cvlO","Skink:c","Skunk:cvNM","Sloth:VMn",
+"Slug:VNZM","Snail:VLNZM","Snake:CxNZM","Snow goose:VN","Snow leopard:CZ","Snowy owl:CNZ","Sparrow:VNZM",
+"Spider:CXNZM","Squid:CO","Squirrel:VNZm","Starfish:CO","Stingray:CXO","Stork:CZ","Swan:VNZ","Swordfish:COb",
+"Tapir:VBMZ","Tarantula:CXNM","Tarsier:CZ","Tasmanian devil:C","Termite:VNZM","Tiger:CBZ","Toad:CxNZM","Tortoise:VL",
+"Toucan:VMn","Trout:CN","Tuna:COb","Turkey:vcKN","Turtle:cvLNZM","Viper:CXZ","Vulture:CNZM","Wallaby:V",
+"Walrus:CBON","Warthog:Vb","Wasp:CXNZM","Weasel:CNZ","Whale:CBO","Whale shark:CBO","Wildebeest:VBT","Wolf:CNZ",
+"Wolverine:CNZ","Wombat:V","Woodpecker:CNZ","Yak:VBTKZ","Yellowjacket:CXN","Zebra:VB"
+];
+var STATE_EXTRA = [
+"Alabama:","Alaska:UAFL","Arizona:AL","Arkansas:SB","California:PAFB","Colorado:ASL","Connecticut:FB","Delaware:UNF",
+"Florida:PF","Georgia:PNB","Hawaii:UFBL","Idaho:uSL","Illinois:PB","Indiana:","Iowa:SB","Kansas:L","Kentucky:SB",
+"Louisiana:NF","Maine:UF","Maryland:N","Massachusetts:B","Michigan:PF","Minnesota:L","Mississippi:","Missouri:SB",
+"Montana:UAL","Nebraska:uSBL","Nevada:AL","New Hampshire:UFB","New Jersey:FB","New Mexico:AL","New York:PNB",
+"North Carolina:PNB","North Dakota:UFL","Ohio:PB","Oklahoma:SL","Oregon:AL","Pennsylvania:PNSB","Rhode Island:UF",
+"South Carolina:NFb","South Dakota:USL","Tennessee:S","Texas:PAB","Utah:sL","Vermont:UFB","Virginia:NB",
+"Washington:NFL","West Virginia:UNL","Wisconsin:","Wyoming:UASL"
+];
+
+var TIERW = [0, 1, 3, 8, 22, 55];
+var IRREG = {mouse:['mice'], goose:['geese'], ox:['oxen'], muskox:['muskoxen'], octopus:['octopi'], hippopotamus:['hippopotami'],
+  wolf:['wolves'], cactus:['cacti'], sheep:['sheep'], deer:['deer'], moose:['moose'], fish:['fish'], snowgoose:['snowgeese']};
+var CROWD_N = 1500;
+
+/* ---------- normalisation & matching (approach from Last Letter) ---------- */
+function keyOf(s) {
+  var t = String(s == null ? '' : s).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  t = t.replace(/&/g, ' and ').replace(/['\u2018\u2019`\u02BC\u02BB]/g, '');
+  t = t.replace(/[^a-z0-9]+/g, ' ').trim();
+  t = t.replace(/^(the|a|an) /, '');
+  t = t.replace(/\bst\b/g, 'saint').replace(/\bmt\b/g, 'mount');
+  return t.replace(/ /g, '');
+}
+function pluralForms(k) {
+  var out = [k + 's', k + 'es'];
+  if (/[^aeiou]y$/.test(k)) out.push(k.slice(0, -1) + 'ies');
+  if (/f$/.test(k)) out.push(k.slice(0, -1) + 'ves');
+  if (/fe$/.test(k)) out.push(k.slice(0, -2) + 'ves');
+  if (IRREG[k]) out = out.concat(IRREG[k]);
+  return out;
+}
+function osa(a, b) {
+  var la = a.length, lb = b.length, i, j;
+  if (Math.abs(la - lb) > 1) return 2;
+  var d = [];
+  for (i = 0; i <= la; i++) d[i] = [i];
+  for (j = 0; j <= lb; j++) d[0][j] = j;
+  for (i = 1; i <= la; i++) {
+    for (j = 1; j <= lb; j++) {
+      var c = a[i - 1] === b[j - 1] ? 0 : 1;
+      var v = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, d[i - 2][j - 2] + 1);
+      d[i][j] = v;
+    }
+  }
+  return d[la][lb];
+}
+/* Exact names and aliases win; plurals next; one typo only on 6+ letter
+   names, and only when it points at exactly one answer. */
+function match(dom, raw) {
+  var k = keyOf(raw);
+  if (!k) return {err: 'empty'};
+  if (dom.keyMap.has(k)) { var i = dom.keyMap.get(k); return {idx: i, how: k === dom.entries[i].key ? 'exact' : 'alias'}; }
+  if (dom.plural.has(k)) { var p = dom.plural.get(k); if (p >= 0) return {idx: p, how: 'plural'}; }
+  if (k.length >= 5) {
+    var hits = new Set();
+    for (var n = 0; n < dom.forms.length; n++) {
+      var f = dom.forms[n][0];
+      if (Math.abs(f.length - k.length) <= 1 && osa(k, f) <= 1) hits.add(dom.forms[n][1]);
+    }
+    if (hits.size === 1) return {idx: hits.values().next().value, how: 'typo'};
+    if (hits.size > 1) return {err: 'ambiguous', options: Array.from(hits)};
+  }
+  return {err: 'unknown'};
+}
+
+/* ---------- domains ---------- */
+function parseEntries(lines) {
+  return lines.map(function (line) {
+    var f = line.split(';'), names = f[0].split('=');
+    return {name: names[0], alts: names.slice(1), f: f, tier: +f[f.length - 1]};
+  });
+}
+function codeVal(str, ch) {
+  if (str.indexOf(ch) >= 0) return 2;
+  if (str.indexOf(ch.toLowerCase()) >= 0) return 1;
+  return 0;
+}
+function buildDomain(def) {
+  var entries = parseEntries(def.data), keyMap = new Map(), clashes = [], extra = {};
+  (def.extra || []).forEach(function (s) { var p = s.split(':'); extra[p[0]] = p[1]; });
+  entries.forEach(function (e, i) {
+    e.x = extra[e.name] || '';
+    if (def.extra && !(e.name in extra)) clashes.push('no extra: ' + e.name);
+    e.key = keyOf(e.name);
+    if (keyMap.has(e.key)) clashes.push(e.name);
+    keyMap.set(e.key, i);
+  });
+  entries.forEach(function (e, i) {
+    e.alts.forEach(function (a) {
+      var ak = keyOf(a);
+      if (!keyMap.has(ak)) keyMap.set(ak, i); else if (keyMap.get(ak) !== i) clashes.push(a);
+    });
+  });
+  var plural = new Map();
+  if (def.plurals) {
+    keyMap.forEach(function (idx, k) {
+      pluralForms(k).forEach(function (f) {
+        if (keyMap.has(f)) return;
+        if (plural.has(f) && plural.get(f) !== idx) plural.set(f, -1); else plural.set(f, idx);
+      });
+    });
+  }
+  var forms = [];
+  keyMap.forEach(function (idx, k) { if (k.length >= 6) forms.push([k, idx]); });
+  var cats = def.cats.map(function (c) {
+    var val = entries.map(function (e) { return c.test(e); });
+    var yes = [];
+    val.forEach(function (v, i) { if (v === 2) yes.push(i); });
+    return {id: c.id, short: c.short, long: c.long, group: c.group || c.id, fam: c.fam || '', w: c.w || 1, w2: c.w2 == null ? (c.w || 1) : c.w2,
+      big: !!c.big, from: c.from || 0, rest: c.rest == null ? 0.15 : c.rest, val: val, yes: yes};
+  });
+  var byId = {};
+  cats.forEach(function (c) { byId[c.id] = c; });
+  return {id: def.id, name: def.name, easyMin: def.easyMin || 10, hardMax: def.hardMax || 0, entries: entries, keyMap: keyMap, plural: plural, forms: forms, cats: cats, byId: byId, clashes: clashes};
+}
+
+/* Name-based tests: the main name counts as yes; an alias (4+ letters) as ok. */
+function nameTest(fn) {
+  return function (e) {
+    if (fn(e.name)) return 2;
+    for (var i = 0; i < e.alts.length; i++) if (keyOf(e.alts[i]).length > 3 && fn(e.alts[i])) return 1;
+    return 0;
+  };
+}
+function startsWith(L) { return nameTest(function (n) { return keyOf(n).charAt(0) === L.toLowerCase(); }); }
+function letterCats(letters, kind) {
+  return letters.map(function (L) {
+    return {id: 'L' + L, short: 'Starts with ' + L, long: 'The ' + kind + '\u2019s name begins with the letter ' + L + '.', group: 'letter', w: 0.35, test: startsWith(L)};
+  });
+}
+
+var COUNTRY_CATS = [
+  {id: 'cF', short: 'Africa', long: 'A country in Africa.', group: 'cont', w: 1.4, test: function (e) { return codeVal(e.f[1], 'F'); }},
+  {id: 'cA', short: 'Asia', long: 'A country in Asia (Turkey and Kazakhstan count; Russia is accepted).', group: 'cont', w: 1.4, test: function (e) { return codeVal(e.f[1], 'A'); }},
+  {id: 'cE', short: 'Europe', long: 'A country in Europe (Russia and Cyprus count; Turkey and the Caucasus are accepted).', group: 'cont', w: 1.4, test: function (e) { return codeVal(e.f[1], 'E'); }},
+  {id: 'cN', short: 'North America', long: 'North America, including Central America and the Caribbean.', group: 'cont', w: 1.1, test: function (e) { return codeVal(e.f[1], 'N'); }},
+  {id: 'cS', short: 'South America', long: 'A country in South America.', group: 'cont', w: 0.8, test: function (e) { return codeVal(e.f[1], 'S'); }},
+  {id: 'cO', short: 'Oceania', long: 'Australia, New Zealand and the Pacific island nations.', group: 'cont', w: 0.7, test: function (e) { return codeVal(e.f[1], 'O'); }},
+  {id: 'fR', short: 'Red on flag', long: 'The national flag has red on it (small details in a coat of arms are accepted but not needed).', group: 'fR', w: 1, test: function (e) { return codeVal(e.f[2], 'R'); }},
+  {id: 'fB', short: 'Blue on flag', long: 'The national flag has blue on it (light blue counts).', group: 'fB', w: 1, test: function (e) { return codeVal(e.f[2], 'B'); }},
+  {id: 'fG', short: 'Green on flag', long: 'The national flag has green on it.', group: 'fG', w: 1, test: function (e) { return codeVal(e.f[2], 'G'); }},
+  {id: 'fS', short: 'Star on flag', long: 'The national flag has at least one star. Suns don\u2019t count.', group: 'fS', w: 1.2, test: function (e) { return codeVal(e.f[2], 'S'); }},
+  {id: 'lE', short: 'English official', long: 'English is an official language (de facto counts, e.g. the UK and USA).', group: 'lE', w: 0.9, test: function (e) { return codeVal(e.f[3], 'E'); }},
+  {id: 'lS', short: 'Spanish official', long: 'Spanish is an official language.', group: 'lS', w: 0.7, test: function (e) { return codeVal(e.f[3], 'S'); }},
+  {id: 'lF', short: 'French official', long: 'French is an official language.', group: 'lF', w: 0.8, test: function (e) { return codeVal(e.f[3], 'F'); }},
+  {id: 'lA', short: 'Arabic official', long: 'Arabic is an official language.', group: 'lA', w: 0.8, test: function (e) { return codeVal(e.f[3], 'A'); }},
+  {id: 'oA', short: 'Atlantic coast', long: 'Has a coastline on the Atlantic Ocean. Mediterranean, Baltic and Black Sea coasts don\u2019t count; Caribbean and North Sea are accepted.', group: 'oA', w: 0.9, test: function (e) { return codeVal(e.f[4], 'A'); }},
+  {id: 'oP', short: 'Pacific coast', long: 'Has a coastline on the Pacific Ocean (seas like the South China Sea are accepted).', group: 'oP', w: 0.9, test: function (e) { return codeVal(e.f[4], 'P'); }},
+  {id: 'oI', short: 'Indian Ocean coast', long: 'Has a coastline on the Indian Ocean, including the Arabian Sea and Bay of Bengal (Red Sea and Persian Gulf are accepted).', group: 'oI', w: 0.8, test: function (e) { return codeVal(e.f[4], 'I'); }},
+  {id: 'mL', short: 'Landlocked', long: 'No coastline on the open sea. The Caspian doesn\u2019t count as a sea.', group: 'geo', w: 1.2, test: function (e) { return codeVal(e.f[5], 'L'); }},
+  {id: 'mI', short: 'Island nation', long: 'The whole country is on islands (sharing an island, like Haiti, is fine).', group: 'geo', w: 1.1, test: function (e) { return codeVal(e.f[5], 'I'); }},
+  {id: 'mM', short: 'Monarchy', long: 'Has a king, queen, emperor, sultan, emir or prince as head of state. Commonwealth realms like Canada count.', group: 'mM', w: 1, test: function (e) { return codeVal(e.f[5], 'M'); }},
+  {id: 'mH', short: '100M+ people', long: 'Population over 100 million.', group: 'pop', w: 0.8, test: function (e) { return codeVal(e.f[5], 'H'); }},
+  {id: 'mT', short: 'Under 1M people', long: 'Population under 1 million.', group: 'pop', w: 0.9, test: function (e) { return codeVal(e.f[5], 'T'); }},
+  {id: 'nA', short: 'Ends in A', long: 'The country\u2019s name ends with the letter A (e.g. Kenya).', group: 'endA', w: 0.8, test: nameTest(function (n) { var k = keyOf(n); return k.charAt(k.length - 1) === 'a'; })},
+  {id: 'nW', short: 'Two+ word name', long: 'The usual English name has two or more words (e.g. Costa Rica). Hyphenated names are accepted.', group: 'words', w: 0.8,
+    test: function (e) { if (/\s/.test(e.name.trim())) return 2; if (/-/.test(e.name)) return 1; for (var i = 0; i < e.alts.length; i++) if (/\s/.test(e.alts[i].trim())) return 1; return 0; }}
+].concat(letterCats(['A', 'B', 'C', 'G', 'M', 'N', 'P', 'S', 'T', 'L', 'I', 'E'], 'country'));
+
+function classTest(c) { return function (e) { return e.f[1] === c ? 2 : 0; }; }
+function legTest(set) {
+  return function (e) {
+    var p = e.f[2].split('/'), best = 0;
+    p.forEach(function (x, i) {
+      if (x === '') return;
+      var n = +x, ok = set(n);
+      if (ok) best = Math.max(best, i === 0 ? 2 : 1);
+    });
+    return best;
+  };
+}
+function traitTest(ch) { return function (e) { return codeVal(e.f[3], ch); }; }
+function xTest(ch) { return function (e) { return codeVal(e.x, ch); }; }
+var ANIMAL_CATS = [
+  {id: 'kM', short: 'Mammal', long: 'A mammal.', group: 'class', w: 1.2, test: classTest('m')},
+  {id: 'kB', short: 'Bird', long: 'A bird.', group: 'class', w: 1.2, test: classTest('b')},
+  {id: 'kR', short: 'Reptile', long: 'A reptile: snakes, lizards, turtles, crocodiles.', group: 'class', w: 0.9, test: classTest('r')},
+  {id: 'kF', short: 'Fish', long: 'A fish (sharks and rays count; whales and shellfish don\u2019t).', group: 'class', w: 1, test: classTest('f')},
+  {id: 'kI', short: 'Insect', long: 'An insect: six legs. Spiders are not insects.', group: 'class', w: 0.9, test: classTest('i')},
+  {id: 'tF', short: 'Can fly', long: 'Can fly under its own power. Chickens and turkeys are accepted.', group: 'tF', w: 1.2, test: traitTest('F')},
+  {id: 'tW', short: 'Lives in water', long: 'Spends most of its life in water. Semi-aquatic animals like otters and frogs are accepted.', group: 'tW', w: 1.2, test: traitTest('W')},
+  {id: 'tP', short: 'Stripes or spots', long: 'Known for stripes or spots (zebra, ladybug).', group: 'tP', w: 1.1, test: traitTest('P')},
+  {id: 'g0', short: 'No legs', long: 'Has no legs: snakes, fish, whales, worms.', group: 'legs', w: 0.9, test: legTest(function (n) { return n === 0; })},
+  {id: 'g2', short: 'Two legs', long: 'Walks on two legs: birds, and kangaroos or apes are accepted.', group: 'legs', w: 0.7, test: legTest(function (n) { return n === 2; })},
+  {id: 'g4', short: 'Four legs', long: 'Has four legs.', group: 'legs', w: 0.9, test: legTest(function (n) { return n === 4; })},
+  {id: 'g6', short: 'Six legs', long: 'Has six legs (insects).', group: 'legs', w: 0.6, test: legTest(function (n) { return n === 6; })},
+  {id: 'g8', short: 'Eight+ legs', long: 'Eight or more legs: spiders, crabs, centipedes. Octopus arms are accepted.', group: 'legs', w: 0.9, test: legTest(function (n) { return n >= 8; })},
+  {id: 'rA', short: 'Found in Africa', long: 'Lives wild in Africa (Madagascar counts). Animals found almost everywhere, like snakes, are accepted.', group: 'rA', w: 1.3, test: traitTest('A')},
+  {id: 'rU', short: 'Found in Australia', long: 'Lives wild in Australia.', group: 'rU', w: 1.1, test: traitTest('U')},
+  {id: 'rR', short: 'Lives in the Arctic', long: 'Lives in the Arctic.', group: 'rR', w: 1, test: traitTest('R')},
+  {id: 'tH', short: 'Common pet', long: 'Commonly kept as a household pet.', group: 'tH', w: 1.1, test: traitTest('H')},
+  {id: 'tN', short: 'Nocturnal', long: 'Mainly active at night.', group: 'tN', w: 1, test: traitTest('N')}
+].concat(letterCats(['B', 'C', 'G', 'M', 'P', 'S', 'T'], 'animal'), [
+  /* Name labels used only by the 4x4 (big: true), which needs more kinds of label than the animal traits give. */
+  {id: 'aW', short: 'Two+ word name', long: 'The usual name has two or more words (e.g. polar bear).', group: 'words', w: 1, big: true,
+    test: function (e) { if (/\s/.test(e.name.trim())) return 2; for (var i = 0; i < e.alts.length; i++) if (/\s/.test(e.alts[i].trim())) return 1; return 0; }},
+  {id: 'aS', short: '4 letters or fewer', long: 'The animal\u2019s name has four letters or fewer (e.g. wolf, owl).', group: 'len', w: 0.45, big: true,
+    test: nameTest(function (n) { return keyOf(n).length <= 4; })},
+  {id: 'aD', short: 'Double letter', long: 'The name has the same letter twice in a row (e.g. giraffe, moose).', group: 'dbl', w: 0.4, big: true,
+    test: nameTest(function (n) { return n.toLowerCase().split(/[^a-z]+/).some(function (w) { return /([a-z])\1/.test(w); }); })},
+  {id: 'aL', short: '8+ letters', long: 'The animal\u2019s name has eight or more letters (e.g. elephant). Spaces don\u2019t count.', group: 'len', w: 0.6, big: true,
+    test: nameTest(function (n) { return keyOf(n).length >= 8; })},
+  {id: 'aE', short: 'Ends in E', long: 'The animal\u2019s name ends with the letter E (e.g. giraffe).', group: 'endE', w: 0.7, big: true,
+    test: nameTest(function (n) { var k = keyOf(n); return k.charAt(k.length - 1) === 'e'; })}
+], letterCats(['D', 'F', 'H', 'L', 'R', 'W'], 'animal').map(function (c) { c.big = true; return c; }), [
+  /* Subject labels from ANIMAL_EXTRA, from day NEW_FROM on (both board sizes). */
+  {id: 'dC', short: 'Meat eater', long: 'Eats mostly other animals (insects and fish count). Animals that eat both meat and plants are accepted.', group: 'diet', w: 1.1, from: 1, test: xTest('C')},
+  {id: 'dV', short: 'Plant eater', long: 'Eats mostly plants, fruit, seeds or nectar. Animals that eat both meat and plants are accepted.', group: 'diet', w: 1.1, from: 1, test: xTest('V')},
+  {id: 'xK', short: 'Farm animal', long: 'Commonly raised on farms.', group: 'xK', w: 0.8, from: 1, test: xTest('K')},
+  {id: 'xT', short: 'Horns or antlers', long: 'Has horns or antlers (a rhino\u2019s horn counts; tusks don\u2019t).', group: 'xT', w: 0.9, from: 1, test: xTest('T')},
+  {id: 'xL', short: 'Has a shell', long: 'Has a hard shell: turtles, snails, crabs, clams. Armadillos and shrimp are accepted.', group: 'xL', w: 0.7, from: 1, test: xTest('L')},
+  {id: 'xX', short: 'Venom or poison', long: 'Can hurt you with venom (a bite or sting) or is poisonous to touch or eat.', group: 'xX', w: 1, from: 1, test: xTest('X')},
+  {id: 'xB', short: 'Bigger than you', long: 'A grown one usually weighs more than an adult person.', group: 'xB', w: 1, from: 1, test: xTest('B')},
+  {id: 'rN', short: 'Found in N. America', long: 'Lives wild in North America (Central America and the Caribbean count).', group: 'rN', fam: 'where', w: 1.1, from: 1, test: xTest('N')},
+  {id: 'rZ', short: 'Found in Asia', long: 'Lives wild in Asia.', group: 'rZ', fam: 'where', w: 0.7, from: 1, test: xTest('Z')},
+  {id: 'rM', short: 'Found in S. America', long: 'Lives wild in South America.', group: 'rM', fam: 'where', w: 1, from: 1, test: xTest('M')},
+  {id: 'xO', short: 'Lives in the sea', long: 'Lives in salt water. Seabirds and fish that swim up rivers are accepted.', group: 'tW', w: 0.9, from: 1, test: xTest('O')}
+]);
+
+function fieldTest(n, ch) { return function (e) { return codeVal(e.f[n], ch); }; }
+var STATE_CATS = [
+  {id: 'sN', short: 'Northeast', long: 'In the Northeast (US Census region): New England plus New York, New Jersey and Pennsylvania.', group: 'region', w: 1.1, test: fieldTest(1, 'N')},
+  {id: 'sM', short: 'Midwest', long: 'In the Midwest (US Census region): Ohio west to the Dakotas, Nebraska and Kansas.', group: 'region', w: 1.3, test: fieldTest(1, 'M')},
+  {id: 'sS', short: 'South', long: 'In the South (US Census region): Delaware and Maryland down to Florida, west to Texas and Oklahoma.', group: 'region', w: 1.3, test: fieldTest(1, 'S')},
+  {id: 'sW', short: 'West', long: 'In the West (US Census region): the Rockies to the Pacific, plus Alaska and Hawaii.', group: 'region', w: 1.3, test: fieldTest(1, 'W')},
+  {id: 'wA', short: 'Atlantic coast', long: 'Has a coastline on the Atlantic Ocean. A Gulf-only coast doesn\u2019t count.', group: 'wA', w: 1.1, test: fieldTest(2, 'A')},
+  {id: 'wP', short: 'Pacific coast', long: 'Has a coastline on the Pacific Ocean.', group: 'wP', w: 0.7, test: fieldTest(2, 'P')},
+  {id: 'wG', short: 'Gulf coast', long: 'Has a coastline on the Gulf of Mexico.', group: 'wG', w: 0.7, test: fieldTest(2, 'G')},
+  {id: 'wK', short: 'Great Lakes shore', long: 'Has a shoreline on one of the five Great Lakes.', group: 'wK', w: 1, test: fieldTest(2, 'K')},
+  {id: 'wL', short: 'Landlocked', long: 'No ocean or Gulf coastline. States whose only shore is on a Great Lake are accepted.', group: 'wL', w: 1.2, test: fieldTest(2, 'L')},
+  {id: 'bC', short: 'Borders Canada', long: 'Shares a border with Canada, by land or across a river or lake (Alaska and Michigan count).', group: 'border', w: 1.1, test: fieldTest(3, 'C')},
+  {id: 'bX', short: 'Borders Mexico', long: 'Shares a border with Mexico.', group: 'border', w: 0.5, test: fieldTest(3, 'X')},
+  {id: 'hO', short: 'Original 13 colonies', long: 'One of the thirteen colonies that became the first states.', group: 'hO', w: 1.1, test: fieldTest(3, 'O')},
+  {id: 'rM', short: 'On the Mississippi', long: 'The Mississippi River runs through it or along its border.', group: 'rM', w: 1, test: fieldTest(3, 'R')},
+  {id: 'zT', short: 'Mountain or Pacific time', long: 'Most of the state is on Mountain or Pacific time. States with only a corner on Mountain time are accepted.', group: 'zT', w: 1, test: fieldTest(3, 'T')},
+  {id: 'kQ', short: 'Capital isn\u2019t biggest city', long: 'The state capital is not the state\u2019s largest city (e.g. California: Sacramento, not Los Angeles).', group: 'kQ', w: 0.6, test: fieldTest(3, 'Q')},
+  {id: 'tF', short: 'Has an NFL team', long: 'An NFL team plays its home games in the state (the stadium counts, not the team name).', group: 'tF', fam: 'sport', w: 1.1, test: fieldTest(4, 'F')},
+  {id: 'tB', short: 'Has an NBA team', long: 'An NBA team plays its home games in the state.', group: 'tB', fam: 'sport', w: 1.1, test: fieldTest(4, 'B')},
+  {id: 'tD', short: 'Has an MLB team', long: 'A Major League Baseball team plays its home games in the state.', group: 'tD', fam: 'sport', w: 1.1, test: fieldTest(4, 'D')},
+  {id: 'nA', short: 'Ends in A', long: 'The state\u2019s name ends with the letter A (e.g. Florida).', group: 'endA', w: 0.5, rest: 0.6, test: nameTest(function (n) { var k = keyOf(n); return k.charAt(k.length - 1) === 'a'; })},
+  {id: 'nW', short: 'Two-word name', long: 'The state\u2019s name is two words (e.g. New York).', group: 'words', w: 0.8, test: function (e) { return /\s/.test(e.name.trim()) ? 2 : 0; }}
+].concat(letterCats(['M', 'N', 'A', 'I', 'W', 'C', 'O'], 'state'), [
+  /* Subject labels from STATE_EXTRA, from day NEW_FROM on. */
+  {id: 'pP', short: 'Top 10 population', long: 'One of the ten most populous states: CA, TX, FL, NY, PA, IL, OH, GA, NC, MI.', group: 'pop', w: 1, from: 1, test: xTest('P')},
+  {id: 'pU', short: 'Under 2M people', long: 'Fewer than 2 million people (Idaho and Nebraska, right at 2 million, are accepted).', group: 'pop', w: 1, from: 1, test: xTest('U')},
+  {id: 'aA', short: 'Top 10 by area', long: 'One of the ten largest states by area: AK, TX, CA, MT, NM, AZ, NV, CO, OR, WY.', group: 'aA', w: 0.9, from: 1, test: xTest('A')},
+  {id: 'hN', short: 'Named after a person', long: 'Named after a real person, e.g. Washington, Virginia (Elizabeth I), Georgia (George II), Pennsylvania (William Penn).', group: 'hN', w: 0.9, from: 1, test: xTest('N')},
+  {id: 'bS', short: 'Borders 6+ states', long: 'Shares a land border with six or more other states (Utah, counting Four Corners, is accepted).', group: 'nbr', w: 1, from: 1, test: xTest('S')},
+  {id: 'bF', short: 'Borders 3 or fewer', long: 'Shares a land border with three or fewer other states (Alaska and Hawaii count, with none).', group: 'nbr', w: 1, from: 1, test: xTest('F')},
+  {id: 'hB', short: 'A president\u2019s birthplace', long: 'At least one US president was born there (South Carolina, which claims Andrew Jackson, is accepted).', group: 'hB', w: 0.7, rest: 0.55, from: 1, test: xTest('B')},
+  {id: 'hL', short: 'Statehood after 1850', long: 'Became a state after 1850 (California, admitted in 1850, does not count).', group: 'hL', w: 0.9, from: 1, test: xTest('L')}
+]);
+
+/* Day 1 is 2026-11-22. Three-day rotation: Countries, Animals, States. */
+var DOMAINS = [
+  buildDomain({id: 'countries', name: 'Countries', data: COUNTRY_DATA, cats: COUNTRY_CATS, plurals: false}),
+  buildDomain({id: 'animals', name: 'Animals', data: ANIMAL_DATA, extra: ANIMAL_EXTRA, cats: ANIMAL_CATS, plurals: true}),
+  buildDomain({id: 'states', name: 'States', data: STATE_DATA, extra: STATE_EXTRA, cats: STATE_CATS, plurals: false, easyMin: 5, hardMax: 4})
+];
+/* From this day on: the subject labels above (from: 1), weights w2, and the
+   4x4's tighter cap on name labels (names2). Earlier days keep the exact
+   boards they were played with. */
+var NEW_FROM = 3;
+
+/* ---------- seeded randomness ---------- */
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function gauss(r) { var u = 0; while (u === 0) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); }
+function todayNum() {
+  var d = new Date();
+  var t = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  return Math.max(1, Math.floor((t - Date.UTC(2026, 10, 22)) / 864e5) + 1);
+}
+
+/* ---------- grid generation ---------- */
+/* Two boards a day. A 4x4 that cannot be built under any rule level falls
+   back to 4 columns x 3 rows (FALLBACK_SECS on the clock). */
+var SIZES = {
+  '3': {id: '3', name: 'Classic', nr: 3, nc: 3, secs: 150},
+  '4': {id: '4', name: 'Big', nr: 4, nc: 4, secs: 300}
+};
+var FALLBACK_SECS = 225;
+/* Rule levels, tried in order (until = attempt number where the level ends).
+   cap: most answers a square may have. known: well-known answers needed.
+   hard/easy: at least this many squares with <= hardMax / >= 10 answers
+   (States has only 50 answers, so there it is <= 4 / >= 5).
+   kinds: most labels of one kind. share: most labels the 4x4 may share with
+   the same day's 3x3. relaxed/fb mark levels that bend the rules (the node
+   tests report how many days need them). twins: reject two near-identical
+   labels on one axis. names: most labels that are about the name itself
+   (letters, length, word count). */
+var LEVELS = {
+  '3': [
+    {until: 800, cap: 40, known: 2, hardMax: 6, hard: 1, easy: 3, kinds: 2},
+    {until: 1200, cap: 70, known: 2, hardMax: 8, hard: 1, easy: 3, kinds: 2},
+    {until: 1500, cap: 70, known: 0, hardMax: 8, hard: 1, easy: 3, kinds: 2},
+    {until: 1600, cap: 70, known: 0, hardMax: 8, hard: 0, easy: 0, kinds: 2}
+  ],
+  '4': [
+    {until: 400, cap: 40, known: 2, hardMax: 6, hard: 2, easy: 5, kinds: 2, share: 0, twins: true, names: 3, names2: 1},
+    {until: 800, cap: 40, known: 2, hardMax: 6, hard: 2, easy: 5, kinds: 2, share: 2, twins: true, names: 3, names2: 1},
+    {until: 1100, cap: 40, known: 2, hardMax: 6, hard: 2, easy: 5, kinds: 2, share: 8, twins: true, names: 3, names2: 1},
+    {until: 1400, cap: 70, known: 2, hardMax: 8, hard: 2, easy: 5, kinds: 2, share: 8, relaxed: 1, names2: 1, twins2: true},
+    {until: 1700, cap: 100, known: 2, hardMax: 8, hard: 1, easy: 4, kinds: 3, share: 8, relaxed: 2, names2: 2, twins2: true},
+    {until: 2000, cap: 70, known: 2, hardMax: 8, hard: 1, easy: 4, kinds: 2, share: 8, fb: true, names2: 2}
+  ]
+};
+var NAME_KINDS = {letter: 1, endA: 1, endE: 1, words: 1, len: 1, dbl: 1};
+function intersect(a, b) {
+  var s = new Set(b), out = [];
+  for (var i = 0; i < a.length; i++) if (s.has(a[i])) out.push(a[i]);
+  return out;
+}
+/* Can each square get its own answer? Bipartite matching (Kuhn). */
+function maxMatching(lists) {
+  var owner = new Map(), size = 0;
+  function tryCell(c, seen) {
+    for (var i = 0; i < lists[c].length; i++) {
+      var x = lists[c][i];
+      if (seen.has(x)) continue;
+      seen.add(x);
+      if (!owner.has(x) || tryCell(owner.get(x), seen)) { owner.set(x, c); return true; }
+    }
+    return false;
+  }
+  for (var c = 0; c < lists.length; c++) if (tryCell(c, new Set())) size++;
+  return size;
+}
+function pickWeighted(cats, n, r, w2) {
+  return cats.map(function (c) { return {c: c, k: Math.pow(r(), 1 / (w2 ? c.w2 : c.w))}; })
+    .sort(function (a, b) { return b.k - a.k; }).slice(0, n).map(function (x) { return x.c; });
+}
+/* The answers that fit one row and one column, or null if that crossing is
+   unusable: too few answers, one label nearly implying the other, too easy,
+   or fewer well-known answers than the level asks for. */
+function crossing(dom, R, C, lv) {
+  if (R === C || R.group === C.group) return null;
+  var key = R.id + '|' + C.id + '|' + lv.cap + '|' + lv.known, memo = dom.xmemo || (dom.xmemo = {});
+  if (key in memo) return memo[key];
+  var both = intersect(R.yes, C.yes), out = both;
+  if (both.length < 3) out = null;
+  else if (both.length / Math.min(R.yes.length, C.yes.length) > 0.8) out = null;
+  else if (both.length > lv.cap) out = null;
+  else if (lv.known) {
+    var known = 0;
+    for (var i = 0; i < both.length; i++) if (dom.entries[both[i]].tier >= 3) known++;
+    if (known < lv.known) out = null;
+  }
+  return (memo[key] = out);
+}
+/* Two labels on one axis that are nearly the same list (Bird / Two legs). */
+function twins(list) {
+  for (var a = 0; a < list.length; a++) for (var b = a + 1; b < list.length; b++) {
+    if (intersect(list[a].yes, list[b].yes).length > 0.8 * Math.min(list[a].yes.length, list[b].yes.length)) return true;
+  }
+  return false;
+}
+function evalGrid(dom, rows, cols, lv) {
+  var cells = [], counts = [], groups = {};
+  var all = rows.concat(cols), axis = Math.max(rows.length, cols.length), names = 0, fams = {};
+  for (var g = 0; g < all.length; g++) {   // variety: few labels of a kind (continents, classes and regions may fill an axis)
+    var gr = all[g].group, fam = all[g].fam;
+    if (NAME_KINDS[gr] && lv.names && ++names > lv.names) return null;   // and not too many labels about the name itself
+    groups[gr] = (groups[gr] || 0) + 1;
+    if (groups[gr] > (gr === 'cont' || gr === 'class' || gr === 'region' ? axis : lv.kinds)) return null;
+    if (fam) { fams[fam] = (fams[fam] || 0) + 1; if (fams[fam] > 2) return null; }   // e.g. at most two team-sport labels
+  }
+  if (lv.twins && (twins(rows) || twins(cols))) return null;
+  for (var i = 0; i < rows.length; i++) for (var j = 0; j < cols.length; j++) {
+    var both = crossing(dom, rows[i], cols[j], lv);
+    if (!both) return null;
+    cells.push(both); counts.push(both.length);
+  }
+  if (lv.hard || lv.easy) {
+    var hard = counts.filter(function (n) { return n <= (dom.hardMax || lv.hardMax); }).length;
+    var easy = counts.filter(function (n) { return n >= dom.easyMin; }).length;
+    if (hard < lv.hard || easy < lv.easy) return null;
+  }
+  if (maxMatching(cells) < cells.length) return null;
+  return cells;
+}
+/* First k-subset of list (in list order) that fn accepts. */
+function firstCombo(list, k, fn) {
+  var idx = [], out = null;
+  (function rec(start) {
+    if (idx.length === k) {
+      var cols = idx.map(function (i) { return list[i]; }), cells = fn(cols);
+      if (cells) out = {cols: cols, cells: cells};
+      return;
+    }
+    for (var i = start; i < list.length && !out; i++) { idx.push(i); rec(i + 1); idx.pop(); }
+  })(0);
+  return out;
+}
+function domainForDay(day) { return DOMAINS[(day + 2) % 3]; }
+function genGrid(day, size) {
+  size = size === '4' ? '4' : '3';
+  var dom = domainForDay(day), big = size === '4', levels = LEVELS[size], li = 0, avoid = {}, isNew = day >= NEW_FROM;
+  var base = dom.cats.filter(function (c) { return (big || !c.big) && (isNew || !c.from); });
+  function shared(list) { var n = 0; list.forEach(function (c) { if (avoid[c.id]) n++; }); return n; }
+  var seed = (Math.imul(day, 2654435761) ^ 0x5bd1e995) >>> 0;
+  if (big) {
+    seed = (seed ^ 0x9e3779b9) >>> 0;
+    var g3 = gridFor(day, '3');
+    g3.rows.concat(g3.cols).forEach(function (c) { avoid[c.id] = 1; });
+  }
+  var r = mulberry32(seed), last = levels[levels.length - 1].until;
+  /* Variety for the 4x4 (new days): about a third of the labels sit the day
+     out (more for a few labels that fit with everything), so no label is on
+     every board. All but the last two levels honour it. */
+  var rest = {};
+  if (big && isNew) {
+    var rr = mulberry32((seed ^ 0x2545f491) >>> 0);
+    base.forEach(function (c) { if (rr() < c.rest) rest[c.id] = 1; });
+  }
+  /* Draw the rows, keep only the columns that work with all of them, then
+     try column sets from those (in a seeded, weighted order). */
+  for (var att = 0; att < last; att++) {
+    while (att >= levels[li].until) li++;
+    var lv = levels[li], nr = lv.fb ? 3 : SIZES[size].nr, nc = SIZES[size].nc;
+    if (isNew) lv = Object.assign({}, lv, {names: lv.names2 != null ? lv.names2 : lv.names, twins: lv.twins || !!lv.twins2});
+    var pool = big && lv.share === 0 ? base.filter(function (c) { return !avoid[c.id]; }) : base;
+    if (big && isNew && (lv.relaxed || 0) < 2 && !lv.fb) pool = pool.filter(function (c) { return !rest[c.id]; });
+    var rows = pickWeighted(pool, nr, r, isNew);
+    if (big && shared(rows) > lv.share) continue;
+    var cand = pool.filter(function (c) {
+      return rows.every(function (R) { return crossing(dom, R, c, lv); });
+    });
+    if (cand.length < nc) continue;
+    cand = pickWeighted(cand, Math.min(cand.length, big ? 10 : 9), r, isNew);
+    var hit = firstCombo(cand, nc, function (cols) {
+      if (big && shared(rows) + shared(cols) > lv.share) return null;
+      return evalGrid(dom, rows, cols, lv);
+    });
+    if (!hit) continue;
+    var info = {size: size, attempts: att, level: li, relaxed: lv.relaxed || 0, fallback: !!lv.fb};
+    if (nr === nc && r() < 0.5) {   // transpose half the time so neither axis owns a kind of label
+      var t = [];
+      for (var k = 0; k < nr * nc; k++) t.push(hit.cells[(k % nc) * nc + Math.floor(k / nc)]);
+      return finishGrid(day, dom, hit.cols, rows, t, info);
+    }
+    return finishGrid(day, dom, rows, hit.cols, hit.cells, info);
+  }
+  throw new Error('No grid for day ' + day);
+}
+/* Simulated crowd picks: famous answers get picked far more often, with a
+   little day-seeded noise. Contested answers get a small share. */
+function finishGrid(day, dom, rows, cols, cellsYes, info) {
+  var cells = [], nr = rows.length, nc = cols.length, salt = info.size === '4' ? 104729 : 0;
+  for (var c = 0; c < nr * nc; c++) {
+    var R = rows[Math.floor(c / nc)], C = cols[c % nc], acc = [], w = [], tot = 0;
+    var r = mulberry32((Math.imul(day, 40503) + c * 7919 + 17 + salt) >>> 0);
+    dom.entries.forEach(function (e, i) {
+      var v = Math.min(R.val[i], C.val[i]);
+      if (!v) return;
+      var x = TIERW[e.tier] * (v === 2 ? 1 : 0.2) * Math.exp(0.35 * gauss(r));
+      acc.push(i); w.push(x); tot += x;
+    });
+    var share = new Map();
+    acc.forEach(function (i, k) { share.set(i, w[k] / tot); });
+    var yes = cellsYes[c].slice().sort(function (a, b) { return share.get(b) - share.get(a); });
+    cells.push({row: R, col: C, yes: yes, acc: acc, share: share, top: yes[0]});
+  }
+  return {day: day, dom: dom, rows: rows, cols: cols, cells: cells, nr: nr, nc: nc, n: nr * nc, size: info.size,
+    secs: info.fallback ? FALLBACK_SECS : SIZES[info.size].secs, attempts: info.attempts, level: info.level, relaxed: info.relaxed, fallback: info.fallback};
+}
+var GRID_CACHE = {};
+function gridFor(day, size) {
+  var k = day + (size === '4' ? 'b' : '');
+  return GRID_CACHE[k] || (GRID_CACHE[k] = genGrid(day, size));
+}
+
+function pctOf(share) { var p = share * 100; return p < 0.5 ? '<1%' : Math.round(p) + '%'; }
+function rarityOf(share) { return Math.max(1, Math.min(100, Math.round(100 - share * 100))); }
+/* An unusual answer you could have used: a reasonably known one that few picked. */
+function unusualFor(cell, avoid) {
+  var list = cell.yes.filter(function (i) { return !avoid.has(i); });
+  if (!list.length) return null;
+  var pool = list.filter(function (i) { return i !== cell.top; });
+  if (!pool.length) return null;
+  pool.sort(function (a, b) { return cell.share.get(a) - cell.share.get(b); });
+  var lim = Math.max(1, Math.ceil(pool.length / 3));
+  return pool.slice(0, lim).sort(function (a, b) { return cell.share.get(b) - cell.share.get(a); })[0];
+}
+
+/* ---------- clock & score (pure: shared by the game and the node tests) ---------- */
+function fmtClock(s) {
+  s = Math.max(0, Math.round(s));
+  var sec = s % 60;
+  return Math.floor(s / 60) + ':' + (sec < 10 ? '0' : '') + sec;
+}
+function fmtNum(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+/* Whole seconds left on a wall-clock countdown that began at start (ms).
+   start = 0 means the clock has not started. Never more than the limit. */
+function secsLeft(start, limit, now) {
+  if (!start) return limit;
+  var ms = limit * 1000 - (now - start);
+  if (ms <= 0) return 0;
+  return Math.min(limit, Math.ceil(ms / 1000));
+}
+/* The one number: 100 per filled square + each square's rarity + 2 per
+   second left, the last only when every square is filled. */
+function scoreOf(filled, rarity, total, secs) {
+  var time = filled >= total ? 2 * Math.max(0, secs) : 0;
+  return {squares: 100 * filled, rarity: rarity, time: time, total: 100 * filled + rarity + time};
+}
+function tally(grid, cells) {
+  var filled = 0, rar = 0;
+  cells.forEach(function (x, c) { if (x) { filled++; rar += rarityOf(grid.cells[c].share.get(x.idx)); } });
+  return {filled: filled, rarity: rar};
+}
+/* Rebuild a game from what was saved, as of now. A clock that ran out while
+   the page was closed ends the game with whatever was filled. */
+function resumeState(saved, grid, now) {
+  var n = grid.n, st = {cells: [], left: n, start: 0, over: false, why: '', endLeft: 0};
+  for (var i = 0; i < n; i++) st.cells.push(null);
+  if (!saved || !saved.cells || saved.cells.length !== n) return st;
+  st.cells = saved.cells.map(function (x, c) {
+    return x && typeof x.idx === 'number' && grid.cells[c].share.has(x.idx) ? {idx: x.idx, how: x.how} : null;
+  });
+  st.left = typeof saved.left === 'number' ? Math.max(0, Math.min(n, saved.left)) : n;
+  st.start = typeof saved.start === 'number' && saved.start > 0 ? saved.start : 0;
+  st.over = !!saved.over;
+  st.why = typeof saved.why === 'string' ? saved.why : '';
+  st.endLeft = typeof saved.endLeft === 'number' ? Math.max(0, Math.min(grid.secs, saved.endLeft)) : 0;
+  if (st.over) return st;
+  if (st.start > now) st.start = now;                      // device clock moved back: never more than the full time
+  if (st.start && secsLeft(st.start, grid.secs, now) <= 0) { st.over = true; st.why = 'time'; st.endLeft = 0; }
+  else if (st.left <= 0) { st.over = true; st.why = 'guesses'; st.endLeft = secsLeft(st.start, grid.secs, now); }
+  return st;
+}
+
+/* Crowd scores for the percentile: skill decides how many squares a player
+   fills (harder squares fill less) and how much time a full grid has left;
+   picks follow the crowd shares. Scored exactly like the player. */
+function simCrowd(grid) {
+  var seed = (Math.imul(grid.day, 2246822519) ^ 0x27d4eb2f) >>> 0;
+  if (grid.size === '4') seed = (seed ^ 0x9e3779b9) >>> 0;
+  var r = mulberry32(seed), scores = [], filledSum = 0, scoreSum = 0, n = grid.n;
+  var cdf = grid.cells.map(function (cell) {
+    var acc = 0;
+    return cell.acc.map(function (i) { acc += cell.share.get(i); return [acc, cell.share.get(i)]; });
+  });
+  for (var p = 0; p < CROWD_N; p++) {
+    var s = gauss(r), filled = 0, rar = 0, secs = 0;
+    for (var c = 0; c < n; c++) {
+      var m = grid.cells[c].yes.length;
+      var L = 0.55 + 0.75 * Math.log(m / 6) + 1.25 * s;
+      if (r() < 1 / (1 + Math.exp(-L))) {
+        filled++;
+        var u = r(), list = cdf[c], k = 0;
+        while (k < list.length - 1 && list[k][0] < u) k++;
+        rar += rarityOf(list[k][1]);
+      }
+    }
+    if (filled === n) secs = Math.round(grid.secs * Math.max(0.02, Math.min(0.8, 0.22 + 0.1 * s + 0.12 * gauss(r))));
+    var sc = scoreOf(filled, rar, n, secs).total;
+    filledSum += filled; scoreSum += sc;
+    scores.push(sc);
+  }
+  return {scores: scores, avgFilled: filledSum / CROWD_N, avgScore: scoreSum / CROWD_N};
+}
+function percentile(scores, x) {
+  var below = 0, eq = 0;
+  scores.forEach(function (v) { if (v < x) below++; else if (v === x) eq++; });
+  return Math.max(0, Math.min(99, Math.round(100 * (below + eq / 2) / scores.length)));
+}
+
+/* One guess, checked the same way by the game and the node tests. */
+function judge(grid, c, raw, usedIdx) {
+  var dom = grid.dom, m = match(dom, raw);
+  if (m.err) return m;
+  if (usedIdx.has(m.idx)) return {err: 'repeat', idx: m.idx};
+  var cell = grid.cells[c], rv = cell.row.val[m.idx], cv = cell.col.val[m.idx];
+  return {idx: m.idx, how: m.how, ok: rv > 0 && cv > 0, rowOk: rv > 0, colOk: cv > 0};
+}
+
+/* e.g. "Crossover . Day 4 . 4x4 . 13/16 . 1,842 pts . 0:41 left" + the grid. */
+function shareText(st) {
+  var grid = st.grid, t = tally(grid, st.cells), rows = [];
+  for (var i = 0; i < grid.nr; i++) {
+    var line = '';
+    for (var j = 0; j < grid.nc; j++) line += st.cells[i * grid.nc + j] ? '\u{1F7E9}' : '\u2B1C';
+    rows.push(line);
+  }
+  var left = st.endLeft || 0, sc = scoreOf(t.filled, t.rarity, grid.n, left);
+  var tag = (st.mode === 'free' ? 'Free play \u00B7 ' : '') + 'Day ' + grid.day;
+  var time = st.why === 'time' || left <= 0 ? 'time up' : fmtClock(left) + ' left';
+  return 'Crossover \u00B7 ' + tag + ' \u00B7 ' + grid.nc + 'x' + grid.nr + ' \u00B7 ' + t.filled + '/' + grid.n +
+    ' \u00B7 ' + fmtNum(sc.total) + ' pts \u00B7 ' + time + '\n' + rows.join('\n');
+}
+
+/* The labels of a grid, to tell a save made for a different grid apart. */
+function gridSig(grid) {
+  return grid.dom.id + ':' + grid.rows.map(function (c) { return c.id; }).join(',') + '/' + grid.cols.map(function (c) { return c.id; }).join(',');
+}
+/* What a finished daily board reports to the page that hosts the game. */
+function resultMsg(st) {
+  var grid = st.grid, t = tally(grid, st.cells), left = st.endLeft || 0;
+  return {source: 'night-games', type: 'result', game: 'crossover', board: grid.size === '4' ? '4x4' : '3x3', day: grid.day,
+    score: scoreOf(t.filled, t.rarity, grid.n, left).total,
+    label: t.filled + '/' + grid.n + ' \u00B7 ' + (st.why === 'time' || left <= 0 ? 'time up' : fmtClock(left) + ' left')};
+}
+
+if (typeof document === 'undefined') {
+  if (typeof globalThis !== 'undefined') {
+    globalThis.CX = {domainForDay: domainForDay, resultMsg: resultMsg, gridSig: gridSig, DOMAINS: DOMAINS, SIZES: SIZES, LEVELS: LEVELS, gridFor: gridFor, genGrid: genGrid, match: match, judge: judge, maxMatching: maxMatching,
+      simCrowd: simCrowd, percentile: percentile, rarityOf: rarityOf, unusualFor: unusualFor, shareText: shareText, keyOf: keyOf,
+      fmtClock: fmtClock, fmtNum: fmtNum, secsLeft: secsLeft, scoreOf: scoreOf, tally: tally, resumeState: resumeState};
+  }
+  return;
+}
+
+/* =====================================================================
+   UI
+   ===================================================================== */
+var $ = function (id) { return document.getElementById(id); };
+var reduceMotion = false;
+try { reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+var TODAY = todayNum();
+function dayKey(d, size) { return 'crossover.v2.day.' + d + '.' + size; }
+var mem = {};
+function sget(k) {
+  try { var v = window.localStorage.getItem(k); if (v != null) return JSON.parse(v); } catch (e) {}
+  return mem[k] === undefined ? null : mem[k];
+}
+function sset(k, v) { mem[k] = v; try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); }
+
+var ST = null;        // game on screen
+var freeOff = {'3': 0, '4': 0};
+var activeCell = -1;
+var lastFocus = null;
+var cellEls = [], labEls = [];
+var tickId = 0, warned = false;
+
+function safeGrid(day, size) { try { return gridFor(day, size); } catch (e) { return null; } }
+/* A day's save, unless it was made for a different grid (the label set is
+   stored with it; saves from before that are taken as they are). */
+function loadSave(day, size) {
+  var s = sget(dayKey(day, size)), g = s && s.sig ? safeGrid(day, size) : null;
+  if (s && s.sig && (!g || gridSig(g) !== s.sig)) return null;
+  return s;
+}
+/* Tell the page that hosts the game (if any) about a finished daily board:
+   once per board per page load, never for free play. */
+var reported = {};
+function report(st) {
+  if (!st || st.mode !== 'daily' || !st.over) return;
+  var k = st.grid.day + '.' + st.grid.size;
+  if (reported[k]) return;
+  reported[k] = 1;
+  var msg = resultMsg(st);
+  try { window.parent && window.parent !== window && window.parent.postMessage(msg, "*"); } catch (e) {}
+}
+function newState(mode, day, size) {
+  var grid = gridFor(day, size);
+  var st = resumeState(mode === 'daily' ? loadSave(day, size) : null, grid, Date.now());
+  st.mode = mode; st.day = day; st.size = size; st.grid = grid;
+  return st;
+}
+function save() {
+  if (!ST || ST.mode !== 'daily') return;
+  var t = tally(ST.grid, ST.cells);
+  sset(dayKey(ST.day, ST.size), {cells: ST.cells, left: ST.left, over: ST.over, start: ST.start, why: ST.why, endLeft: ST.endLeft,
+    n: ST.grid.n, secs: ST.grid.secs, sig: gridSig(ST.grid), filled: t.filled, pts: scoreOf(t.filled, t.rarity, ST.grid.n, ST.over ? ST.endLeft : 0).total});
+}
+function usedSet() {
+  var s = new Set();
+  ST.cells.forEach(function (x) { if (x) s.add(x.idx); });
+  return s;
+}
+function filledCount() { return ST.cells.filter(Boolean).length; }
+function raritySum() { return tally(ST.grid, ST.cells).rarity; }
+function sizeClass(name, big) {
+  var longest = name.split(/[\s-]+/).reduce(function (m, w) { return Math.max(m, w.length); }, 0), L = name.length;
+  if (big) return longest <= 6 && L <= 12 ? 's1' : longest <= 9 ? 's2' : 's3';
+  longest = name.split(/\s+/).reduce(function (m, w) { return Math.max(m, w.length); }, 0);
+  if (L <= 7 && longest <= 7) return 's1';
+  if (L <= 13 && longest <= 10) return 's2';
+  if (L <= 22 && longest <= 12) return 's3';
+  return 's4';
+}
+/* One span per word; a hyphen ends a word, so "Guinea-" and "Bissau" can sit
+   on two lines. */
+function wordsHtml(name) {
+  return String(name).split(/\s+/).map(function (w) {
+    return w.replace(/-(?=.)/g, '-\n').split('\n').map(function (p) { return '<span class="w">' + esc(p) + '</span>'; }).join('');
+  }).join(' ');
+}
+/* Make an answer fit its square: step the size down to 11px at the least;
+   a word still too wide is cut by the stylesheet, and a name still too tall
+   is cut here. The full name stays in the title, the caption and the recap. */
+function fitCell(el) {
+  if (!el || !el.querySelector || !el.clientWidth || !window.getComputedStyle) return;
+  var nm = el.querySelector('.nm'), full = el.title;
+  if (!nm || !full) return;
+  nm.style.fontSize = '';
+  nm.innerHTML = wordsHtml(full);
+  var cs = window.getComputedStyle(el), fs = parseFloat(window.getComputedStyle(nm).fontSize);
+  var room = el.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
+  if (!(fs > 0) || !(room > 0)) return;
+  function tall() { return nm.offsetHeight > room + 0.5; }
+  function wide() {
+    for (var i = 0; i < nm.children.length; i++) if (nm.children[i].scrollWidth > nm.children[i].clientWidth + 0.5) return true;
+    return false;
+  }
+  while (fs > 11 && (tall() || wide())) { fs = Math.max(11, fs - 0.5); nm.style.fontSize = fs + 'px'; }
+  var t = full, guard = 0;
+  while (tall() && t.length > 3 && guard++ < 60) {
+    t = t.slice(0, -1).replace(/[\s-]+$/, '');
+    nm.innerHTML = wordsHtml(t + '\u2026');
+  }
+}
+var fitTimer = 0;
+function refitAll() {
+  clearTimeout(fitTimer);
+  fitTimer = setTimeout(function () { cellEls.forEach(fitCell); }, 60);
+}
+function guessWord(n) { return n === 1 ? 'guess' : 'guesses'; }
+
+/* ---------- clock ---------- */
+function nowLeft() { return ST.over ? ST.endLeft : secsLeft(ST.start, ST.grid.secs, Date.now()); }
+function renderClock() {
+  var s = nowLeft(), state, key;
+  if (ST.over) { state = 'done'; key = ST.why === 'time' ? 'Time up' : filledCount() === ST.grid.n ? 'Banked' : 'Left on the clock'; }
+  else if (!ST.start) { state = 'idle'; key = 'Starts on first tap'; }
+  else if (s <= 20) { state = 'low'; key = 'Hurry'; }
+  else { state = 'run'; key = 'Time left'; }
+  $('clock').className = 'clock ' + state;
+  var t = fmtClock(s);
+  if ($('clockT').textContent !== t) $('clockT').textContent = t;
+  if ($('clockK').textContent !== key) $('clockK').textContent = key;
+}
+function stopTicker() { clearInterval(tickId); tickId = 0; }
+function startTicker() {
+  stopTicker();
+  if (ST && ST.start && !ST.over) tickId = setInterval(tick, 250);
+}
+function tick() {
+  if (!ST || ST.over || !ST.start) { stopTicker(); return; }
+  var s = nowLeft();
+  renderClock();
+  if (s <= 0) { timeUp(); return; }
+  if (s <= 20 && !warned) { warned = true; $('live').textContent = s + ' seconds left'; }
+}
+/* The only place a game ends. why: full, guesses, time, quit. */
+function endGame(why) {
+  if (ST.over) return;
+  ST.endLeft = why === 'time' ? 0 : secsLeft(ST.start, ST.grid.secs, Date.now());
+  ST.over = true; ST.why = why;
+  stopTicker();
+  save();
+  report(ST);
+}
+function timeUp() {
+  endGame('time');
+  closeSheet(true);
+  toast('Time\u2019s up', '');
+  finish();
+}
+
+/* ---------- board ---------- */
+function buildBoard() {
+  var g = ST.grid, b = $('board'), html = '';
+  b.className = 'board' + (g.nc > 3 ? ' big' : '');
+  b.style.setProperty('--nc', g.nc);
+  html += '<div class="corner" aria-hidden="true"><span class="cx">\u00D7</span>' + esc(g.dom.name) + '</div>';
+  g.cols.forEach(function (c, j) {
+    html += '<button type="button" class="lab col" data-lab="c' + j + '" aria-label="Column ' + (j + 1) + ': ' + esc(c.short) + '. Show details."><span class="ix">' + 'ABCD'[j] + '</span><span class="ln">' + esc(c.short) + '</span></button>';
+  });
+  for (var i = 0; i < g.nr; i++) {
+    var R = g.rows[i];
+    html += '<button type="button" class="lab row" data-lab="r' + i + '" aria-label="Row ' + (i + 1) + ': ' + esc(R.short) + '. Show details."><span class="ix">' + (i + 1) + '</span><span class="ln">' + esc(R.short) + '</span></button>';
+    for (var j = 0; j < g.nc; j++) html += '<button type="button" class="cell" data-c="' + (i * g.nc + j) + '"></button>';
+  }
+  b.innerHTML = html;
+  cellEls = Array.prototype.slice.call(b.querySelectorAll('.cell'));
+  labEls = Array.prototype.slice.call(b.querySelectorAll('.lab'));
+}
+function renderCell(c, anim) {
+  var el = cellEls[c], x = ST.cells[c], cell = ST.grid.cells[c], dom = ST.grid.dom, big = ST.grid.nc > 3;
+  var desc = 'Row ' + cell.row.short + ', column ' + cell.col.short;
+  el.className = 'cell';
+  el.removeAttribute('title');
+  if (x) {
+    var nm = dom.entries[x.idx].name, sh = cell.share.get(x.idx);
+    el.classList.add('ok', sizeClass(nm, big));
+    el.innerHTML = '<span class="pc">' + pctOf(sh) + '</span><span class="nm">' + wordsHtml(nm) + '</span>';
+    el.setAttribute('aria-label', desc + ': ' + nm + ', picked by ' + pctOf(sh) + ' of the crowd');
+    el.title = nm;
+    el.disabled = ST.over;
+    if (anim && !reduceMotion) { void el.offsetWidth; el.classList.add('pop'); }
+  } else if (ST.over) {
+    var top = cell.top, tn = dom.entries[top].name;
+    el.classList.add('rv', sizeClass(tn, big));
+    el.innerHTML = '<span class="pc">' + pctOf(cell.share.get(top)) + '</span><span class="nm">' + wordsHtml(tn) + '</span><span class="tag">top pick</span>';
+    el.setAttribute('aria-label', desc + ': empty. Most common answer: ' + tn);
+    el.title = tn;
+    el.disabled = true;
+  } else {
+    el.innerHTML = '';
+    el.setAttribute('aria-label', desc + ': empty. Tap to answer.');
+    el.disabled = false;
+  }
+  if (c === activeCell) el.classList.add('act');
+  fitCell(el);
+}
+function renderStatus() {
+  var n = ST.grid.n, pips = '', used = n - ST.left;
+  for (var i = 0; i < n; i++) pips += '<i class="' + (i < used ? 'used' : '') + '"></i>';
+  $('pips').innerHTML = pips;
+  $('leftTxt').innerHTML = '<b>' + ST.left + '</b> ' + guessWord(ST.left) + (n > 9 ? '' : ' left');
+  $('leftTxt').setAttribute('aria-label', ST.left + ' ' + guessWord(ST.left) + ' left');
+  $('filledTxt').textContent = filledCount() + '/' + n;
+  $('rarTxt').textContent = 'Rarity ' + raritySum();
+  $('dayTag').innerHTML = (ST.mode === 'free' ? 'Free \u00B7 ' : '') + '<b>Day ' + ST.day + '</b> \u00B7 ' + ST.grid.nc + '\u00D7' + ST.grid.nr;
+  $('sLeft').textContent = ST.left + ' ' + guessWord(ST.left) + ' left';
+}
+function renderAll() {
+  for (var c = 0; c < ST.grid.n; c++) renderCell(c, false);
+  renderStatus();
+  renderClock();
+  $('playActions').hidden = ST.over;
+  $('todayBtn').hidden = ST.mode !== 'free';
+  if (ST.over) renderResults(); else $('results').hidden = true;
+}
+function loadGame(mode, day, size) {
+  closeSheet(true);
+  stopTicker();
+  ST = newState(mode, day, size);
+  if (mode === 'daily' && (ST.start || ST.over)) save();   // keeps a clock that ran out while away
+  report(ST);
+  warned = false;
+  buildBoard();
+  renderAll();
+  setCaption(null);
+  disarmEnd();
+  startTicker();
+}
+
+/* ---------- labels ---------- */
+var capTimer = 0;
+function setCaption(lab) {
+  labEls.forEach(function (l) { l.classList.toggle('on', l === lab); });
+  if (!lab) {
+    $('caption').innerHTML = ST && ST.over ? 'Striped squares show the crowd\u2019s top pick.' :
+      ST && !ST.start ? 'Tap a square to start the clock. Tap a label to read it in full.' : 'Tap a square to answer. Tap a label to read it in full.';
+    return;
+  }
+  var id = lab.getAttribute('data-lab'), cat = id[0] === 'r' ? ST.grid.rows[+id[1]] : ST.grid.cols[+id[1]];
+  $('caption').innerHTML = '<b>' + esc(cat.short) + '</b> \u2014 ' + esc(cat.long);
+}
+/* A filled square, read in full (small squares may cut a long name short). */
+function showAnswer(c) {
+  var x = ST.cells[c], cell = ST.grid.cells[c];
+  if (!x) return;
+  labEls.forEach(function (l) { l.classList.remove('on'); });
+  $('caption').innerHTML = '<b>' + esc(ST.grid.dom.entries[x.idx].name) + '</b> \u2014 ' + esc(cell.row.short) + ' \u00D7 ' + esc(cell.col.short) +
+    ' \u00B7 ' + pctOf(cell.share.get(x.idx)) + ' picked it';
+  clearTimeout(capTimer);
+  capTimer = setTimeout(function () { setCaption(null); }, 9000);
+}
+
+/* ---------- sheet ---------- */
+function openSheet(c) {
+  if (ST.over) return;
+  if (ST.cells[c]) { showAnswer(c); return; }
+  if (!ST.start) {                 // the race starts on the first square tap
+    ST.start = Date.now();
+    save();
+    startTicker();
+    renderClock();
+    setCaption(null);
+  } else if (nowLeft() <= 0) { timeUp(); return; }
+  lastFocus = cellEls[c];
+  if (activeCell >= 0 && cellEls[activeCell]) cellEls[activeCell].classList.remove('act');
+  activeCell = c;
+  cellEls[c].classList.add('act');
+  var cell = ST.grid.cells[c];
+  $('sRowV').textContent = cell.row.short; $('sRowD').textContent = cell.row.long;
+  $('sColV').textContent = cell.col.short; $('sColD').textContent = cell.col.long;
+  smsg('', '');
+  var inp = $('inp');
+  inp.value = ''; inp.classList.remove('err');
+  $('scrim').hidden = false; $('sheet').hidden = false;
+  inp.focus();
+  fitKeyboard();
+}
+function closeSheet(silent) {
+  if ($('sheet').hidden) { activeCell = -1; return; }
+  $('sheet').hidden = true; $('scrim').hidden = true;
+  if (activeCell >= 0 && cellEls[activeCell]) cellEls[activeCell].classList.remove('act');
+  activeCell = -1;
+  if (!silent && lastFocus && document.body.contains(lastFocus) && !lastFocus.disabled) { try { lastFocus.focus({preventScroll: true}); } catch (e) {} }
+}
+function smsg(html, kind) { var m = $('sMsg'); m.innerHTML = html; m.className = 'smsg' + (kind ? ' ' + kind : ''); }
+function shakeEl(el) {
+  if (reduceMotion) return;
+  el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+  setTimeout(function () { el.classList.remove('shake'); }, 450);
+}
+function fitKeyboard() {
+  var vv = window.visualViewport, kb = 0;
+  if (vv) kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+  document.documentElement.style.setProperty('--kb', kb + 'px');
+}
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', fitKeyboard);
+  window.visualViewport.addEventListener('scroll', fitKeyboard);
+}
+
+function submit() {
+  if (!ST || ST.over || activeCell < 0) return;
+  if (nowLeft() <= 0) { timeUp(); return; }
+  var st = ST, c = activeCell, inp = $('inp'), raw = inp.value, dom = ST.grid.dom;
+  var r = judge(ST.grid, c, raw, usedSet());
+  if (r.err === 'empty') { smsg('Type an answer first.', ''); inp.focus(); return; }
+  if (r.err === 'unknown') { smsg('Not recognised. No guess used \u2014 try again.', 'no'); shakeEl(inp); inp.select(); return; }
+  if (r.err === 'ambiguous') {
+    smsg('Did you mean ' + r.options.map(function (i) { return '<b>' + esc(dom.entries[i].name) + '</b>'; }).join(' or ') + '? No guess used.', 'no');
+    shakeEl(inp); inp.select(); return;
+  }
+  if (r.err === 'repeat') { smsg('<b>' + esc(dom.entries[r.idx].name) + '</b> is already on your grid. Each answer once \u2014 no guess used.', 'no'); shakeEl(inp); inp.select(); return; }
+  var name = dom.entries[r.idx].name, cell = ST.grid.cells[c];
+  ST.left--;
+  if (r.ok) {
+    ST.cells[c] = {idx: r.idx, how: r.how};
+    if (filledCount() === ST.grid.n) endGame('full'); else if (ST.left <= 0) endGame('guesses'); else save();
+    renderCell(c, true);
+    renderStatus();
+    var sh = cell.share.get(r.idx);
+    toast(name + ' \u00B7 ' + pctOf(sh) + ' picked it' + (r.how === 'typo' ? ' \u00B7 typo fixed' : ''), 'g');
+    if (ST.over) { closeSheet(true); finish(); return; }
+    /* keep the sheet and keyboard up and move straight to the next empty square */
+    var nx = -1;
+    for (var k = 1; k <= ST.grid.n; k++) { var j = (c + k) % ST.grid.n; if (!ST.cells[j]) { nx = j; break; } }
+    if (nx >= 0) openSheet(nx); else closeSheet(true);
+    return;
+  }
+  if (ST.left <= 0) endGame('guesses'); else save();
+  renderStatus();
+  var why = '<b>' + esc(name) + '</b>: ' +
+    '<span class="' + (r.rowOk ? 'y' : 'n') + '">' + (r.rowOk ? '\u2713 ' : '\u2717 ') + esc(cell.row.short) + '</span> \u00B7 ' +
+    '<span class="' + (r.colOk ? 'y' : 'n') + '">' + (r.colOk ? '\u2713 ' : '\u2717 ') + esc(cell.col.short) + '</span>';
+  var el = cellEls[c];
+  el.classList.add('bad'); shakeEl(el);
+  setTimeout(function () { el.classList.remove('bad'); }, 520);
+  if (ST.over) {
+    renderClock();
+    smsg(why + '. Out of guesses.', 'no');
+    setTimeout(function () { if (ST !== st) return; closeSheet(true); finish(); }, reduceMotion ? 300 : 900);
+    return;
+  }
+  smsg(why + '. ' + ST.left + ' ' + guessWord(ST.left) + ' left.', 'no');
+  inp.classList.add('err'); shakeEl(inp); inp.select();
+  setTimeout(function () { inp.classList.remove('err'); }, 700);
+}
+
+var toastTimer = 0;
+function toast(t, kind) {
+  var el = $('toast');
+  el.textContent = t; el.className = 'toast on' + (kind ? ' ' + kind : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.className = 'toast'; }, 1900);
+}
+
+/* ---------- end ---------- */
+function finish() {
+  var st = ST;
+  if (!ST.over) endGame('quit');
+  save();
+  renderAll();
+  setCaption(null);
+  setTimeout(function () {
+    if (ST !== st || !$('intro').hidden) return;
+    var res = $('results');
+    try { res.scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block: 'start'}); } catch (e) { res.scrollIntoView(); }
+    try { $('copyBtn').focus({preventScroll: true}); } catch (e) {}
+  }, reduceMotion ? 50 : 650);
+}
+function verdict(f, n) {
+  if (f >= n) return 'Full grid';
+  if (f === 0) return 'Blank slate';
+  if (f === n - 1) return 'So close';
+  if (f === 1) return 'One on the board';
+  var p = f / n;
+  return p >= 0.75 ? 'Strong' : p >= 0.62 ? 'Solid' : p > 0.5 ? 'Over halfway' : p >= 0.4 ? 'Getting there' : 'A start';
+}
+function renderResults() {
+  var g = ST.grid, dom = g.dom, n = g.n, t = tally(g, ST.cells), f = t.filled, left = ST.endLeft || 0;
+  var sc = scoreOf(f, t.rarity, n, left);
+  var crowd = simCrowd(g), pct = percentile(crowd.scores, sc.total);
+  $('results').hidden = false;
+  $('rBig').innerHTML = f + '<small>/' + n + '</small>';
+  $('rTitle').textContent = verdict(f, n);
+  $('rWhy').textContent = ST.why === 'time' ? 'Time\u2019s up' : ST.why === 'guesses' ? 'Out of guesses' : ST.why === 'full' ? 'Finished with ' + fmtClock(left) + ' to spare' : 'Ended early';
+  $('rScore').innerHTML = fmtNum(sc.total) + ' <small>pts</small>';
+  $('rBrk').innerHTML =
+    '<span><i>' + f + (f === 1 ? ' square' : ' squares') + ' \u00D7 100</i><b>' + fmtNum(sc.squares) + '</b></span>' +
+    '<span><i>Rarity (max ' + (f * 100) + ')</i><b>+' + fmtNum(sc.rarity) + '</b></span>' +
+    '<span><i>' + (f >= n ? left + ' sec left \u00D7 2' : 'Time bonus (full grid only)') + '</i><b>+' + fmtNum(sc.time) + '</b></span>';
+  $('rTime').innerHTML = fmtClock(left) + ' <small>' + (ST.why === 'time' || left <= 0 ? 'time up' : f >= n ? 'banked' : 'left, not banked') + '</small>';
+  $('rPct').innerHTML = 'Top ' + Math.max(1, 100 - pct) + '% <small>crowd avg ' + fmtNum(crowd.avgScore) + '</small>';
+  $('rBar').style.width = pct + '%';
+  $('shareText').textContent = shareText(ST);
+  $('copyMsg').textContent = ''; $('shareFb').hidden = true;
+  var used = usedSet(), html = '';
+  g.cells.forEach(function (cell, c) {
+    var x = ST.cells[c], parts = [];
+    if (x) parts.push('You: <b>' + esc(dom.entries[x.idx].name) + '</b> <span>' + pctOf(cell.share.get(x.idx)) + '</span>');
+    else parts.push('You: <b>\u2014</b>');
+    if (!x || x.idx !== cell.top) parts.push('Most common: <b>' + esc(dom.entries[cell.top].name) + '</b> <span>' + pctOf(cell.share.get(cell.top)) + '</span>');
+    else parts.push('That was the most common pick');
+    var un = unusualFor(cell, used);
+    if (un != null) parts.push('Unusual: <b>' + esc(dom.entries[un].name) + '</b> <span>' + pctOf(cell.share.get(un)) + '</span>');
+    parts.push('<span>' + cell.yes.length + ' answers</span>');
+    html += '<li><i class="sq' + (x ? ' ok' : '') + '" aria-label="' + (x ? 'filled' : 'empty') + '"></i><div class="q">' + esc(cell.row.short) + '<i>\u00D7</i>' + esc(cell.col.short) + '</div><div class="a">' + parts.join(' \u00B7 ') + '</div></li>';
+  });
+  $('recap').innerHTML = html;
+  $('nextBtn').textContent = (ST.mode === 'free' ? 'Next grid' : 'Next grid (free play)') + ' \u00B7 ' + g.nc + '\u00D7' + g.nr;
+}
+function copyShare() {
+  var t = $('shareText').textContent;
+  var done = function () { $('copyMsg').textContent = 'Copied. Paste it anywhere.'; };
+  var fail = function () {
+    var ta = $('shareFb');
+    ta.hidden = false; ta.value = t; ta.focus(); ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    $('copyMsg').textContent = ok ? 'Copied.' : 'Clipboard is blocked here. The text below is selected: copy it by hand.';
+  };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fail);
+    else fail();
+  } catch (e) { fail(); }
+}
+
+/* ---------- end game early (two taps, no confirm()) ---------- */
+var endTimer = 0;
+function disarmEnd() { clearTimeout(endTimer); var b = $('endBtn'); b.classList.remove('armed'); b.textContent = 'End game'; }
+function onEnd() {
+  var b = $('endBtn');
+  if (!b.classList.contains('armed')) {
+    b.classList.add('armed'); b.textContent = 'Tap again to end';
+    endTimer = setTimeout(disarmEnd, 3000);
+    return;
+  }
+  disarmEnd();
+  endGame('quit'); finish();
+}
+
+/* ---------- start screen: today's two boards ---------- */
+var introTimer = 0;
+function dailyStatus(size) {
+  var s = loadSave(TODAY, size);
+  if (!s || (!s.start && !s.over)) return 'Not played yet';
+  if (s.over) return 'Done \u00B7 ' + (s.filled || 0) + '/' + (s.n || SIZES[size].nr * SIZES[size].nc) + ' \u00B7 ' + fmtNum(s.pts || 0) + ' pts';
+  var left = secsLeft(s.start, s.secs || SIZES[size].secs, Date.now());
+  return left > 0 ? 'In progress \u00B7 ' + fmtClock(left) + ' left' : 'Time ran out \u00B7 see your result';
+}
+function renderIntro() {
+  $('introDay').innerHTML = 'Today \u00B7 <b>Day ' + TODAY + '</b> \u00B7 ' + esc(domainForDay(TODAY).name);
+  ['3', '4'].forEach(function (size) {
+    var g = safeGrid(TODAY, size), btn = $('mode' + size);
+    btn.hidden = !g;
+    if (!g) return;
+    var title = SIZES[size].name + ' ' + g.nc + '\u00D7' + g.nr;
+    var detail = g.n + ' squares \u00B7 ' + g.n + ' guesses \u00B7 ' + fmtClock(g.secs) + (g.fallback ? ' \u00B7 3 rows today' : '');
+    var status = dailyStatus(size);
+    if ($('mode' + size + 't').textContent !== title) $('mode' + size + 't').textContent = title;
+    if ($('mode' + size + 'd').textContent !== detail) $('mode' + size + 'd').textContent = detail;
+    if ($('mode' + size + 's').textContent !== status) $('mode' + size + 's').textContent = status;
+  });
+}
+function introButtons() {
+  return [$('mode3'), $('mode4'), $('introBack')].filter(function (b) { return !b.hidden; });
+}
+function showIntro(canBack) {
+  closeSheet(true);
+  renderIntro();
+  $('introBack').hidden = !canBack;
+  $('intro').hidden = false;
+  clearInterval(introTimer);
+  introTimer = setInterval(renderIntro, 1000);
+  try { introButtons()[0].focus(); } catch (e) {}
+}
+function hideIntro() {
+  clearInterval(introTimer);
+  $('intro').hidden = true;
+  var first = cellEls.filter(function (el) { return !el.disabled; })[0];
+  try { (first || $('helpBtn')).focus({preventScroll: true}); } catch (e) {}
+}
+function pickMode(size) {
+  loadGame('daily', TODAY, size);
+  hideIntro();
+  window.scrollTo(0, 0);
+}
+
+/* ---------- wiring ---------- */
+$('board').addEventListener('click', function (ev) {
+  var cell = ev.target.closest('.cell');
+  if (cell) { openSheet(+cell.getAttribute('data-c')); return; }
+  var lab = ev.target.closest('.lab');
+  if (lab) {
+    setCaption(lab.classList.contains('on') ? null : lab);
+    clearTimeout(capTimer);
+    capTimer = setTimeout(function () { setCaption(null); }, 9000);
+  }
+});
+$('board').addEventListener('keydown', function (ev) {
+  var cell = ev.target.closest && ev.target.closest('.cell');
+  if (!cell) return;
+  var c = +cell.getAttribute('data-c'), n = -1, nc = ST.grid.nc, total = ST.grid.n;
+  if (ev.key === 'ArrowRight' && c % nc < nc - 1) n = c + 1;
+  else if (ev.key === 'ArrowLeft' && c % nc > 0) n = c - 1;
+  else if (ev.key === 'ArrowDown' && c + nc < total) n = c + nc;
+  else if (ev.key === 'ArrowUp' && c - nc >= 0) n = c - nc;
+  if (n >= 0) { ev.preventDefault(); cellEls[n].focus(); }
+});
+$('sheet').addEventListener('submit', function (ev) { ev.preventDefault(); submit(); });
+$('sClose').addEventListener('click', function () { closeSheet(false); });
+/* a tap on a square behind the dimmed layer jumps the sheet to that square instead of closing it */
+$('scrim').addEventListener('click', function (ev) {
+  var under = [];
+  try { under = document.elementsFromPoint(ev.clientX, ev.clientY) || []; } catch (e) {}
+  for (var i = 0; i < under.length; i++) {
+    var el = under[i].closest ? under[i].closest('[data-c]') : null;
+    if (el) { var c = +el.getAttribute('data-c'); if (ST && !ST.over && !ST.cells[c]) { openSheet(c); return; } break; }
+  }
+  closeSheet(false);
+});
+document.addEventListener('keydown', function (ev) {
+  if (ev.key === 'Escape') {
+    if (!$('sheet').hidden) { ev.preventDefault(); closeSheet(false); }
+  }
+  if (ev.key === 'Tab' && !$('sheet').hidden) {         // keep focus inside the sheet
+    var f = [$('sClose'), $('inp'), $('goBtn')], i = f.indexOf(document.activeElement);
+    if (ev.shiftKey && i <= 0) { ev.preventDefault(); f[f.length - 1].focus(); }
+    else if (!ev.shiftKey && i === f.length - 1) { ev.preventDefault(); f[0].focus(); }
+  }
+});
+/* Wall clock: catch up at once when the tab comes back. */
+document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
+window.addEventListener('pageshow', function () { tick(); refitAll(); });
+window.addEventListener('resize', refitAll);
+try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(refitAll); } catch (e) {}
+$('inp').addEventListener('input', function () { if ($('sMsg').classList.contains('no')) smsg('', ''); });
+$('endBtn').addEventListener('click', onEnd);
+$('copyBtn').addEventListener('click', copyShare);
+$('nextBtn').addEventListener('click', function () {
+  var size = ST.size, g = null, tries = 0;
+  do { freeOff[size]++; g = safeGrid(TODAY + freeOff[size], size); } while (!g && ++tries < 8);
+  if (!g) return;
+  loadGame('free', TODAY + freeOff[size], size);
+  window.scrollTo(0, 0);
+  try { cellEls[0].focus({preventScroll: true}); } catch (e) {}
+});
+function toBoards() { showIntro(true); }
+$('todayBtn').addEventListener('click', toBoards);
+$('todayBtn2').addEventListener('click', toBoards);
+$('helpBtn').addEventListener('click', toBoards);
+$('mode3').addEventListener('click', function () { pickMode('3'); });
+$('mode4').addEventListener('click', function () { pickMode('4'); });
+$('introBack').addEventListener('click', hideIntro);
+$('intro').addEventListener('keydown', function (ev) {
+  if (ev.key === 'Escape') { ev.preventDefault(); if (!$('introBack').hidden) hideIntro(); return; }
+  if (ev.key !== 'Tab') return;
+  var f = introButtons(), i = f.indexOf(document.activeElement);   // keep focus on the start screen
+  ev.preventDefault();
+  f[(i + (ev.shiftKey ? f.length - 1 : 1)) % f.length].focus();
+});
+
+/* Boot: a daily board whose clock is running (or ran out while away) comes
+   straight back; otherwise the start screen offers today's two boards. */
+(function boot() {
+  var running = null, expired = null, best = 0;
+  ['3', '4'].forEach(function (size) {
+    var s = loadSave(TODAY, size);
+    if (!s || s.over || !s.start) return;
+    if (secsLeft(s.start, s.secs || SIZES[size].secs, Date.now()) <= 0) { expired = expired || size; return; }
+    if (s.start > best) { best = s.start; running = size; }
+  });
+  var pick = running || expired;
+  if (pick && safeGrid(TODAY, pick)) loadGame('daily', TODAY, pick);
+  else { loadGame('daily', TODAY, '3'); showIntro(false); }
+  ['3', '4'].forEach(function (size) {       // daily boards already finished today
+    var g = safeGrid(TODAY, size), s = g && loadSave(TODAY, size);
+    if (!s) return;
+    var st = resumeState(s, g, Date.now());
+    st.mode = 'daily'; st.grid = g;
+    report(st);
+  });
+})();
+})();
+</script>
+</body>
+</html>
