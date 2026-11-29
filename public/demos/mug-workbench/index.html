@@ -254,17 +254,49 @@
     height: clamp(300px, 48vh, 440px);
     background: radial-gradient(120% 95% at 50% 32%, var(--stage-1) 0%, var(--stage-2) 55%, var(--stage-3) 100%);
     touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
     cursor: grab;
   }
   @media (min-width: 760px) { .viewport { height: clamp(380px, 56vh, 620px); } }
   @media (min-width: 1180px) { .viewport { height: clamp(440px, calc(100vh - 210px), 820px); } }
   .viewport:active { cursor: grabbing; }
-  .viewport canvas { display: block; width: 100%; height: 100%; }
+  .viewport canvas { position: relative; z-index: 1; display: block; width: 100%; height: 100%; }
+
+  /* Room view: a real photograph under a transparent canvas, drawn through the photo's camera */
+  .viewport.room { background: #15171a; cursor: ew-resize; overflow: hidden; }
+  .viewport.room.over-mug { cursor: grab; }
+  .viewport.room.dragging { cursor: grabbing; }
+  .room-photo {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 0;
+    max-width: none;
+    transform-origin: 0 0;
+    pointer-events: none;
+    user-select: none;
+  }
+  .hud-scale { display: block; font: 12px/1.3 var(--font-mono); color: var(--hud-ink); margin-top: 4px; }
+  .hud-credit {
+    margin-left: auto;
+    pointer-events: auto;
+    font: 11.5px/1.3 var(--font-body);
+    padding: 4px 8px;
+    color: var(--hud-ink);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .hud-credit:hover { text-decoration: underline; text-underline-offset: 2px; }
+  @media (max-width: 559px) { .hud-credit { font-size: 10.5px; padding: 3px 7px; } }
+  .hud-credit:focus-visible { outline: 2px solid #a9b8ff; outline-offset: 2px; }
+  .viewport .calib { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
   .viewport canvas:focus-visible { outline: 2px solid #a9b8ff; outline-offset: -4px; }
 
   .hud {
     position: absolute;
     inset: 12px;
+    z-index: 2;
     pointer-events: none;
     display: flex;
     flex-direction: column;
@@ -349,6 +381,46 @@
   .tool-sep { width: 1px; align-self: stretch; background: var(--line); margin: 2px 2px; }
   .spacer { flex: 1; }
   .view-hint { margin: 0; padding: 0 14px 10px; }
+
+  /* Studio / In a room switch */
+  .seg { display: inline-flex; }
+  .seg button { border-radius: 0; }
+  .seg button:first-child { border-radius: 6px 0 0 6px; }
+  .seg button:last-child { border-radius: 0 6px 6px 0; margin-left: -1px; }
+  .seg button[aria-pressed="true"] { position: relative; z-index: 1; }
+
+  /* Room picker */
+  .rooms-bar { border-top: 1px solid var(--line); padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 10px; }
+  .rooms-head h2 { font-size: 15px; }
+  .rooms-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
+  .rooms { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 4px; margin: -2px -2px 0; scroll-snap-type: x proximity; }
+  .room-btn {
+    flex: none;
+    width: 124px;
+    padding: 4px 4px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    text-align: left;
+    scroll-snap-align: start;
+  }
+  .room-btn img, .room-btn .ph {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: 4px;
+    background: var(--surface);
+  }
+  .room-btn .ph { display: grid; place-items: center; border: 1px dashed var(--muted); color: var(--muted); }
+  .room-btn .ph svg { width: 22px; height: 22px; }
+  .room-btn .nm { font-size: 12.5px; font-weight: 600; line-height: 1.2; padding-inline: 2px; }
+  .room-btn .ag { font-size: 11.5px; font-weight: 400; color: var(--muted); line-height: 1.25; padding-inline: 2px; }
+  .room-btn[aria-checked="true"] { background: var(--accent-soft); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .custom-cal { display: grid; gap: 10px 28px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .custom-cal .param .cue { grid-column: 1 / -1; }
+  .file-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 
   /* Buttons */
   button, .btn {
@@ -527,7 +599,7 @@
       <p class="eyebrow">BUS 3221 · Class build · Sept 17, 2026</p>
       <h1>Mug Workbench</h1>
     </div>
-    <p class="lede">A ceramic mug generated entirely by code. Move a slider or edit the code and the model rebuilds; export it as an STL for a 3D printer.</p>
+    <p class="lede">A ceramic mug generated entirely by code. Move a slider or edit the code and the model rebuilds, see it at true scale on a real desk or table, and export it as an STL for a 3D printer.</p>
   </header>
 
   <section class="bench" id="bench" aria-label="Workbench">
@@ -540,6 +612,7 @@
               <span class="v" id="hud-cap-v">&ndash;</span>
               <span class="k dims-k">W &times; D &times; H</span>
               <span class="dims" id="hud-dims">&ndash;</span>
+              <span class="hud-scale" id="hud-scale" hidden></span>
             </div>
             <button class="chip hud-err" id="hud-err" type="button" hidden>Code error. The view shows the last model that built. <u>Show the error</u></button>
           </div>
@@ -549,14 +622,20 @@
               <span id="hud-check-text"></span>
             </div>
             <span class="hud-tris" id="hud-tris"></span>
+            <a class="chip hud-credit" id="hud-credit" target="_blank" rel="noopener" hidden></a>
           </div>
         </div>
       </div>
       <div class="view-tools">
+        <div class="tool-group seg" role="group" aria-label="Scene">
+          <button id="btn-mode-studio" type="button" aria-pressed="true">Studio</button>
+          <button id="btn-mode-room" type="button" aria-pressed="false" aria-controls="rooms-bar">In a room</button>
+        </div>
+        <span class="tool-sep" aria-hidden="true"></span>
         <div class="tool-group" role="group" aria-label="Camera">
           <button id="btn-fit" type="button">Fit view</button>
-          <button id="btn-view-side" type="button">Side</button>
-          <button id="btn-view-top" type="button">Top</button>
+          <button id="btn-view-side" type="button" data-studio-only>Side</button>
+          <button id="btn-view-top" type="button" data-studio-only>Top</button>
         </div>
         <span class="tool-sep" aria-hidden="true"></span>
         <div class="tool-group">
@@ -571,7 +650,27 @@
           <button id="btn-export-build" type="button" aria-label="Export JSON">JSON</button>
         </div>
       </div>
-      <p class="hint view-hint">Drag to orbit · scroll or pinch to zoom · arrow keys and +/− when the view has focus · units are mm</p>
+      <div class="rooms-bar" id="rooms-bar" hidden>
+        <div class="rooms-head">
+          <h2 id="rooms-h">Choose a room</h2>
+          <span class="hint">Each photo's camera is matched so the mug is drawn at its real size. Pick a different photo to change the angle.</span>
+        </div>
+        <div class="rooms" id="rooms" role="radiogroup" aria-labelledby="rooms-h"></div>
+        <input class="file-input" id="room-file" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
+        <div class="custom-cal" id="custom-cal" hidden>
+          <div class="param">
+            <label for="cal-tilt">Camera tilt</label><output for="cal-tilt" id="cal-tilt-out"></output>
+            <input type="range" id="cal-tilt" min="0" max="89" step="1" aria-describedby="cal-tilt-cue">
+            <p class="cue" id="cal-tilt-cue">How far the camera was pointing down. Match the mug's top to the table's slope.</p>
+          </div>
+          <div class="param">
+            <label for="cal-height">Camera height above the table</label><output for="cal-height" id="cal-height-out"></output>
+            <input type="range" id="cal-height" min="10" max="150" step="1" aria-describedby="cal-height-cue">
+            <p class="cue" id="cal-height-cue">Lower makes the mug larger. Compare it with something of known size in your photo.</p>
+          </div>
+        </div>
+      </div>
+      <p class="hint view-hint" id="view-hint">Drag to orbit · scroll or pinch to zoom · arrow keys and +/− when the view has focus · units are mm</p>
     </div>
 
     <aside class="panel panel-params" aria-labelledby="params-h">
@@ -809,7 +908,8 @@ return {
 
   // Lighting: a world-fixed key that casts the ground shadow, plus fill and rim lights that
   // follow the camera so the lip, interior and handle stay readable from any orbit angle.
-  scene.add(new THREE.HemisphereLight(0xf4f0e8, 0x2b2f35, 0.35));
+  const hemi = new THREE.HemisphereLight(0xf4f0e8, 0x2b2f35, 0.35);
+  scene.add(hemi);
   const keyTarget = new THREE.Object3D();
   scene.add(keyTarget);
   const keyLight = new THREE.DirectionalLight(0xfff3e2, 1.35);
@@ -828,6 +928,7 @@ return {
   rimLight.target = camTarget;
   scene.add(rimLight);
   const KEY_DIR = new THREE.Vector3(0.45, 1, 0.55).normalize();
+  const keyDir = KEY_DIR.clone();   // the room view points the key light where each photo's light comes from
   const FILL_LOCAL = new THREE.Vector3(-1, 0.25, 0.7);
   const RIM_LOCAL = new THREE.Vector3(0.35, 0.9, -1.1);
 
@@ -864,6 +965,7 @@ return {
     grid.material.opacity = 0.22;
     grid.material.depthWrite = false;
     grid.position.y = groundY - 0.05;
+    grid.visible = mode !== 'room';
     scene.add(grid);
     requestRender();
   }
@@ -875,6 +977,7 @@ return {
   let spinning = false;
   const tmpV = new THREE.Vector3();
   function updateCamera() {
+    if (mode === 'room') { placeRoomCamera(); aimCameraLights(); return; }
     camera.position.set(
       target.x + dist * Math.sin(phi) * Math.sin(theta),
       target.y + dist * Math.cos(phi),
@@ -882,14 +985,32 @@ return {
     );
     camera.lookAt(target);
     camTarget.position.copy(target);
-    fillLight.position.copy(tmpV.copy(FILL_LOCAL).applyQuaternion(camera.quaternion).multiplyScalar(dist).add(target));
-    rimLight.position.copy(tmpV.copy(RIM_LOCAL).applyQuaternion(camera.quaternion).multiplyScalar(dist).add(target));
+    aimCameraLights();
   }
+  // Fill and rim follow the camera, aimed at the orbit target (studio) or at the mug (room).
+  function aimCameraLights() {
+    const at = mode === 'room' ? holder.position : target;
+    const d = mode === 'room' ? camera.position.distanceTo(at) : dist;
+    camTarget.position.copy(at);
+    fillLight.position.copy(tmpV.copy(FILL_LOCAL).applyQuaternion(camera.quaternion).multiplyScalar(d).add(at));
+    rimLight.position.copy(tmpV.copy(RIM_LOCAL).applyQuaternion(camera.quaternion).multiplyScalar(d).add(at));
+  }
+
+  // The built model hangs off this holder. In the studio it stays at the origin; in a room it
+  // carries the mug's place on the table and which way it faces, so rebuilding the mug from a
+  // slider never loses where it was put.
+  const holder = new THREE.Group();
+  scene.add(holder);
+  let mode = 'studio';
 
   let needsRender = true;
   function requestRender() { needsRender = true; }
   function loop() {
-    if (spinning) { theta += 0.006; needsRender = true; }
+    if (spinning) {
+      if (mode === 'room') { holder.rotation.y += 0.006; holder.updateMatrixWorld(true); }
+      else theta += 0.006;
+      needsRender = true;
+    }
     if (needsRender) {
       needsRender = false;
       updateCamera();
@@ -902,6 +1023,7 @@ return {
     const w = viewEl.clientWidth, h = viewEl.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
+    if (mode === 'room') { layoutRoom(); return; }
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     requestRender();
@@ -914,31 +1036,79 @@ return {
   const el = renderer.domElement;
   el.tabIndex = 0;
   el.setAttribute('role', 'img');
+  // Room view: drag the mug to slide it across the table; drag anywhere else to turn it.
+  const raycaster = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  const tablePlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  let drag = null;  // { kind: 'move', dx, dz } | { kind: 'turn' }
+  function aimRay(e) {
+    const r = el.getBoundingClientRect();
+    ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    camera.updateMatrixWorld();
+    raycaster.setFromCamera(ndc, camera);
+    return raycaster.ray;
+  }
+  function onMug(e) {
+    if (!group) return false;
+    aimRay(e);
+    return raycaster.intersectObject(group, true).length > 0;
+  }
+  function tableHit(e) { return aimRay(e).intersectPlane(tablePlane, new THREE.Vector3()); }
+
   el.addEventListener('pointerdown', (e) => {
+    // A mouse is one pointer: drop any press whose release never arrived, so it can't turn
+    // the next drag into a "pinch".
+    if (e.pointerType === 'mouse') pointers.forEach((v, id) => { if (v.mouse) pointers.delete(id); });
     el.setPointerCapture(e.pointerId);
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, mouse: e.pointerType === 'mouse' });
+    if (mode !== 'room') return;
+    if (pointers.size > 1) { drag = null; return; }
+    const hit = onMug(e) ? tableHit(e) : null;
+    drag = hit ? { kind: 'move', dx: holder.position.x - hit.x, dz: holder.position.z - hit.z } : { kind: 'turn' };
+    viewEl.classList.add('dragging');
   });
   el.addEventListener('pointermove', (e) => {
     const p = pointers.get(e.pointerId);
-    if (!p) return;
+    if (!p) {
+      if (mode === 'room' && e.pointerType === 'mouse') viewEl.classList.toggle('over-mug', onMug(e));
+      return;
+    }
     const dx = e.clientX - p.x, dy = e.clientY - p.y;
     p.x = e.clientX; p.y = e.clientY;
     if (pointers.size === 1) {
+      if (mode === 'room') {
+        if (drag && drag.kind === 'move') {
+          const hit = tableHit(e);
+          if (hit) slideMug(hit.x + drag.dx, hit.z + drag.dz);
+        } else if (drag) {
+          turnMug(dx * 0.012);
+        }
+        return;
+      }
       theta -= dx * 0.008;
       phi = Math.min(Math.PI - 0.08, Math.max(0.08, phi - dy * 0.008));
       requestRender();
     } else if (pointers.size === 2) {
       const pts = [...pointers.values()];
       const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-      if (lastPinch) { dist = clampDist(dist * (lastPinch / d)); requestRender(); }
+      if (lastPinch) {
+        if (mode === 'room') setZoom(zoom * (d / lastPinch));
+        else { dist = clampDist(dist * (lastPinch / d)); requestRender(); }
+      }
       lastPinch = d;
     }
   });
-  const endPointer = (e) => { pointers.delete(e.pointerId); if (pointers.size < 2) lastPinch = 0; };
+  const endPointer = (e) => {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) lastPinch = 0;
+    if (pointers.size === 0 && drag) { drag = null; viewEl.classList.remove('dragging'); savePlacement(); }
+  };
   el.addEventListener('pointerup', endPointer);
   el.addEventListener('pointercancel', endPointer);
+  el.addEventListener('lostpointercapture', (e) => { if (pointers.has(e.pointerId)) endPointer(e); });
   el.addEventListener('wheel', (e) => {
     e.preventDefault();
+    if (mode === 'room') { setZoom(zoom * Math.exp(-e.deltaY * 0.0015)); return; }
     dist = clampDist(dist * (1 + e.deltaY * 0.0012));
     requestRender();
   }, { passive: false });
@@ -946,6 +1116,21 @@ return {
   el.addEventListener('keydown', (e) => {
     const step = 0.12;
     let used = true;
+    if (mode === 'room') {
+      // Left/right turn the mug; up/down (and Shift+left/right) slide it 10 mm across the table.
+      const p = holder.position;
+      if (e.key === 'ArrowLeft' && e.shiftKey) slideMug(p.x - 10, p.z);
+      else if (e.key === 'ArrowRight' && e.shiftKey) slideMug(p.x + 10, p.z);
+      else if (e.key === 'ArrowLeft') turnMug(-15 * DEG);
+      else if (e.key === 'ArrowRight') turnMug(15 * DEG);
+      else if (e.key === 'ArrowUp') slideMug(p.x, p.z - 10);
+      else if (e.key === 'ArrowDown') slideMug(p.x, p.z + 10);
+      else if (e.key === '+' || e.key === '=') setZoom(zoom * 1.15);
+      else if (e.key === '-' || e.key === '_') setZoom(zoom / 1.15);
+      else used = false;
+      if (used) { e.preventDefault(); savePlacement(); }
+      return;
+    }
     if (e.key === 'ArrowLeft') theta -= step;
     else if (e.key === 'ArrowRight') theta += step;
     else if (e.key === 'ArrowUp') phi = Math.max(0.08, phi - step);
@@ -1092,7 +1277,7 @@ return {
     box.getCenter(c);
     const R = Math.max(size.x, size.y, size.z, 10) * 1.1;
     keyTarget.position.copy(c);
-    keyLight.position.copy(KEY_DIR).multiplyScalar(R * 3).add(c);
+    keyLight.position.copy(keyDir).multiplyScalar(R * 3).add(c);
     const sc = keyLight.shadow.camera;
     sc.left = -R; sc.right = R; sc.top = R; sc.bottom = -R;
     sc.near = R * 0.5; sc.far = R * 6;
@@ -1109,16 +1294,20 @@ return {
       showError(err, 'Build');
       return false;
     }
-    if (group) { scene.remove(group); disposeGroup(group); }
+    if (group) { holder.remove(group); disposeGroup(group); }
     group = g;
-    group.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-    scene.add(group);
+    // In a room the shadow map is coarse (for soft table shadows), which would make the mug's
+    // shadows on itself blocky, so there it only casts.
+    group.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = mode !== 'room'; } });
+    holder.add(group);
     applyWireframe();
 
-    // Measure
-    const box = new THREE.Box3().setFromObject(group);
-    const size = new THREE.Vector3();
-    box.getSize(size);
+    // Measure the model as built (at the origin, unturned), so a turned mug in a room still
+    // reports its own width, depth and height.
+    const { box, size } = atOrigin(() => {
+      const b = new THREE.Box3().setFromObject(group);
+      return { box: b, size: b.getSize(new THREE.Vector3()) };
+    });
     dims = { w: size.x, h: size.y, d: size.z, box };
     triCount = 0;
     group.traverse((o) => {
@@ -1127,19 +1316,49 @@ return {
         triCount += geo.index ? geo.index.count / 3 : geo.attributes.position.count / 3;
       }
     });
-    if (isFinite(size.x)) stageFor(box, size);
+    restage();
     const dimText = [size.x, size.z, size.y].map((v) => v.toFixed(1)).join(' × ') + ' mm';
     $('hud-dims').textContent = dimText;
     $('hud-tris').textContent = Math.round(triCount).toLocaleString() + ' triangles';
-    el.setAttribute('aria-label', '3D view of the ' + ((product.name || 'product').toLowerCase()) + ', ' + size.x.toFixed(0) + ' by ' + size.z.toFixed(0) + ' by ' + size.y.toFixed(0) + ' mm (width, depth, height). Drag, or use the arrow keys, to orbit; plus and minus zoom.');
+    labelCanvas();
 
     renderStats();
     renderChecks();
     clearError();
     store.save({ values });
     if (!hasFit) { fitView(); hasFit = true; }
+    syncHud();
     requestRender();
     return true;
+  }
+
+  // Run fn with the holder back at the origin (for measuring and STL export), then restore it.
+  function atOrigin(fn) {
+    const p = holder.position.clone(), r = holder.rotation.y;
+    holder.position.set(0, 0, 0);
+    holder.rotation.y = 0;
+    holder.updateMatrixWorld(true);
+    try { return fn(); } finally {
+      holder.position.copy(p);
+      holder.rotation.y = r;
+      holder.updateMatrixWorld(true);
+    }
+  }
+  // Re-fit the ground shadow, contact shadow and key light around the mug where it now stands.
+  function restage() {
+    if (!group) return;
+    holder.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(group);
+    const size = box.getSize(new THREE.Vector3());
+    if (isFinite(size.x)) stageFor(box, size);
+  }
+  function labelCanvas() {
+    if (!dims) return;
+    const name = ((product && product.name) || 'product').toLowerCase();
+    const sz = dims.w.toFixed(0) + ' by ' + dims.d.toFixed(0) + ' by ' + dims.h.toFixed(0) + ' mm (width, depth, height)';
+    el.setAttribute('aria-label', mode === 'room' && room
+      ? 'The ' + name + ', ' + sz + ', placed at true scale in a photo of ' + room.spoken + '. Drag the mug to move it and drag elsewhere to turn it. Left and right arrows turn it, up and down move it, plus and minus zoom.'
+      : '3D view of the ' + name + ', ' + sz + '. Drag, or use the arrow keys, to orbit; plus and minus zoom.');
   }
 
   function frame() {
@@ -1321,7 +1540,8 @@ return {
     // Most severe check, shown in the viewport.
     const chip = $('hud-check');
     const worst = norm.find((r) => r.level === 'error') || norm.find((r) => r.level === 'warn') || norm[0];
-    chip.hidden = !worst;
+    chip.dataset.level = worst ? worst.level : '';
+    syncHud();
     if (!worst) return;
     chip.className = 'chip hud-check ' + worst.level;
     $('hud-check-lvl').textContent = worst.level === 'ok' ? 'ok' : worst.level === 'warn' ? 'warning' : 'error';
@@ -1449,7 +1669,7 @@ return {
 
   $('btn-export-stl').addEventListener('click', async () => {
     if (!group) { toast('Nothing to export yet'); return; }
-    const stl = toBinarySTL(group);
+    const stl = atOrigin(() => toBinarySTL(group));   // export the mug itself, not where it sits in a room
     const base = slug();
     const zip = makeZip([{ name: base + '.stl', data: stl }]);
     await saveFile({ filename: base + '.stl', data: stl }, { filename: base + '-stl.zip', data: zip });
@@ -1501,7 +1721,7 @@ return {
     runCode();
     toast('Original code restored');
   });
-  $('btn-fit').addEventListener('click', fitView);
+  $('btn-fit').addEventListener('click', () => { if (mode === 'room') setZoom(1); else fitView(); });
   $('btn-view-side').addEventListener('click', () => { theta = 0; phi = Math.PI / 2 - 0.04; frame(); });
   $('btn-view-top').addEventListener('click', () => { theta = 0; phi = 0.12; frame(); });
   $('btn-wire').addEventListener('click', (e) => {
@@ -1513,6 +1733,7 @@ return {
   $('btn-spin').addEventListener('click', (e) => {
     spinning = !spinning;
     e.currentTarget.setAttribute('aria-pressed', String(spinning));
+    if (!spinning) savePlacement();
     requestRender();
   });
   $('code').addEventListener('keydown', (e) => {
@@ -1574,6 +1795,560 @@ return {
     $('log-out').classList.remove('show');
   });
 
+  // ---------- Room view: the mug at true scale in a real photograph ----------
+  // Each preset is a photograph plus an estimate of the camera that took it: the vertical field
+  // of view (fov, degrees), where the tabletop's horizon falls in the frame (horizon, 0 = top,
+  // 1 = bottom) or the tilt directly (pitch, degrees down), and the lens height above the
+  // tabletop (h, mm). The mug is rendered through that same camera over the photo, so a 95 mm
+  // mug is drawn at the size a 95 mm mug would appear in that room. Estimated by hand from
+  // objects of known size in each photo (keyboard keys, a laptop, the table's own edges).
+  //   surface: the tabletop as a polygon in photo coordinates (u, v from 0 to 1); the mug's
+  //            base has to stay inside it.
+  //   objects: things standing on the table, as [u0, v0, u1, v1] boxes with the v of the line
+  //            where they touch it (base). The mug may sit in front of one, never behind it,
+  //            because the photo can't be drawn over the mug.
+  const DEG = Math.PI / 180;
+  const ROOMS = [
+    {
+      id: 'kitchen-table', label: 'Kitchen table', angle: 'Seated, straight on', spoken: 'a kitchen table',
+      src: 'rooms/kitchen-table.webp', thumb: 'rooms/kitchen-table-thumb.webp', iw: 1800, ih: 1110,
+      fov: 20.7, horizon: 0.19, h: 290,
+      surface: [[0.011, 0.802], [0.981, 0.802], [0.8, 0.584], [0.194, 0.584]],
+      objects: [{ r: [0.311, 0.423, 0.422, 0.608] }, { r: [0.478, 0.326, 0.688, 0.616] }],
+      start: [0.45, 0.74], turn: -25, focus: [0.55, 0.6],
+      key: [-0.5, 1.6, 0.4], keyColor: '#fff6ea', keyI: 0.9, exposure: 0.9, shadow: 0.2,
+      credit: { name: 'Thanos Pal', url: 'https://unsplash.com/photos/beige-storage-E8khlmPXHq8' },
+    },
+    {
+      id: 'desk', label: 'Desk', angle: 'Seated, looking down', spoken: 'a wooden desk',
+      src: 'rooms/desk.webp', thumb: 'rooms/desk-thumb.webp', iw: 1800, ih: 1350,
+      fov: 22, horizon: -0.05, h: 370,
+      surface: [[0, 0.455], [1, 0.455], [1, 1], [0, 1]],
+      objects: [
+        { r: [0, 0.37, 0.55, 0.625] }, { r: [0, 0.53, 0.075, 0.685] }, { r: [0.115, 0.58, 0.33, 0.695] },
+        { r: [0, 0.69, 0.375, 0.8] }, { r: [0.425, 0.645, 0.94, 0.85] }, { r: [0.61, 0.44, 0.765, 0.61] },
+        { r: [0.7, 0, 1, 0.52] },
+      ],
+      start: [0.86, 0.64], turn: -30, focus: [0.55, 0.6],
+      key: [-0.6, 1, 0.5], keyColor: '#fff4e6', keyI: 1.0, exposure: 0.9, shadow: 0.3,
+      credit: { name: 'Workperch', url: 'https://unsplash.com/photos/a-laptop-computer-sitting-on-top-of-a-wooden-desk-sTZPGo6Tmbs' },
+    },
+    {
+      id: 'coffee-table', label: 'Coffee table', angle: 'From the sofa, low', spoken: 'a coffee table in a living room',
+      src: 'rooms/coffee-table.webp', thumb: 'rooms/coffee-table-thumb.webp', iw: 1800, ih: 1352,
+      fov: 35, horizon: 0.2, h: 325,
+      surface: [[0.161, 0.666], [0.278, 0.621], [0.444, 0.603], [0.667, 0.614], [0.889, 0.636], [1, 0.651],
+        [1, 0.8], [0.778, 0.795], [0.556, 0.766], [0.361, 0.732], [0.222, 0.703]],
+      objects: [{ r: [0.31, 0.39, 0.685, 0.69] }],
+      start: [0.82, 0.735], turn: -20, focus: [0.6, 0.6],
+      key: [0.6, 1.4, 0.4], keyColor: '#e8eefc', keyI: 0.6, exposure: 0.85, shadow: 0.18,
+      credit: { name: 'Goran Ivos', url: 'https://unsplash.com/photos/silver-macbook-3sq00EpCsfs' },
+    },
+    {
+      id: 'end-table', label: 'End table', angle: 'Table height', spoken: 'an end table beside a lamp',
+      src: 'rooms/end-table.webp', thumb: 'rooms/end-table-thumb.webp', iw: 1800, ih: 1200,
+      fov: 40, horizon: 0.72, h: 127,
+      surface: [[0, 0.89], [1, 0.89], [1, 1], [0, 1]],
+      objects: [{ r: [0.345, 0.55, 0.53, 0.98], base: 0.97 }, { r: [0.49, 0, 0.79, 0.96], base: 0.955 }, { r: [0.75, 0.63, 0.94, 0.975], base: 0.97 }],
+      start: [0.18, 0.955], turn: -30, focus: [0.4, 0.7],
+      key: [0.9, 1.1, -0.3], keyColor: '#ffd2a1', keyI: 1.2, exposure: 0.85, shadow: 0.35,
+      credit: { name: 'Joel Henry', url: 'https://unsplash.com/photos/brown-and-white-table-lamp-with-light-pdIwPL3HU2s' },
+    },
+    {
+      id: 'dining-table', label: 'Dining table', angle: 'Standing, wide lens', spoken: 'a dining table in a kitchen',
+      src: 'rooms/kitchen-island.webp', thumb: 'rooms/kitchen-island-thumb.webp', iw: 1800, ih: 1200,
+      fov: 65, horizon: 0.41, h: 532,
+      surface: [[0.278, 0.833], [0.383, 0.633], [1, 0.633], [1, 0.833]],
+      objects: [{ r: [0.825, 0.585, 0.935, 0.715], base: 0.71 }, { r: [0.935, 0.48, 1, 0.71] }, { r: [0.725, 0.79, 1, 1] }],
+      start: [0.5, 0.79], turn: -30, focus: [0.55, 0.62],
+      key: [0.25, 1, 0.5], keyColor: '#ffffff', keyI: 0.8, exposure: 0.95, shadow: 0.25,
+      credit: { name: 'Point3D Commercial Imaging Ltd.', url: 'https://unsplash.com/photos/brown-wooden-table-near-silver-french-door-refrigerator-IazX-dhtJsw' },
+    },
+    {
+      id: 'overhead', label: 'Tabletop', angle: 'Straight down', spoken: 'a wooden tabletop, seen from directly above',
+      src: 'rooms/overhead.webp', thumb: 'rooms/overhead-thumb.webp', iw: 1800, ih: 1193,
+      fov: 45, pitch: 90, h: 640,
+      surface: [[0, 0], [1, 0], [1, 1], [0, 1]],
+      objects: [{ r: [0.7, 0, 1, 0.36] }],
+      start: [0.42, 0.55], turn: 20, focus: [0.5, 0.5],
+      key: [-0.5, 1, -0.35], keyColor: '#fffaf0', keyI: 0.9, exposure: 0.95, shadow: 0.3,
+      credit: { name: 'Lukas Blazek', url: 'https://unsplash.com/photos/green-leafed-vegetable-on-brown-wooden-surface-EWDvHNNfUmQ' },
+    },
+  ];
+  // The visitor's own photo. Nothing is uploaded; it stays in this tab. A phone's main camera
+  // is roughly 54° vertical in landscape and 69° in portrait, so that's the starting guess.
+  const CUSTOM = {
+    id: 'custom', label: 'Your photo', angle: 'Upload or take one', spoken: 'your own photo',
+    src: '', iw: 0, ih: 0, fov: 54, pitch: 30, h: 450,
+    surface: [[0, 0], [1, 0], [1, 1], [0, 1]], objects: [],
+    start: [0.5, 0.75], turn: -30, focus: [0.5, 0.6],
+    key: [0.3, 1.4, 0.5], keyColor: '#fff8ee', keyI: 0.9, exposure: 0.9, shadow: 0.2, credit: null,
+  };
+
+  const roomImg = document.createElement('img');
+  roomImg.className = 'room-photo';
+  roomImg.alt = '';
+  roomImg.draggable = false;
+  roomImg.decoding = 'async';
+  roomImg.hidden = true;
+  viewEl.insertBefore(roomImg, viewEl.firstChild);
+
+  let room = null;
+  let roomToken = 0;
+  let roomEnv = null;
+  let zoom = 1;
+  let center = { u: 0.5, v: 0.5 };
+  let layout = null;
+  const placements = (saved.placements && typeof saved.placements === 'object') ? Object.assign({}, saved.placements) : {};
+  const STUDIO_LOOK = {
+    env: scene.environment, sky: hemi.color.clone(), ground: hemi.groundColor.clone(), hemiI: hemi.intensity,
+    keyColor: keyLight.color.clone(), keyI: keyLight.intensity, fill: fillLight.intensity, rim: rimLight.intensity,
+    exposure: renderer.toneMappingExposure, shadow: shadowGround.material.opacity,
+  };
+
+  function roomPitch(R) { return R.pitch != null ? R.pitch * DEG : Math.atan((0.5 - R.horizon) * 2 * Math.tan(R.fov * DEG / 2)); }
+
+  // Show the photo covering the viewport (cropped around a focus point, or around the mug when
+  // zoomed in), and give the camera exactly the same crop with setViewOffset.
+  function layoutRoom() {
+    if (!room || !room.iw) return;
+    const W = viewEl.clientWidth, H = viewEl.clientHeight;
+    if (!W || !H) return;
+    const s = Math.max(W / room.iw, H / room.ih) * zoom;
+    const dw = room.iw * s, dh = room.ih * s;
+    let ox = center.u * dw - W / 2, oy = center.v * dh - H / 2;
+    // Never crop the mug out (a phone shows a narrow slice of a landscape photo).
+    poseRoomCamera();
+    const m = dims ? toUV(new THREE.Vector3(holder.position.x, dims.h / 2, holder.position.z)) : null;
+    if (m) {
+      const mx = m.u * dw, my = m.v * dh;
+      const px = Math.min(W * 0.28, 150), py = Math.min(H * 0.3, 150);
+      ox = Math.min(Math.max(ox, mx - W + px), mx - px);
+      oy = Math.min(Math.max(oy, my - H + py), my - py);
+    }
+    ox = Math.min(Math.max(ox, 0), dw - W);
+    oy = Math.min(Math.max(oy, 0), dh - H);
+    layout = { W, H, dw, dh, ox, oy };
+    roomImg.style.width = dw + 'px';
+    roomImg.style.height = dh + 'px';
+    roomImg.style.transform = 'translate(' + (-ox) + 'px,' + (-oy) + 'px)';
+    placeRoomCamera();
+    drawCalibration();
+    requestRender();
+  }
+  function poseRoomCamera() {
+    camera.fov = room.fov;
+    camera.aspect = room.iw / room.ih;
+    camera.position.set(0, room.h, 0);
+    camera.rotation.set(-roomPitch(room), 0, 0, 'YXZ');
+    camera.updateMatrixWorld(true);
+  }
+  function placeRoomCamera() {
+    if (!room) return;
+    poseRoomCamera();
+    if (layout) camera.setViewOffset(layout.dw, layout.dh, layout.ox, layout.oy, layout.W, layout.H);
+    camera.updateProjectionMatrix();
+  }
+
+  // Photo coordinates <-> the tabletop (the plane y = 0), using the full, uncropped frame.
+  const _p = new THREE.Vector3();
+  function toUV(p) {
+    _p.copy(p).applyMatrix4(camera.matrixWorldInverse);
+    if (_p.z > -1) return null;
+    const t = Math.tan(room.fov * DEG / 2);
+    return { u: 0.5 + (_p.x / -_p.z) / (2 * t * room.iw / room.ih), v: 0.5 - (_p.y / -_p.z) / (2 * t) };
+  }
+  function uvToTable(u, v) {
+    const t = Math.tan(room.fov * DEG / 2);
+    const d = new THREE.Vector3((u - 0.5) * 2 * t * room.iw / room.ih, (0.5 - v) * 2 * t, -1).applyQuaternion(camera.quaternion);
+    if (d.y > -1e-4) return null;
+    const s = -camera.position.y / d.y;
+    return new THREE.Vector3(camera.position.x + d.x * s, 0, camera.position.z + d.z * s);
+  }
+  function inPoly(pt, poly) {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [xi, yi] = poly[i], [xj, yj] = poly[j];
+      if ((yi > pt.v) !== (yj > pt.v) && pt.u < (xj - xi) * (pt.v - yi) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  }
+  // Furthest the mug reaches from its axis (the handle side), so a turned mug is still covered.
+  function reach() {
+    const b = dims.box;
+    return Math.hypot(Math.max(-b.min.x, b.max.x), Math.max(-b.min.z, b.max.z));
+  }
+  // Can the mug stand at (x, z)? Its foot has to be on the tabletop, and it can't be behind
+  // something in the photo that would have to hide part of it.
+  function fits(x, z) {
+    if (!room || !dims) return true;
+    const P = new THREE.Vector3();
+    const r = Math.min(dims.d, dims.w) / 2;   // the foot: the body's radius, not the handle's reach
+    for (let k = 0; k < 8; k++) {
+      const a = k * Math.PI / 4;
+      const uv = toUV(P.set(x + Math.cos(a) * r, 0, z + Math.sin(a) * r));
+      if (!uv || !inPoly(uv, room.surface)) return false;
+    }
+    if (!room.objects.length) return true;
+    const base = toUV(P.set(x, 0, z));
+    const R = reach();
+    let u0 = Infinity, v0 = Infinity, u1 = -Infinity, v1 = -Infinity;
+    for (let k = 0; k < 16; k++) {
+      const a = k * Math.PI / 8;
+      for (const y of [0, dims.h]) {
+        const uv = toUV(P.set(x + Math.cos(a) * R, y, z + Math.sin(a) * R));
+        if (!uv) continue;
+        u0 = Math.min(u0, uv.u); u1 = Math.max(u1, uv.u); v0 = Math.min(v0, uv.v); v1 = Math.max(v1, uv.v);
+      }
+    }
+    return room.objects.every((o) => {
+      const [a, b, c, d] = o.r;
+      const overlaps = u0 < c && u1 > a && v0 < d && v1 > b;
+      return !overlaps || base.v >= (o.base != null ? o.base : d);
+    });
+  }
+  function placeMug(x, z, yaw) {
+    holder.position.set(x, 0, z);
+    if (yaw != null) holder.rotation.y = yaw;
+    holder.updateMatrixWorld(true);
+    restage();
+    syncHud();
+    if (CALIBRATE) drawCalibration();
+    requestRender();
+  }
+  // Move toward (x, z); if the full move isn't allowed, slide along whichever axis is.
+  function slideMug(x, z) {
+    const p = holder.position;
+    if (fits(x, z)) placeMug(x, z);
+    else if (fits(x, p.z)) placeMug(x, p.z);
+    else if (fits(p.x, z)) placeMug(p.x, z);
+  }
+  function turnMug(da) {
+    holder.rotation.y += da;
+    holder.updateMatrixWorld(true);
+    restage();
+    requestRender();
+  }
+  function savePlacement() {
+    if (mode !== 'room' || !room) return;
+    placements[room.id] = { x: +holder.position.x.toFixed(1), z: +holder.position.z.toFixed(1), yaw: +holder.rotation.y.toFixed(3) };
+    if (room.id !== 'custom') store.save({ placements: Object.assign({}, placements, { custom: undefined }) });
+  }
+  // Zooming moves the crop toward the mug, so the mug stays in view as it grows.
+  function setZoom(z) {
+    if (!room) return;
+    zoom = Math.min(4, Math.max(1, z));
+    const t = Math.min(1, (zoom - 1) / 0.75);
+    const m = dims ? toUV(new THREE.Vector3(holder.position.x, dims.h / 2, holder.position.z)) : null;
+    center = m
+      ? { u: room.focus[0] + (m.u - room.focus[0]) * t, v: room.focus[1] + (m.v - room.focus[1]) * t }
+      : { u: room.focus[0], v: room.focus[1] };
+    layoutRoom();
+  }
+
+  // Light the mug like the photo: its colours become the sky/ground fill and the reflections,
+  // and the key light comes from where the photo's light does.
+  function photoColors(img) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 24;
+    const x = c.getContext('2d');
+    x.drawImage(img, 0, 0, 24, 24);
+    const d = x.getImageData(0, 0, 24, 24).data;
+    const avg = (y0, y1) => {
+      let r = 0, g = 0, b = 0, n = 0;
+      for (let y = y0; y < y1; y++) for (let i = 0; i < 24; i++) { const k = (y * 24 + i) * 4; r += d[k]; g += d[k + 1]; b += d[k + 2]; n++; }
+      return new THREE.Color(r / n / 255, g / n / 255, b / n / 255).convertSRGBToLinear();
+    };
+    return { sky: avg(0, 12), ground: avg(12, 24) };
+  }
+  // Room photos are lit by windows and lamps, so the mug's shadow needs a soft edge. The blur
+  // radius is counted in shadow-map texels, so the room view also uses a coarser map (each
+  // texel about 1 mm) to turn that radius into a visible penumbra. The studio keeps its own.
+  function setShadowSoftness(radius) {
+    const type = radius ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+    const size = radius ? 256 : 2048;
+    if (renderer.shadowMap.type !== type) {
+      renderer.shadowMap.type = type;
+      scene.traverse((o) => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { m.needsUpdate = true; }); });
+    }
+    if (keyLight.shadow.mapSize.x !== size) {
+      keyLight.shadow.mapSize.set(size, size);
+      if (keyLight.shadow.map) { keyLight.shadow.map.dispose(); keyLight.shadow.map = null; }
+    }
+    keyLight.shadow.radius = radius || 1;
+    if (group) group.traverse((o) => {
+      if (o.isMesh) { o.receiveShadow = !radius; (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { m.needsUpdate = true; }); }
+    });
+  }
+  function applyRoomLook() {
+    if (roomEnv) { roomEnv.dispose(); roomEnv = null; }
+    try {
+      const tex = new THREE.Texture(roomImg);
+      tex.needsUpdate = true;
+      tex.encoding = THREE.sRGBEncoding;
+      tex.mapping = THREE.EquirectangularReflectionMapping;
+      const pm = new THREE.PMREMGenerator(renderer);
+      roomEnv = pm.fromEquirectangular(tex);
+      pm.dispose();
+      tex.dispose();
+      scene.environment = roomEnv.texture;
+    } catch (e) { scene.environment = STUDIO_LOOK.env; }
+    try {
+      const c = photoColors(roomImg);
+      hemi.color.copy(c.sky);
+      hemi.groundColor.copy(c.ground);
+    } catch (e) { /* colours are cosmetic */ }
+    hemi.intensity = 0.55;
+    keyDir.set(room.key[0], room.key[1], room.key[2]).normalize();
+    keyLight.color.set(room.keyColor);
+    keyLight.intensity = room.keyI;
+    fillLight.intensity = 0.2;
+    rimLight.intensity = 0.25;
+    renderer.toneMappingExposure = room.exposure;
+    shadowGround.material.opacity = room.shadow;
+    setShadowSoftness(8);
+    if (grid) grid.visible = false;
+  }
+  function applyStudioLook() {
+    if (roomEnv) { roomEnv.dispose(); roomEnv = null; }
+    const L = STUDIO_LOOK;
+    scene.environment = L.env;
+    hemi.color.copy(L.sky); hemi.groundColor.copy(L.ground); hemi.intensity = L.hemiI;
+    keyDir.copy(KEY_DIR);
+    keyLight.color.copy(L.keyColor); keyLight.intensity = L.keyI;
+    fillLight.intensity = L.fill; rimLight.intensity = L.rim;
+    renderer.toneMappingExposure = L.exposure;
+    shadowGround.material.opacity = L.shadow;
+    setShadowSoftness(0);
+    if (grid) grid.visible = true;
+  }
+
+  async function selectRoom(R) {
+    const token = ++roomToken;
+    room = R;
+    renderRoomPicker();
+    if (!R.src) return;
+    if (roomImg.getAttribute('src') !== R.src) {
+      roomImg.src = R.src;
+      try { await roomImg.decode(); } catch (e) { /* drawn when it loads */ }
+      if (token !== roomToken || mode !== 'room') return;
+    }
+    zoom = 1;
+    center = { u: R.focus[0], v: R.focus[1] };
+    applyRoomLook();
+    poseRoomCamera();
+    const p = placements[R.id];
+    if (p && isFinite(p.x) && isFinite(p.z)) placeMug(p.x, p.z, p.yaw || 0);
+    else {
+      const w = uvToTable(R.start[0], R.start[1]);
+      placeMug(w ? w.x : 0, w ? w.z : -600, (R.turn || 0) * DEG);
+    }
+    layout = null;
+    layoutRoom();
+    $('custom-cal').hidden = R.id !== 'custom';
+    if (R.id === 'custom') syncCustomControls();
+    else store.save({ room: R.id });
+    const credit = $('hud-credit');
+    credit.hidden = !R.credit;
+    if (R.credit) { credit.textContent = 'Photo: ' + R.credit.name + ' / Unsplash'; credit.href = R.credit.url; }
+    labelCanvas();
+    syncHud();
+  }
+
+  function setMode(m) {
+    if (m === mode) return;
+    mode = m;
+    const inRoom = m === 'room';
+    viewEl.classList.toggle('room', inRoom);
+    viewEl.classList.remove('over-mug', 'dragging');
+    roomImg.hidden = !inRoom;
+    $('rooms-bar').hidden = !inRoom;
+    $('btn-mode-studio').setAttribute('aria-pressed', String(!inRoom));
+    $('btn-mode-room').setAttribute('aria-pressed', String(inRoom));
+    document.querySelectorAll('[data-studio-only]').forEach((b) => { b.hidden = inRoom; });
+    $('view-hint').textContent = inRoom
+      ? 'Drag the mug to move it · drag anywhere else to turn it · scroll or pinch to zoom · arrow keys turn and move it when the view has focus · shown at true scale'
+      : 'Drag to orbit · scroll or pinch to zoom · arrow keys and +/− when the view has focus · units are mm';
+    store.save({ mode: m });
+    if (inRoom) {
+      const q = location.search.match(/[?&]room=([\w-]+)/);
+      const want = ROOMS.find((r) => r.id === (q ? q[1] : saved.room)) || ROOMS[0];
+      selectRoom(room && room.src ? room : want);
+    } else {
+      roomToken++;
+      $('hud-credit').hidden = true;
+      layout = null;
+      camera.clearViewOffset();
+      camera.fov = 32;
+      holder.position.set(0, 0, 0);
+      holder.rotation.y = 0;
+      applyStudioLook();
+      restage();
+      resize();
+      labelCanvas();
+      syncHud();
+      drawCalibration();
+    }
+    requestRender();
+  }
+  $('btn-mode-studio').addEventListener('click', () => setMode('studio'));
+  $('btn-mode-room').addEventListener('click', () => setMode('room'));
+
+  // HUD: in a room the photo should read clean, so the triangle count goes and the check chip
+  // only appears when a check warns or fails. The capacity chip gains the true-scale note.
+  function syncHud() {
+    const inRoom = mode === 'room';
+    const chip = $('hud-check');
+    const lvl = chip.dataset.level;
+    chip.hidden = !lvl || (inRoom && lvl === 'ok');
+    $('hud-tris').hidden = inRoom;
+    const sc = $('hud-scale');
+    sc.hidden = !inRoom || !dims;
+    if (inRoom && dims) sc.textContent = 'True scale · ' + dims.h.toFixed(0) + ' mm tall';
+  }
+
+  // Room picker: one radio-style button per photo, plus "Your photo".
+  const UPLOAD_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>';
+  function renderRoomPicker() {
+    const host = $('rooms');
+    const focused = document.activeElement && host.contains(document.activeElement) ? document.activeElement.dataset.room : null;
+    host.innerHTML = '';
+    ROOMS.concat([CUSTOM]).forEach((R) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'room-btn';
+      b.setAttribute('role', 'radio');
+      b.dataset.room = R.id;
+      const on = room && room.id === R.id;
+      b.setAttribute('aria-checked', String(!!on));
+      b.tabIndex = on || (!room && R === ROOMS[0]) ? 0 : -1;
+      if (R.id === 'custom' && !R.src) {
+        const ph = document.createElement('span');
+        ph.className = 'ph';
+        ph.innerHTML = UPLOAD_ICON;
+        b.appendChild(ph);
+      } else {
+        const im = document.createElement('img');
+        im.src = R.id === 'custom' ? R.src : R.thumb;
+        im.alt = '';
+        im.loading = 'lazy';
+        im.width = 240; im.height = 160;
+        b.appendChild(im);
+      }
+      const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = R.label;
+      const ag = document.createElement('span'); ag.className = 'ag'; ag.textContent = R.id === 'custom' && R.src ? 'Replace photo' : R.angle;
+      b.appendChild(nm); b.appendChild(ag);
+      b.setAttribute('aria-label', R.label + ', ' + (R.id === 'custom' ? (R.src ? 'your photo; choose again to replace it' : 'upload or take a photo of your own table') : R.angle.toLowerCase()));
+      b.addEventListener('click', () => {
+        if (R.id === 'custom' && (!R.src || (room && room.id === 'custom'))) { $('room-file').click(); return; }
+        selectRoom(R);
+      });
+      b.addEventListener('keydown', (e) => {
+        const keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+        if (!keys[e.key]) return;
+        e.preventDefault();
+        const all = [...host.querySelectorAll('.room-btn')];
+        const next = all[(all.indexOf(b) + keys[e.key] + all.length) % all.length];
+        next.focus();
+        if (next.dataset.room !== 'custom' || CUSTOM.src) next.click();
+      });
+      host.appendChild(b);
+      if (focused === R.id) b.focus({ preventScroll: true });
+    });
+  }
+
+  // Your own photo: scaled to at most 2000 px (phone photos can exceed a GPU's texture limit),
+  // kept as a blob URL in this tab only.
+  let customURL = null;
+  $('room-file').addEventListener('change', async (e) => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    const probe = new Image();
+    const raw = URL.createObjectURL(f);
+    probe.src = raw;
+    try { await probe.decode(); } catch (err) { URL.revokeObjectURL(raw); toast('That file could not be read as an image'); return; }
+    const k = Math.min(1, 2000 / Math.max(probe.naturalWidth, probe.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(probe.naturalWidth * k);
+    c.height = Math.round(probe.naturalHeight * k);
+    c.getContext('2d').drawImage(probe, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(raw);
+    const blob = await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.9));
+    if (!blob) { toast('That file could not be read as an image'); return; }
+    if (customURL) URL.revokeObjectURL(customURL);
+    customURL = URL.createObjectURL(blob);
+    Object.assign(CUSTOM, { src: customURL, iw: c.width, ih: c.height, fov: c.width >= c.height ? 54 : 69, pitch: 30, h: 450 });
+    delete placements.custom;
+    selectRoom(CUSTOM);
+    toast('Your photo stays in this browser tab. Set the camera tilt and height below.');
+  });
+  function syncCustomControls() {
+    $('cal-tilt').value = CUSTOM.pitch;
+    $('cal-tilt-out').textContent = CUSTOM.pitch + '°';
+    $('cal-height').value = Math.round(CUSTOM.h / 10);
+    $('cal-height-out').textContent = Math.round(CUSTOM.h / 10) + ' cm';
+  }
+  // Changing the camera keeps the mug on the same spot in the picture; only its size and angle change.
+  function recalibrate(apply) {
+    const at = toUV(holder.position);
+    apply();
+    syncCustomControls();
+    placeRoomCamera();
+    const w = at ? uvToTable(at.u, at.v) : null;
+    if (w) placeMug(w.x, w.z);
+    else placeMug(holder.position.x, holder.position.z);
+    drawCalibration();
+  }
+  $('cal-tilt').addEventListener('input', (e) => recalibrate(() => { CUSTOM.pitch = +e.target.value; }));
+  $('cal-height').addEventListener('input', (e) => recalibrate(() => { CUSTOM.h = +e.target.value * 10; }));
+
+  // ?calibrate draws each preset's tabletop polygon, object boxes and a 50 mm grid on the table
+  // plane, for fitting the camera numbers to a new photo.
+  const CALIBRATE = /[?&]calibrate\b/.test(location.search);
+  let calibCanvas = null, calibGrid = null;
+  function drawCalibration() {
+    if (!CALIBRATE) return;
+    if (!calibCanvas) {
+      calibCanvas = document.createElement('canvas');
+      calibCanvas.className = 'calib';
+      viewEl.insertBefore(calibCanvas, $('hud'));
+      calibGrid = new THREE.GridHelper(1000, 20, 0xff3366, 0x33ddff);   // 50 mm squares
+      calibGrid.material.transparent = true;
+      calibGrid.material.opacity = 0.55;
+      scene.add(calibGrid);
+    }
+    const on = mode === 'room' && room && layout;
+    calibGrid.visible = !!on;
+    calibGrid.position.set(Math.round(holder.position.x / 50) * 50, 0.3, Math.round(holder.position.z / 50) * 50);
+    const W = viewEl.clientWidth, H = viewEl.clientHeight;
+    calibCanvas.width = W; calibCanvas.height = H;
+    const x = calibCanvas.getContext('2d');
+    x.clearRect(0, 0, W, H);
+    if (!on) return;
+    const L = layout, px = (u, v) => [u * L.dw - L.ox, v * L.dh - L.oy];
+    x.lineWidth = 2;
+    x.strokeStyle = '#39ff88';
+    x.beginPath();
+    room.surface.forEach(([u, v], i) => { const [a, b] = px(u, v); i ? x.lineTo(a, b) : x.moveTo(a, b); });
+    x.closePath(); x.stroke();
+    x.strokeStyle = '#ffcc00';
+    room.objects.forEach((o) => {
+      const [a, b] = px(o.r[0], o.r[1]), [c, d] = px(o.r[2], o.r[3]);
+      x.strokeRect(a, b, c - a, d - b);
+      const base = px(0, o.base != null ? o.base : o.r[3])[1];
+      x.beginPath(); x.moveTo(a, base); x.lineTo(c, base); x.setLineDash([5, 4]); x.stroke(); x.setLineDash([]);
+    });
+  }
+  window.__mugRoom = {
+    rooms: ROOMS, custom: CUSTOM,
+    get room() { return room; },
+    get mug() { return { x: holder.position.x, z: holder.position.z, yaw: holder.rotation.y, zoom }; },
+    refresh() { if (!room) return; applyRoomLook(); placeRoomCamera(); layoutRoom(); restage(); },
+    reset() { if (room) { delete placements[room.id]; const w = uvToTable(room.start[0], room.start[1]); if (w) placeMug(w.x, w.z, (room.turn || 0) * DEG); } },
+    at(u, v) { const w = uvToTable(u, v); if (w) placeMug(w.x, w.z); return w; },
+  };
+
   // ---------- Theme ----------
   const mq = window.matchMedia('(prefers-color-scheme: dark)');
   if (mq.addEventListener) mq.addEventListener('change', makeGrid);
@@ -1588,6 +2363,7 @@ return {
   if (saved.values && typeof saved.values === 'object') values = saved.values;
   makeGrid();
   resize();
+  renderRoomPicker();
   if (!runCode() && $('code').value !== DEFAULT_CODE) {
     // The saved edit no longer runs. Keep it in the editor (that is the "what broke" record)
     // but build the original so the viewport is not empty.
@@ -1602,6 +2378,7 @@ return {
     store.save({ code: broken });
     toast('Your saved code has an error. Fix it and press Run.');
   }
+  if (saved.mode === 'room' || /[?&]room\b/.test(location.search)) setMode('room');
   loop();
 })();
 </script>

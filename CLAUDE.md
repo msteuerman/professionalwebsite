@@ -224,6 +224,21 @@ Sept 3 assignment made this website "the home of your portfolio."
     the 37 written before the UI, which the write-up keeps as the historical count, + 2
     for move wording via the shared `format.js`). Mug Workbench's pass status reads
     "Passes modeled checks" (was "Manufacturable as drawn"; keep that only as a quote).
+- **Mug Workbench "In a room" view** (Nov 29, Matthew's ask: AR-style, without a camera).
+  Studio | In a room switch under the viewport. Six Unsplash photos (free license,
+  credited on the photo, downloaded with Matthew's OK) in `public/demos/mug-workbench/rooms/`
+  plus "Your photo" (local blob URL, never uploaded; tilt + camera-height sliders). Each
+  preset in `ROOMS` is the photo plus a hand-estimated camera: vertical `fov`, `horizon`
+  (or `pitch`), lens height `h` in mm above the tabletop; the mug renders through that
+  camera over the photo (`setViewOffset` matches the cover crop), so it is true scale.
+  `surface` (tabletop polygon) and `objects` (things it may stand in front of, never
+  behind) limit where it can go. Drag the mug = move, drag elsewhere = turn, wheel/pinch/±
+  = zoom toward the mug; a photo is a fixed camera, so a different angle = a different
+  preset. Calibrate a new photo with `?calibrate` (50 mm table grid + polygons) and
+  `window.__mugRoom`; check scale against a known object in the shot (desk: the cup and
+  laptop; coffee table: the MacBook lid; kitchen: melon and bread box). `?room` or
+  `?room=<id>` opens the view directly (the write-up's second link). STL export is always
+  of the mug at the origin. Studio look and behavior are unchanged.
 - Every locally hosted demo starts with the same return bar: `<nav class="pf-return">`
   linking to its write-up and to `/builds/` (archived originals excepted).
 - **Never invent a failure or a fix.** Every claim was confirmed with Matthew build by

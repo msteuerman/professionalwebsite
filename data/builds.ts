@@ -237,8 +237,11 @@ Tuesday status
       "A ceramic mug generated entirely from code, with live sliders, modeled manufacturing checks and STL export.",
     stack: ["JavaScript", "Three.js", "STL export"],
     built:
-      "A JavaScript build() function spins a 2D profile into the body of a mug and adds a half-torus handle. Seven dimension sliders and a glaze color picker are declared in the code itself, so adding a line adds a control. The page calculates capacity, clay volume and fired weight from the model, runs modeled manufacturing checks such as “walls under 3 mm chip easily,” and exports an STL file for 3D printing.",
-    links: [{ label: "Open the mug workbench", href: "/demos/mug-workbench/", note: "drag the sliders or edit the code and press Run" }],
+      "A JavaScript build() function spins a 2D profile into the body of a mug and adds a half-torus handle. Seven dimension sliders and a glaze color picker are declared in the code itself, so adding a line adds a control. The page calculates capacity, clay volume and fired weight from the model, runs modeled manufacturing checks such as “walls under 3 mm chip easily,” and exports an STL file for 3D printing. Added on Nov. 29, after the class build: an “In a room” view that draws the mug at true scale in six real photographs (a kitchen table, desk, coffee table, end table, dining table and an overhead tabletop) or in your own photo. Each photo's camera is matched, so the mug can be dragged across the table, turned and zoomed, and every slider still changes it in place.",
+    links: [
+      { label: "Open the mug workbench", href: "/demos/mug-workbench/", note: "drag the sliders or edit the code and press Run" },
+      { label: "See it in a room", href: "/demos/mug-workbench/?room", note: "six real rooms, or a photo of your own table" },
+    ],
     image: {
       src: "/img/builds/mug-workbench.webp",
       alt: "The rendered ceramic mug on a dark stage, with its 343 ml capacity, 102.3 × 82.0 × 95.0 mm dimensions and the status “Passes modeled checks” over the viewport.",
@@ -271,6 +274,7 @@ return g;`,
     testing: [
       "Both errors logged with their timestamps and parameters, then a re-run with every check passing.",
       "Checked before submission: all eight controls work, the model builds and the console is clean.",
+      "Room view (added Nov. 29): 18 scripted checks in headless Chrome at 375 px and 1440 px (drag, turn, zoom, keyboard, all six rooms, reload), and the mug's scale compared against objects of known size in each photo.",
     ],
   },
   {
