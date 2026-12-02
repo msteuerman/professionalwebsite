@@ -314,7 +314,10 @@ is Matthew's LinkedIn headshot, cropped 4:5 for the About section.)
   this environment (no browser automation with real network conditions here). Should be
   effectively fine given static export + optimized images + `next/font`, but confirm via
   PageSpeed Insights or Chrome DevTools once the custom domain is live.
-- ⏳ Custom domain (`matthewsteuerman.com`) — blocked on Matthew. Needs his Vercel project
+- ⏳ Custom domain (`matthewsteuerman.com`) — still unregistered/unresolved as of Dec 1, 2026,
+  so `site.url` in `data/site.ts` (the source for canonical, OG, sitemap and robots URLs) is
+  set to https://professionalwebsite-six.vercel.app. Flip that one value back once the domain
+  is live. Blocked on Matthew. Needs his Vercel project
   settings (Domains → add domain) and his registrar's DNS (A/CNAME per Vercel's
   instructions). Not something an agent without his logins can do.
 

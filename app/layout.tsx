@@ -21,7 +21,7 @@ const inter = Inter({
   display: "swap",
 });
 
-const siteUrl = "https://matthewsteuerman.com";
+const siteUrl = site.url;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

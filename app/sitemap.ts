@@ -1,10 +1,11 @@
 import type { MetadataRoute } from "next";
 import { builds } from "@/data/builds";
+import { site } from "@/data/site";
 
 // Required for `output: "export"` — generates sitemap.xml once at build time.
 export const dynamic = "force-static";
 
-const siteUrl = "https://matthewsteuerman.com";
+const siteUrl = site.url;
 
 // Static export still runs this at build time, emitting a plain sitemap.xml.
 export default function sitemap(): MetadataRoute.Sitemap {

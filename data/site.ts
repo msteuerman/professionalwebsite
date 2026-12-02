@@ -16,6 +16,12 @@ export const site = {
 
   email: "mjs25514@gmail.com",
 
+  // Canonical, Open Graph, sitemap and robots URLs all derive from this.
+  // Vercel production URL until matthewsteuerman.com is registered and connected
+  // (Dec 2026: the domain did not resolve, so OG images pointing there were broken).
+  // Switch back to "https://matthewsteuerman.com" once it's live.
+  url: "https://professionalwebsite-six.vercel.app",
+
   links: {
     linkedin: "https://www.linkedin.com/in/matthew-steuerman-05bb99217/",
     x: "https://x.com/mattsteuerman",

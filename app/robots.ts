@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { site } from "@/data/site";
 
 // Required for `output: "export"` — generates robots.txt once at build time.
 export const dynamic = "force-static";
@@ -9,6 +10,6 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
     },
-    sitemap: "https://matthewsteuerman.com/sitemap.xml",
+    sitemap: `${site.url}/sitemap.xml`,
   };
 }
