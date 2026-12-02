@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mug Workbench</title>
+<title>Ceramic Mug Visualizer</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
   :root {
@@ -597,7 +597,7 @@
   <header class="top">
     <div>
       <p class="eyebrow">BUS 3221 · Class build · Sept 17, 2026</p>
-      <h1>Mug Workbench</h1>
+      <h1>Ceramic Mug Visualizer</h1>
     </div>
     <p class="lede">A ceramic mug generated entirely by code. Move a slider or edit the code and the model rebuilds, see it at true scale on a real desk or table, and export it as an STL for a 3D printer.</p>
   </header>
@@ -1579,7 +1579,7 @@ return {
     const count = tris.length / 4;
     const buf = new ArrayBuffer(84 + count * 50);
     const dv = new DataView(buf);
-    const header = 'Mug Workbench STL, units mm';
+    const header = 'Ceramic Mug Visualizer STL, units mm';
     for (let i = 0; i < 80; i++) dv.setUint8(i, i < header.length ? header.charCodeAt(i) : 0);
     dv.setUint32(80, count, true);
     let off = 84;

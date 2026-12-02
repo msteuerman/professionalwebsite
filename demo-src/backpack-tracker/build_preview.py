@@ -1,4 +1,4 @@
-"""Build the read-only browser preview of the Backpack Packing Shift Tracker workbook.
+"""Build the read-only browser preview of the Campus Kitchen Backpacking Shift Tracker workbook.
 
     py -I demo-src/backpack-tracker/build_preview.py
 
@@ -279,7 +279,7 @@ panels = "".join(
 
 page = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Backpack Packing Shift Tracker · Workbook preview · Matthew Steuerman</title>
+<title>Campus Kitchen Backpacking Shift Tracker · Workbook preview · Matthew Steuerman</title>
 <meta name="description" content="Read-only browser preview of the Campus Kitchen backpack shift tracker workbook (BUS 3221 class build).">
 <style>
 :root {{ --ink:#1a1a18; --muted:#6b6862; --rule:#e4e0d8; --bg:#faf8f4; --accent:#1f5c5d; }}
@@ -332,7 +332,7 @@ td {{ border:1px solid #ecebe7; padding:4px 8px; white-space:nowrap; vertical-al
 <div class="wrap">
 <header class="top">
   <p class="kicker">BUS 3221 · Managing AI · Matthew Steuerman</p>
-  <h1>Backpack Packing Shift Tracker <span class="readonly">Read-only preview</span></h1>
+  <h1>Campus Kitchen Backpacking Shift Tracker <span class="readonly">Read-only preview</span></h1>
   <p class="lede">The Campus Kitchen shift tracker from my September class submission, rendered from the workbook's saved values so it opens in any browser. To use the formulas, dropdowns and checkboxes, download it and open it in Excel.</p>
   <div class="downloads">
     <a class="btn" href="{SUBMISSION_HREF}" download>September 10 submission (.xlsx)</a>
