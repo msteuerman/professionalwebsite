@@ -42,11 +42,11 @@ export type NavLink = { label: string; href: string };
  * Matthew's launch-checklist note) — it's a real page (/photography), not a
  * homepage anchor, so it doesn't take a "/#id" href like the others.
  */
-// "AI Builds" (Nov 2026): the BUS 3221 build portfolio at /builds — a real page, like Photography.
+// "AI Builds Portfolio" (Nov 2026; renamed from "AI Builds" Dec 2026): the BUS 3221 build portfolio at /builds — a real page, like Photography.
 export const navLinks: NavLink[] = [
   { label: "About", href: "/#about" },
   { label: "Experience", href: "/#experience" },
-  { label: "AI Builds", href: "/builds/" },
+  { label: "AI Builds Portfolio", href: "/builds/" },
   { label: "Photography", href: "/photography/" },
   { label: "Contact", href: "/#contact" },
 ];

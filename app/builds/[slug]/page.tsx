@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { BuildLabel } from "@/components/BuildLabel";
 import { Container } from "@/components/Container";
 import { OpenBuild } from "@/components/OpenBuild";
 import { builds, getBuild, type BuildBlock } from "@/data/builds";
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const build = getBuild(slug);
   if (!build) return {};
   return {
-    title: `${build.title} · AI Builds`,
+    title: `${build.title} · AI Builds Portfolio`,
     description: build.summary,
     alternates: { canonical: `/builds/${build.slug}` },
     openGraph: {
@@ -86,13 +87,11 @@ export default async function BuildPage({ params }: Props) {
         </Link>
         <span aria-hidden="true"> / </span>
         <Link href="/builds/" className="underline decoration-rule underline-offset-4 hover:decoration-accent">
-          AI Builds
+          AI Builds Portfolio
         </Link>
       </p>
 
-      <p className="mt-8 font-sans text-xs uppercase tracking-[0.12em] text-muted">
-        Build {String(index + 1).padStart(2, "0")} · <time dateTime={build.date}>{build.dateLabel}</time>
-      </p>
+      <BuildLabel number={index + 1} date={build.date} dateLabel={build.dateLabel} className="mt-8" />
       <h1 className="mt-3 font-serif text-h1">{build.title}</h1>
       <p className="mt-4 max-w-3xl font-serif text-xl italic leading-snug text-foreground/85">
         <span className="not-italic text-muted">Assignment:</span> {build.assignment}

@@ -90,7 +90,7 @@ export const builds: Build[] = [
       width: 960,
       height: 600,
     },
-    title: "Backpack Packing Shift Tracker",
+    title: "Campus Kitchen Backpacking Shift Tracker",
     date: "2026-09-10",
     dateLabel: "Sept. 10, 2026",
     assignment:
@@ -229,17 +229,17 @@ Tuesday status
       width: 960,
       height: 600,
     },
-    title: "Mug Workbench",
+    title: "Ceramic Mug Visualizer",
     date: "2026-09-17",
     dateLabel: "Sept. 17, 2026",
     assignment: "Explore an editable, code-generated physical-product model.",
     summary:
-      "A ceramic mug generated entirely from code, with live sliders, modeled manufacturing checks and STL export.",
+      "An editable, code-generated visualizer for a ceramic mug, with live sliders, modeled manufacturing checks and STL export.",
     stack: ["JavaScript", "Three.js", "STL export"],
     built:
       "A JavaScript build() function spins a 2D profile into the body of a mug and adds a half-torus handle. Seven dimension sliders and a glaze color picker are declared in the code itself, so adding a line adds a control. The page calculates capacity, clay volume and fired weight from the model, runs modeled manufacturing checks such as “walls under 3 mm chip easily,” and exports an STL file for 3D printing. Added on Nov. 29, after the class build: an “In a room” view that draws the mug at true scale in six real photographs (a kitchen table, desk, coffee table, end table, dining table and an overhead tabletop) or in your own photo. Each photo's camera is matched, so the mug can be dragged across the table, turned and zoomed, and every slider still changes it in place.",
     links: [
-      { label: "Open the mug workbench", href: "/demos/mug-workbench/", note: "drag the sliders or edit the code and press Run" },
+      { label: "Open the mug visualizer", href: "/demos/mug-workbench/", note: "drag the sliders or edit the code and press Run" },
       { label: "See it in a room", href: "/demos/mug-workbench/?room", note: "six real rooms, or a photo of your own table" },
     ],
     image: {
@@ -401,7 +401,7 @@ return g;`,
       width: 960,
       height: 600,
     },
-    title: "Same Complaint, Two Rulebooks",
+    title: "AI Assistant Rule-Set Comparison",
     date: "2026-11-17",
     dateLabel: "Nov. 17, 2026",
     assignment: "Modify an assistant with two decision rule sets and compare identical cases.",

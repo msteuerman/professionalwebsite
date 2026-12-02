@@ -1,20 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BonusBuilds } from "@/components/BonusBuilds";
+import { BuildLabel } from "@/components/BuildLabel";
 import { Container } from "@/components/Container";
 import { OpenBuild } from "@/components/OpenBuild";
 import { builds, course } from "@/data/builds";
 
 const description =
-  "Things I built, broke and fixed in Claude Code for BUS 3221: Managing AI at Washington and Lee.";
+  "My six deliverables built, broken and fixed in Claude Code for BUS 3221: Managing AI at Washington and Lee.";
 
 export const metadata: Metadata = {
-  title: "AI Builds",
+  title: "AI Builds Portfolio",
   description,
   alternates: { canonical: "/builds" },
   openGraph: {
     url: "/builds",
-    title: "AI Builds · Matthew Steuerman",
+    title: "AI Builds Portfolio · Matthew Steuerman",
     description,
     images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Matthew Steuerman" }],
   },
@@ -28,9 +29,9 @@ export default function BuildsPage() {
           Matthew Steuerman
         </Link>
       </p>
-      <h1 className="mt-3 font-serif text-h1">AI Builds</h1>
+      <h1 className="mt-3 font-serif text-h1">AI Builds Portfolio</h1>
       <p className="mt-3 max-w-3xl font-sans text-base leading-relaxed text-foreground/80">
-        Six things I built, broke and fixed in Claude Code for {course.name} ({course.instructor},{" "}
+        My six deliverables that I built, broke, and fixed in Claude Code for {course.name} ({course.instructor},{" "}
         {course.school}, {course.term}). Each opens in the browser with nothing to install; the
         write&#8209;up covers what broke, what I revised and how I tested it.
       </p>
@@ -55,9 +56,7 @@ export default function BuildsPage() {
                 className="aspect-[8/5] h-auto w-full border-b border-rule object-cover"
               />
               <div className="flex flex-1 flex-col p-6">
-                <p className="font-sans text-xs uppercase tracking-[0.12em] text-muted">
-                  {String(i + 1).padStart(2, "0")} · <time dateTime={build.date}>{build.dateLabel}</time>
-                </p>
+                <BuildLabel number={i + 1} date={build.date} dateLabel={build.dateLabel} />
                 <h2 className="mt-2 font-serif text-2xl tracking-tight">
                   {/* The title link stretches over the whole card, so a click anywhere opens the write-up. */}
                   <Link href={`/builds/${build.slug}/`} className="after:absolute after:inset-0">

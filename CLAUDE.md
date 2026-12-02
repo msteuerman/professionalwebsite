@@ -58,8 +58,8 @@ treat the personal site as a link hub, not a showcase.
 ## Structure
 
 Nav (`data/site.ts` → `navLinks`) is exactly, left to right: **About · Experience ·
-AI Builds · Photography · Contact.** (Photography rejoined primary nav Sep 2026 — see §4
-for why it left and came back. AI Builds added Nov 2026 — see §6.) Homepage section order matches the anchor items: About, Experience,
+AI Builds Portfolio · Photography · Contact.** (Photography rejoined primary nav Sep 2026 — see §4
+for why it left and came back. AI Builds added Nov 2026, renamed "AI Builds Portfolio" Dec 2026 — see §6.) Homepage section order matches the anchor items: About, Experience,
 Contact. "Selected Work" was cut entirely (Aug 2026, Matthew: "redundant and dumb") — it
 doubled up with Experience without adding anything a resume-first site needs.
 
@@ -179,7 +179,7 @@ hub). No résumé PDF (Matthew's LIVE résumé has a home address and personal c
 header — decided Aug 2026 not to host it; revisit if he sends a redacted copy). No
 contact form (spam, and it needs a backend).
 
-### 6. AI Builds — `/builds` (Nov 2026)
+### 6. AI Builds Portfolio — `/builds` (Nov 2026; renamed from "AI Builds" Dec 1)
 Matthew's individual build portfolio for BUS 3221: Managing AI (Prof. Jeff Schatten; due
 Dec 3, 2026, part of the participation grade). The syllabus requires, per build: the
 artifact, a brief account of what broke, and the revision. In primary nav because the
@@ -187,6 +187,13 @@ Sept 3 assignment made this website "the home of your portfolio."
 - Content: `data/builds.ts` (typed). Index `app/builds/page.tsx` (one card per build);
   detail `app/builds/[slug]/page.tsx` (static params): title/date, one-line assignment,
   What I built · The artifact · What broke · My revision · How I tested it, prev/next.
+- **Titles and labels (Dec 1, Matthew).** Card titles follow the syllabus wording where the
+  original name drifted: "Campus Kitchen Backpacking Shift Tracker", "Ceramic Mug Visualizer"
+  (syllabus: "editable, code-generated physical-product model"), "AI Assistant Rule-Set
+  Comparison" (syllabus: "two decision rule sets; compare identical cases"). Slugs and demo
+  folders keep their old names (`mug-workbench`, `brightside-rule-sets`) so URLs don't break.
+  Cards and write-ups share `components/BuildLabel.tsx`: "Build 01" in the accent, semibold,
+  then the date, above the title (kept above: it's the label for what follows).
 - **Every build must be one click to open** (Matthew, Nov 2026: "my professor should easily
   be able to access each of my builds"). The first entry in a build's `links` is its
   primary action, rendered by `components/OpenBuild.tsx` as the site's only filled button
