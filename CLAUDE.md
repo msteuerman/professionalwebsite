@@ -172,7 +172,9 @@ The `/photography` page itself:
 
 ### 5. Contact
 On-page: email + LinkedIn + X as plain underlined links (real `mailto:`/`https:` hrefs,
-not styled buttons). Footer additionally carries Instagram and Linktree (one-stop link
+not styled buttons). School email (`site.schoolEmail`, msteuerman@mail.wlu.edu, added Dec
+2026) sits under the large personal address as a quieter "At W&L:" line, and is listed in
+the footer's Contact column after the personal address. Footer additionally carries Instagram and Linktree (one-stop link
 hub). No résumé PDF (Matthew's LIVE résumé has a home address and personal cell in the
 header — decided Aug 2026 not to host it; revisit if he sends a redacted copy). No
 contact form (spam, and it needs a backend).

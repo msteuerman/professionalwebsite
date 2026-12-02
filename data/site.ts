@@ -15,6 +15,7 @@ export const site = {
   positioning: `${positioningLine1}\u00A0· ${positioningLine2}`,
 
   email: "mjs25514@gmail.com",
+  schoolEmail: "msteuerman@mail.wlu.edu",
 
   // Canonical, Open Graph, sitemap and robots URLs all derive from this.
   // Vercel production URL until matthewsteuerman.com is registered and connected

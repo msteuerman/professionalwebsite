@@ -36,6 +36,17 @@ export default function Home() {
         >
           {site.email}
         </a>
+        {/* School address sits under the closing line, quieter, so the page
+            still ends on one statement rather than two competing ones. */}
+        <p className="mt-3 font-sans text-base text-muted">
+          At W&amp;L:{" "}
+          <a
+            href={`mailto:${site.schoolEmail}`}
+            className="break-words text-foreground underline decoration-rule underline-offset-4 transition-colors hover:decoration-accent"
+          >
+            {site.schoolEmail}
+          </a>
+        </p>
         <ul className="mt-8 flex flex-wrap gap-x-8 gap-y-3 font-sans text-base">
           <li>
             <a

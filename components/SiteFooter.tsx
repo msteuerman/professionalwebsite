@@ -80,6 +80,14 @@ export function SiteFooter() {
             </li>
             <li>
               <a
+                href={`mailto:${site.schoolEmail}`}
+                className="text-muted transition-colors hover:text-foreground"
+              >
+                {site.schoolEmail}
+              </a>
+            </li>
+            <li>
+              <a
                 href={site.links.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
